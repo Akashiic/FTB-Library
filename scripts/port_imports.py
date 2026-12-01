@@ -75,6 +75,11 @@ IMPORTS = {
     'net.minecraft.client.input.CharacterEvent': f'{M}.client.input.CharacterEvent',
 }
 
+# package wildcard imports
+WILDCARDS = {
+    'net.minecraft.network.chat': f'{M}.network.chat',
+}
+
 # whole-word type renames applied to the code
 TYPES = {
     'Identifier': 'ResourceLocation',
@@ -124,7 +129,9 @@ def port(text):
     out_lines = []
     for line in text.split('\n'):
         m = re.match(r'^import (static )?([\w.]+?)(\.\*)?;$', line)
-        if m and not m.group(1):
+        if m and not m.group(1) and m.group(3) and m.group(2) in WILDCARDS:
+            line = f'import {WILDCARDS[m.group(2)]}.*;'
+        elif m and not m.group(1):
             name = m.group(2)
             if name.startswith('org.jspecify'):
                 out_lines.append(line)
@@ -200,7 +207,11 @@ def port(text):
     for old, new in [('putInt', 'setInteger'), ('putString', 'setString'), ('putBoolean', 'setBoolean'),
                      ('putLong', 'setLong'), ('putDouble', 'setDouble'), ('putFloat', 'setFloat'),
                      ('putShort', 'setShort'), ('putIntArray', 'setIntArray'), ('putByteArray', 'setByteArray')]:
-        text = re.sub(r'\.' + old + r'\(', '.' + new + '(', text)
+        # only on receivers that are plainly NBT compounds (the config serializer has put* methods too)
+        text = re.sub(r'(\b(?:nbt|tag|compound|root|\w*Tag|\w*Nbt|\w*NBT))\.' + old + r'\(', r'\1.' + new + '(', text)
+    # Render pipelines are a modern GPU concept: drop them from GuiGraphics calls
+    text = re.sub(r'(\.(?:fill|blit|blitSprite|fillGradient)\()RenderPipelines\.\w+,\s*', r'\1', text)
+    text = text.replace('import net.minecraft.client.renderer.RenderPipelines;\n', '')
     # client I18n: modern get/exists -> 1.7.10 format / StatCollector
     text = re.sub(r'(?<![\w.])I18n\.get\(', 'I18n.format(', text)
     text = re.sub(r'(?<![\w.])I18n\.exists\(', 'StatCollector.canTranslate(', text)

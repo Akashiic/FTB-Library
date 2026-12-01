@@ -5,7 +5,7 @@ import dev.ftb.mods.ftblibrary.util.StringUtils;
 import dev.ftb.mods.ftblibrary.util.TextComponentParser;
 import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.network.chat.*;
+import dev.ftb.mods.ftblibrary.modern.network.chat.*;
 
 import java.net.URI;
 import java.util.ArrayList;

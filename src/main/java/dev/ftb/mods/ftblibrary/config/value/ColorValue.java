@@ -21,7 +21,7 @@ public class ColorValue extends BaseValue<Color4I> {
     public void write(ConfigSerializer serializer) {
         StringValue val = new StringValue(Objects.requireNonNull(parent), key, DEF_COLOR);
         val.set(String.format("%08x", get().rgba()));
-        serializer.setString(key, val);
+        serializer.putString(key, val);
     }
 
     @Override

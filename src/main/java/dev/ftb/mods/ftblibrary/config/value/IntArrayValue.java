@@ -22,7 +22,7 @@ public class IntArrayValue extends BaseValue<int[]> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.setIntArray(key, this);
+        serializer.putIntArray(key, this);
     }
 
     @Override

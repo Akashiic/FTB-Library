@@ -50,7 +50,7 @@ public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) imple
 
     @Override
     public int compareTo(ChunkDimPos o) {
-        var i = dimension.identifier().compareTo(o.dimension.identifier());
+        var i = dimension.identifier().toString().compareTo(o.dimension.identifier().toString());
         return i == 0 ? Long.compare(chunkPos.pack(), o.chunkPos.pack()) : i;
     }
 

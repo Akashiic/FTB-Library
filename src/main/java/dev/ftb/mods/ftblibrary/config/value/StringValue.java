@@ -32,7 +32,7 @@ public class StringValue extends BaseValue<String> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.setString(key, this);
+        serializer.putString(key, this);
     }
 
     @Override

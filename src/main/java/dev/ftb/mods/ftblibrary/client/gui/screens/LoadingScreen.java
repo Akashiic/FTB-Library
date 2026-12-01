@@ -4,10 +4,8 @@ import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public class LoadingScreen extends BaseScreen {
@@ -15,6 +13,7 @@ public class LoadingScreen extends BaseScreen {
     private boolean isLoading = true;
     private Component[] title;
     private float timer;
+    private long lastFrameNanos;
 
     public LoadingScreen() {
         setSize(128, 128);
@@ -46,19 +45,22 @@ public class LoadingScreen extends BaseScreen {
             var h1 = 16;
 
             var col = Color4I.WHITE;
-            graphics.fill(RenderPipelines.GUI, x1, y1 + 1, x1 + 1, y1 + h1 - 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + w1 - 1, y1 + 1, x1 + w1, y1 + h1 - 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + 1, y1, x1 + w1 - 2, y1 + 1, col.rgba());
-            graphics.fill(RenderPipelines.GUI, x1 + 1, y1 + h1 - 1, x1 + w1 - 2, y1 + h1, col.rgba());
+            graphics.fill(x1, y1 + 1, x1 + 1, y1 + h1 - 1, col.rgba());
+            graphics.fill(x1 + w1 - 1, y1 + 1, x1 + w1, y1 + h1 - 1, col.rgba());
+            graphics.fill(x1 + 1, y1, x1 + w1 - 2, y1 + 1, col.rgba());
+            graphics.fill(x1 + 1, y1 + h1 - 1, x1 + w1 - 2, y1 + h1, col.rgba());
 
             x1 += 1;
             y1 += 1;
             w1 -= 2;
             h1 -= 2;
 
-            DeltaTracker d = Minecraft.getMinecraft().getDeltaTracker();
-
-            timer += d.getRealtimeDeltaTicks();
+            // 1.7.10 has no delta tracker: real time since the last frame, in ticks (50 ms).
+            long now = System.nanoTime();
+            if (lastFrameNanos != 0L) {
+                timer += (now - lastFrameNanos) / 50_000_000F;
+            }
+            lastFrameNanos = now;
             timer = timer % (h1 * 2F);
 
             for (var oy = 0; oy < h1; oy++) {
@@ -67,7 +69,7 @@ public class LoadingScreen extends BaseScreen {
 
                     if (index % (h1 * 2) < h1) {
                         col = Color4I.WHITE.withAlpha(200 - (index % h1) * 9);
-                        graphics.fill(RenderPipelines.GUI, x1 + ox, y1 + oy, x1 + ox + 1, y1 + oy + 1, col.rgba());
+                        graphics.fill(x1 + ox, y1 + oy, x1 + ox + 1, y1 + oy + 1, col.rgba());
                     }
                 }
             }

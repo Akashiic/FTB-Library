@@ -31,7 +31,7 @@ public interface Icons {
     Icon<?> JACKET = get("jacket");
     Icon<?> BED = Icon.getIcon("minecraft:item/bed");
     Icon<?> FRIENDS_GROUP = get("friends_group");
-    Icon<?> COMPASS = Icon.getIcon("minecraft:item/compass_19");
+    Icon<?> COMPASS = Icon.getIcon("minecraft:item/compass");
     Icon<?> MAP = get("map");
     Icon<?> SHIELD = Icon.getIcon("minecraft:item/diamond_sword");
     Icon<?> ART = get("art");
@@ -67,9 +67,10 @@ public interface Icons {
     Icon<?> CHECK = get("check");
     Icon<?> STAR = get("star");
     Icon<?> HEART = get("heart");
-    Icon<?> BOOK = Icon.getIcon("minecraft:item/book");
-    Icon<?> BOOK_RED = Icon.getIcon("minecraft:item/enchanted_book");
-    Icon<?> BARRIER = Icon.getIcon("minecraft:item/barrier");
+    Icon<?> BOOK = Icon.getIcon("minecraft:item/book_normal");
+    Icon<?> BOOK_RED = Icon.getIcon("minecraft:item/book_enchanted");
+    // 1.7.10 has no barrier item: the "cancel" icon stands in.
+    Icon<?> BARRIER = get("cancel");
     Icon<?> TOGGLE_GAMEMODE = get("toggle_gamemode");
     Icon<?> TOGGLE_RAIN = get("toggle_rain");
     Icon<?> TOGGLE_DAY = get("toggle_day");

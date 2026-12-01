@@ -23,7 +23,7 @@ public class DoubleValue extends NumberValue<Double> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.setDouble(key, this);
+        serializer.putDouble(key, this);
     }
 
     @Override

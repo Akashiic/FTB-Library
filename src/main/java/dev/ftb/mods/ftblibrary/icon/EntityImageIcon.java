@@ -1,14 +1,11 @@
 package dev.ftb.mods.ftblibrary.icon;
 
 import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import com.google.common.collect.Streams;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.ftb.mods.ftblibrary.client.icon.EntityImageIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.SimpleTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.util.ResourceLocation;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
@@ -64,7 +61,8 @@ public class EntityImageIcon extends Icon<EntityImageIcon> {
     }
 
     public Stream<Pair<Icon<?>, ChildIconData>> children() {
-        return Streams.zip(childIcons.stream(), children.stream(), Pair::of);
+        return java.util.stream.IntStream.range(0, Math.min(childIcons.size(), children.size()))
+            .mapToObj(i -> Pair.of(childIcons.get(i), children.get(i)));
     }
 
     public Color4I getColor() {
@@ -111,12 +109,14 @@ public class EntityImageIcon extends Icon<EntityImageIcon> {
     }
 
     private Icon<?> createIcon(ResourceLocation texture, @Nullable Slice slice, EntityIconLoader.@Nullable WidthHeight defaultImageSize) {
-        try (SimpleTexture tex = new SimpleTexture(texture)) {
-            TextureContents load = tex.loadContents(Minecraft.getMinecraft().getResourceManager());
+        // The texture's real size, read from the resource (1.7.10 entity textures are often 64x32 where modern ones
+        // are 64x64, and resource packs may scale them).
+        try (java.io.InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(texture).getInputStream()) {
+            java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
             ImageIcon imageIcon = new ImageIcon(texture);
             if (slice != null) {
-                int textureWidth = load.image().getWidth();
-                int textureHeight = load.image().getHeight();
+                int textureWidth = image.getWidth();
+                int textureHeight = image.getHeight();
                 if (defaultImageSize != null) {
                     int defaultTextureWidth = defaultImageSize.width();
                     int defaultTextureHeight = defaultImageSize.height();
