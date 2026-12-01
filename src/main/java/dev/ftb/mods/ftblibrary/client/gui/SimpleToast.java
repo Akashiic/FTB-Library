@@ -71,30 +71,30 @@ public class SimpleToast implements Toast {
 
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, 160, 32);
 
-        var list = mc.font.split(getSubtitle(), 125);
+        var list = mc.fontRenderer.split(getSubtitle(), 125);
         var i = isImportant() ? 0x00FF88FF : 0x00FFFF00;
 
         if (list.size() == 1) {
-            graphics.text(mc.font, getTitle(), 30, 7, i | 0xFF000000, true);
-            graphics.text(mc.font, list.getFirst(), 30, 18, -1);
+            graphics.text(mc.fontRenderer, getTitle(), 30, 7, i | 0xFF000000, true);
+            graphics.text(mc.fontRenderer, list.getFirst(), 30, 18, -1);
         } else {
             if (delta < 1500L) {
                 var k = Mth.floor(Mth.clamp((float) (1500L - delta) / 300F, 0F, 1F) * 255F) << 24 | 67108864;
-                graphics.text(mc.font, getTitle(), 30, 11, i | k, true);
+                graphics.text(mc.fontRenderer, getTitle(), 30, 11, i | k, true);
             } else {
                 var i1 = Mth.floor(Mth.clamp((float) (delta - 1500L) / 300F, 0F, 1F) * 252F) << 24 | 67108864;
-                var l = 16 - list.size() * mc.font.lineHeight / 2;
+                var l = 16 - list.size() * mc.fontRenderer.lineHeight / 2;
 
                 for (var s : list) {
-                    graphics.text(mc.font, s, 30, l, 0x00FFFFFF | i1, true);
-                    l += mc.font.lineHeight;
+                    graphics.text(mc.fontRenderer, s, 30, l, 0x00FFFFFF | i1, true);
+                    l += mc.fontRenderer.lineHeight;
                 }
             }
         }
 
         if (!hasPlayedSound && delta > 0L) {
             hasPlayedSound = true;
-            playSound(mc.getSoundManager());
+            playSound(mc.getSoundHandler());
         }
 
         IconHelper.renderIcon(getIcon(), graphics, 8, 8, 16, 16);

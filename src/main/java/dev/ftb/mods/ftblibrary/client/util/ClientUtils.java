@@ -10,7 +10,7 @@ import net.minecraft.IdentifierException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import dev.ftb.mods.ftblibrary.modern.core.BlockPos;
@@ -37,17 +37,17 @@ import java.util.function.BooleanSupplier;
 
 public class ClientUtils {
     public static final BooleanSupplier IS_CLIENT_OP = () ->
-            Minecraft.getMinecraft().player != null && Minecraft.getMinecraft().player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+            Minecraft.getMinecraft().thePlayer != null && Minecraft.getMinecraft().thePlayer.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 
     public static final List<Runnable> RUN_LATER = new ArrayList<>();
 
     public static void execClientCommand(String command, boolean printChat) {
-        if (!command.isEmpty() && Minecraft.getMinecraft().player != null) {
+        if (!command.isEmpty() && Minecraft.getMinecraft().thePlayer != null) {
             if (AllowChatCommandEvent.TYPE.post(new AllowChatCommandEvent.Data(command))) {
                 if (printChat) {
-                    Minecraft.getMinecraft().gui.getChat().addRecentChat(command);
+                    Minecraft.getMinecraft().ingameGUI.getChat().addRecentChat(command);
                 }
-                Minecraft.getMinecraft().player.connection.sendCommand(command.replaceFirst("/", ""));
+                Minecraft.getMinecraft().thePlayer.connection.sendCommand(command.replaceFirst("/", ""));
             }
         }
     }
@@ -66,12 +66,12 @@ public class ClientUtils {
             }
         }
 
-        return clazz.isAssignableFrom(gui.getClass()) ? (T) Minecraft.getMinecraft().screen : null;
+        return clazz.isAssignableFrom(gui.getClass()) ? (T) Minecraft.getMinecraft().currentScreen : null;
     }
 
     @Nullable
     public static <T> T getCurrentGuiAs(Class<T> clazz) {
-        return Minecraft.getMinecraft().screen == null ? null : getGuiAs(Minecraft.getMinecraft().screen, clazz);
+        return Minecraft.getMinecraft().currentScreen == null ? null : getGuiAs(Minecraft.getMinecraft().currentScreen, clazz);
     }
 
     public static boolean handleClick(String scheme, String path) {
@@ -80,13 +80,13 @@ public class ClientUtils {
                 String uriStr = scheme + ':' + path;
                 try {
                     final var uri = new URI(uriStr);
-                    if (Minecraft.getMinecraft().options.chatLinksPrompt().get()) {
-                        final var currentScreen = Minecraft.getMinecraft().screen;
-                        Minecraft.getMinecraft().setScreen(new ConfirmLinkScreen(accepted -> {
+                    if (Minecraft.getMinecraft().gameSettings.chatLinksPrompt().get()) {
+                        final var currentScreen = Minecraft.getMinecraft().currentScreen;
+                        Minecraft.getMinecraft().displayGuiScreen(new ConfirmLinkScreen(accepted -> {
                             if (accepted) {
                                 Util.getPlatform().openUri(uri);
                             }
-                            Minecraft.getMinecraft().setScreen(currentScreen);
+                            Minecraft.getMinecraft().displayGuiScreen(currentScreen);
                         }, uriStr, false));
                     } else {
                         Util.getPlatform().openUri(uri);
@@ -135,7 +135,7 @@ public class ClientUtils {
     }
 
     public static HolderLookup.Provider registryAccess() {
-        return Objects.requireNonNull(Minecraft.getMinecraft().level).registryAccess();
+        return Objects.requireNonNull(Minecraft.getMinecraft().theWorld).registryAccess();
     }
 
     public static TextureAtlasSprite getStillTexture(Fluid fluid) {
@@ -175,19 +175,19 @@ public class ClientUtils {
     }
 
     public static Level getClientLevel() {
-        return Objects.requireNonNull(Minecraft.getMinecraft().level);
+        return Objects.requireNonNull(Minecraft.getMinecraft().theWorld);
     }
 
     public static EntityPlayer getClientPlayer() {
-        return Objects.requireNonNull(Minecraft.getMinecraft().player);
+        return Objects.requireNonNull(Minecraft.getMinecraft().thePlayer);
     }
 
     public static Optional<EntityPlayer> getOptionalClientPlayer() {
-        return Optional.ofNullable(Minecraft.getMinecraft().player);
+        return Optional.ofNullable(Minecraft.getMinecraft().thePlayer);
     }
 
     public static String getCurrentLanguageCode() {
-        return Minecraft.getMinecraft().options.languageCode;
+        return Minecraft.getMinecraft().gameSettings.languageCode;
     }
 
     public static void rebuildAllCreativeTabsIfNeeded() {
@@ -195,7 +195,7 @@ public class ClientUtils {
             if (CreativeModeTabs.tryRebuildTabContents(params.enabledFeatures(), params.hasPermissions(), params.holders())) {
                 // must rebuild search trees now - https://github.com/FTBTeam/FTB-Mods-Issues/issues/2277
                 List<ItemStack> list = List.copyOf(CreativeModeTabs.searchTab().getDisplayItems());
-                var trees = Objects.requireNonNull(Minecraft.getMinecraft().player).connection.searchTrees();
+                var trees = Objects.requireNonNull(Minecraft.getMinecraft().thePlayer).connection.searchTrees();
                 trees.updateCreativeTooltips(ClientUtils.registryAccess(), list);
                 trees.updateCreativeTags(list);
 
@@ -205,9 +205,9 @@ public class ClientUtils {
     }
 
     private static Optional<CreativeModeTab.ItemDisplayParameters> creativeTabDisplayParams() {
-        LocalPlayer player = Minecraft.getMinecraft().player;
+        EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
         if (player != null) {
-            return Optional.of(new CreativeModeTab.ItemDisplayParameters(player.connection.enabledFeatures(), Minecraft.getMinecraft().options.operatorItemsTab().get(), player.level().registryAccess()));
+            return Optional.of(new CreativeModeTab.ItemDisplayParameters(player.connection.enabledFeatures(), Minecraft.getMinecraft().gameSettings.operatorItemsTab().get(), player.level().registryAccess()));
         }
         return Optional.empty();
     }

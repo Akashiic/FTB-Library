@@ -1,6 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import com.mojang.blaze3d.platform.Window;
+import dev.ftb.mods.ftblibrary.modern.client.Window;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.IScreenWrapper;
@@ -15,10 +15,12 @@ import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.PlainTextContents;
-import net.minecraft.sounds.SoundEvents;
+import dev.ftb.mods.ftblibrary.modern.sounds.SoundEvents;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import net.minecraft.client.gui.GuiScreen;
 
 import java.util.Optional;
 
@@ -34,27 +36,27 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     }
 
     public static boolean isMouseButtonDown(MouseButton button) {
-        return GLFW.glfwGetMouseButton(Minecraft.getMinecraft().getWindow().handle(), button.id) == GLFW.GLFW_PRESS;
+        return Mouse.isButtonDown(button.id);
     }
 
     public static boolean isKeyDown(int key) {
-        return GLFW.glfwGetKey(Minecraft.getMinecraft().getWindow().handle(), key) == GLFW.GLFW_PRESS;
+        return Keyboard.isKeyDown(key);
     }
 
     public static String getClipboardString() {
-        return Minecraft.getMinecraft().keyboardHandler.getClipboard();
+        return GuiScreen.getClipboardString();
     }
 
     public static void setClipboardString(String string) {
-        Minecraft.getMinecraft().keyboardHandler.setClipboard(string);
+        GuiScreen.setClipboardString(string);
     }
 
     public static boolean isShiftKeyDown() {
-        return Minecraft.getMinecraft().hasShiftDown();
+        return GuiScreen.isShiftKeyDown();
     }
 
     public static boolean isCtrlKeyDown() {
-        return Minecraft.getMinecraft().hasControlDown();
+        return GuiScreen.isCtrlKeyDown();
     }
 
     public Panel getParent() {

@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
 import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
-import com.mojang.blaze3d.platform.Window;
+import dev.ftb.mods.ftblibrary.modern.client.Window;
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
@@ -16,15 +16,16 @@ import dev.ftb.mods.ftblibrary.util.TooltipList;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.gui.GuiScreen;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 import java.util.*;
 
@@ -49,7 +50,7 @@ public abstract class BaseScreen extends Panel {
     }
 
     public BaseScreen() {
-        this(Minecraft.getMinecraft().screen);
+        this(Minecraft.getMinecraft().currentScreen);
     }
 
     /**
@@ -213,7 +214,7 @@ public abstract class BaseScreen extends Panel {
     public GuiScreen getPrevScreen() {
         if (prevScreen instanceof ScreenWrapper sw && sw.getGui() instanceof LoadingScreen) {
             return sw.getGui().getPrevScreen();
-        } else if (prevScreen instanceof ChatScreen) {
+        } else if (prevScreen instanceof GuiChat) {
             return null;
         }
 
@@ -229,17 +230,17 @@ public abstract class BaseScreen extends Panel {
     public final void closeGui(boolean openPrevScreen) {
         var mc = getMinecraft();
 
-        var mx = mc.mouseHandler.xpos();
-        var my = mc.mouseHandler.ypos();
+        var mx = Mouse.getX();
+        var my = Mouse.getY();
 
-        if (mc.player != null) {
-            mc.player.closeContainer();
+        if (mc.thePlayer != null) {
+            mc.thePlayer.closeScreen();
         }
 
         if (usePreviousScreenOnBack()) {
             if (openPrevScreen && getPrevScreen() != null) {
-                mc.setScreen(getPrevScreen());
-                GLFW.glfwSetCursorPos(getWindow().handle(), mx, my);
+                mc.displayGuiScreen(getPrevScreen());
+                Mouse.setCursorPosition(mx, my);
             }
         }
 
@@ -429,7 +430,7 @@ public abstract class BaseScreen extends Panel {
             return modalPanels.peekFirst().keyPressed(event);  // we already checked it's not empty
         } else if (super.keyPressed(event)) {
             return true;
-        } else if (InputConstants.isKeyDown(getWindow(), GLFW.GLFW_KEY_F3) && event.is(GLFW.GLFW_KEY_B)) {
+        } else if (Keyboard.isKeyDown(Keyboard.KEY_F3) && event.is(Keyboard.KEY_B)) {
             Theme.renderDebugBoxes = !Theme.renderDebugBoxes;
             return true;
         }
@@ -494,12 +495,12 @@ public abstract class BaseScreen extends Panel {
     @Override
     public final void openGui() {
         openContextMenu((ContextMenu) null);
-        getMinecraft().setScreen(new ScreenWrapper(this));
+        getMinecraft().displayGuiScreen(new ScreenWrapper(this));
     }
 
     @Override
     public Window getWindow() {
-        return getMinecraft().getWindow();
+        return Window.get();
     }
 
     @Override
@@ -541,11 +542,11 @@ public abstract class BaseScreen extends Panel {
     }
 
     public void openYesNoFull(Component title, Component desc, BooleanConsumer callback) {
-        getMinecraft().setScreen(new ConfirmScreen(result -> {
+        getMinecraft().displayGuiScreen(new GuiYesNo((result, id) -> {
             openGui();
             callback.accept(result);
             refreshWidgets();
-        }, title, desc));
+        }, title.getString(), desc.getString(), 0));
     }
 
     public final void openYesNo(Component title, Component desc, Runnable callback) {

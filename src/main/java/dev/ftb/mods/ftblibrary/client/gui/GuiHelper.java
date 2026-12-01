@@ -6,15 +6,15 @@ import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import dev.ftb.mods.ftblibrary.modern.network.chat.ClickEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
+import dev.ftb.mods.ftblibrary.modern.sounds.SoundEvent;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -32,7 +32,7 @@ public class GuiHelper {
 
 
     public static void playSound(SoundEvent event, float pitch) {
-        Minecraft.getMinecraft().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch));
+        Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(event.location(), pitch));
     }
 
     public static void drawHollowRect(GuiGraphics graphics, int x, int y, int w, int h, Color4I col, boolean roundEdges) {
@@ -58,13 +58,12 @@ public class GuiHelper {
     }
 
     public static void drawItem(GuiGraphics graphics, ItemStack stack, boolean renderOverlay, @Nullable String text) {
-        if (!stack.isEmpty()) {
-            var mc = Minecraft.getMinecraft();
+        if (stack != null && stack.getItem() != null) {
             graphics.pose().pushMatrix();
             graphics.pose().translate(-8, -8);
             graphics.item(stack, 0, 0);
             if (renderOverlay) {
-                graphics.itemDecorations(mc.font, stack, 0, 0, text);
+                graphics.itemDecorations(Font.get(), stack, 0, 0, text);
             }
             graphics.pose().popMatrix();
         }
@@ -90,12 +89,15 @@ public class GuiHelper {
     }
 
     public static void addStackTooltip(ItemStack stack, List<Component> list, @Nullable Component prefix) {
-        var tooltip = stack.getTooltipLines(Item.TooltipContext.of(
-                        Minecraft.getMinecraft().level),
-                Minecraft.getMinecraft().player,
-                Minecraft.getMinecraft().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
-        );
-        list.add(prefix == null ? tooltip.get(0).copy().withStyle(stack.getRarity().color()) : prefix.copy().append(tooltip.get(0)));
+        // 1.7.10 tooltips are legacy-formatted strings; the first line already carries the rarity colour.
+        Minecraft mc = Minecraft.getMinecraft();
+        @SuppressWarnings("unchecked")
+        List<String> tooltip = stack.getTooltip(mc.thePlayer, mc.gameSettings.advancedItemTooltips);
+        if (tooltip.isEmpty()) {
+            return;
+        }
+        Component first = Component.literal(tooltip.get(0));
+        list.add(prefix == null ? first : prefix.copy().append(first));
 
         for (var i = 1; i < tooltip.size(); i++) {
             list.add(Component.literal("").withStyle(ChatFormatting.GRAY).append(tooltip.get(i)));

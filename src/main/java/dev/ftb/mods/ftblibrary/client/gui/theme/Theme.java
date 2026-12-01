@@ -141,7 +141,7 @@ public class Theme {
     }
 
     public Font getFont() {
-        return Minecraft.getMinecraft().font;
+        return Minecraft.getMinecraft().fontRenderer;
     }
 
     public final int getStringWidth(FormattedText text) {

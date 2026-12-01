@@ -62,6 +62,12 @@ IMPORTS = {
     'net.minecraft.world.InteractionResult': f'{M}.world.InteractionResult',
     'net.minecraft.client.input.KeyEvent': f'{M}.client.input.KeyEvent',
     'net.minecraft.client.gui.screens.Screen': 'net.minecraft.client.gui.GuiScreen',
+    'com.mojang.blaze3d.platform.Window': f'{M}.client.Window',
+    'net.minecraft.client.player.LocalPlayer': 'net.minecraft.client.entity.EntityClientPlayerMP',
+    'net.minecraft.client.multiplayer.ClientLevel': 'net.minecraft.client.multiplayer.WorldClient',
+    'net.minecraft.client.gui.screens.ChatScreen': 'net.minecraft.client.gui.GuiChat',
+    'net.minecraft.sounds.SoundEvents': f'{M}.sounds.SoundEvents',
+    'net.minecraft.sounds.SoundEvent': f'{M}.sounds.SoundEvent',
     'net.minecraft.client.input.CharacterEvent': f'{M}.client.input.CharacterEvent',
 }
 
@@ -74,6 +80,9 @@ TYPES = {
     'ListTag': 'NBTTagList',
     'StringTag': 'NBTTagString',
     'ServerPlayer': 'EntityPlayerMP',
+    'LocalPlayer': 'EntityClientPlayerMP',
+    'ClientLevel': 'WorldClient',
+    'ChatScreen': 'GuiChat',
 }
 
 # static members of modern Identifier that live in Identifiers here
@@ -112,6 +121,23 @@ def port(text):
     for old, new in TYPES.items():
         text = re.sub(r'(?<![\w.])' + old + r'\b', new, text)
     text = text.replace('Minecraft.getInstance()', 'Minecraft.getMinecraft()')
+    # Minecraft client members, only after an obvious Minecraft receiver
+    recv = r'((?:Minecraft\.getMinecraft\(\)|\bmc|\bminecraft|\bgetMinecraft\(\)|(?<![\w.])client))'
+    for old, new in [('player', 'thePlayer'), ('level', 'theWorld'), ('screen', 'currentScreen'), ('font', 'fontRenderer'),
+                     ('options', 'gameSettings'), ('gui', 'ingameGUI'), ('hitResult', 'objectMouseOver'),
+                     ('gameRenderer', 'entityRenderer'), ('levelRenderer', 'renderGlobal'), ('gameMode', 'playerController')]:
+        text = re.sub(recv + r'\.' + old + r'\b(?!\()', r'\1.' + new, text)
+    for old, new in [('setScreen', 'displayGuiScreen'), ('getConnection', 'getNetHandler'), ('isPaused', 'isGamePaused'),
+                     ('getSingleplayerServer', 'getIntegratedServer'), ('hasSingleplayerServer', 'isSingleplayer'),
+                     ('getSoundManager', 'getSoundHandler')]:
+        text = re.sub(recv + r'\.' + old + r'\(', r'\1.' + new + '(', text)
+    text = re.sub(recv + r'\.getCameraEntity\(\)', r'\1.renderViewEntity', text)
+    text = text.replace('.getRenderViewEntity()', '.renderViewEntity')
+    text = text.replace('.gameSettings.keyInventory', '.gameSettings.keyBindInventory')
+    text = text.replace('.thePlayer.closeContainer()', '.thePlayer.closeScreen()')
+    if 'Minecraft.getMinecraft().getWindow()' in text:
+        text = text.replace('Minecraft.getMinecraft().getWindow()', 'Window.get()')
+        text = add_import(text, M + '.client.Window')
     # ResourceLocation: the namespace getter name is unambiguous; getPath() is fixed by hand (File and URI have one).
     text = text.replace('.getNamespace()', '.getResourceDomain()')
     # Player and entity getters with modern-only names
