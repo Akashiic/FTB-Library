@@ -1,0 +1,12 @@
+/*
+ * Dependencies of FTB Library for Forge 1.7.10.
+ * The GTNH convention adds Minecraft, Forge, the UniMixins annotation processor and JVM Downgrader.
+ */
+dependencies {
+    // GTNHLib: JVM Downgrader's Java 9+ API stubs at runtime (jvmDowngraderStubsProvider = gtnhlib) and client helpers.
+    // 0.12.11 is the version in the TEOF modpack.
+    api("com.github.GTNewHorizons:GTNHLib:0.12.11:dev")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
+}
