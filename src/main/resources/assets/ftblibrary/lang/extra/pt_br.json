@@ -1,0 +1,16 @@
+{
+  "command.context.here": "<--[AQUI]",
+  "command.unknown.command": "Comando desconhecido ou incompleto, veja o erro abaixo",
+  "argument.player.unknown": "Esse jogador não existe",
+  "argument.player.toomany": "Só um jogador é permitido, mas o seletor indicado permite mais de um",
+  "argument.entity.toomany": "Só uma entidade é permitida, mas o seletor indicado permite mais de uma",
+  "argument.entity.notfound.entity": "Nenhuma entidade foi encontrada",
+  "argument.dimension.invalid": "Dimensão desconhecida: '%s'",
+  "argument.pos.unloaded": "Essa posição não está carregada",
+  "argument.pos3d.incomplete": "Incompleto (eram esperadas 3 coordenadas)",
+  "argument.color.invalid": "Cor desconhecida: '%s'",
+  "permissions.requires.player": "É preciso um jogador para executar este comando aqui",
+  "permissions.requires.entity": "É preciso uma entidade para executar este comando aqui",
+  "options.on": "LIGADO",
+  "options.off": "DESLIGADO"
+}

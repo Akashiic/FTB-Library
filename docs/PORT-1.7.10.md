@@ -42,7 +42,35 @@ Akashiic/FTB-Chunks). Upstream is "All Rights Reserved" (Feed The Beast Ltd): th
 | `ServerPlayer`, `Player`, `Level` | `EntityPlayerMP`, `EntityPlayer`, `World` |
 | Brigadier commands, `CommandSourceStack` | Brigadier (from GTNHLib) + a bridge to 1.7.10 `ICommand` |
 | `ItemStack.EMPTY` | `null` (1.7.10 has no empty stack) |
+| `ResourceKey<Level>` (dimensions) | `modern.resources.ResourceKey` + `modern.world.level.Level`: vanilla ids for the three vanilla dimensions, `<mod id>:<dimension name>` for mods' (same on both sides) |
+| `ChunkPos`, `BlockPos`, `Vec3`, `Mth`, `Util` | `modern.world.level.ChunkPos`, `modern.core.BlockPos`, `modern.world.phys.Vec3`, `modern.util.*` |
+| `NameAndId`, `UUIDUtil`, `Permissions` | `modern.server.players.NameAndId`, `modern.core.UUIDUtil`, `modern.server.permissions.Permissions` (op levels 0 to 4) |
+| `CommandSourceStack`, `Commands`, argument types | `modern.commands.*` (Brigadier from GTNHLib; `BrigadierCommands` turns each root literal into a 1.7.10 command) |
+| `InteractionResult` | `modern.world.InteractionResult` |
+| `KeyMapping`, `InputConstants`, `KeyEvent`, `CharacterEvent` | `modern.client.*` over `KeyBinding` and LWJGL 2 |
+
+`scripts/port_imports.py` does the mechanical part of these mappings (imports, type names, client field names such as
+`mc.player` -> `mc.thePlayer`, GLFW key codes, NBT setters on obvious receivers). Run it on a file after moving it
+from `src/upstream`, then fix what remains by hand; it is reused for FTB Teams and FTB Chunks.
 
 ## Known differences
 
-Written here as they are found; anything not verified in game is marked "to be checked".
+Anything not verified in game is "to be checked".
+
+* **Not ported** (FTB Teams and FTB Chunks do not use them): the NBT editor and `/ftblibrary nbtedit`, the item, fluid,
+  image and entity-face pickers of the config screens, WebP icons, the multiline text box, inline images in text,
+  container menu screens, the creative tab item, the dev test screen. Their sources stay in `src/upstream`.
+* **Sidebar buttons** are a vertical column on the inventory screen, under AkashInvButtons' Quests button (the TEOF
+  layout), instead of upstream's editable grid on every container screen. Button files are found by scanning the mods'
+  jars, since 1.7.10 cannot list resources. To be checked in game.
+* **Client permission level**: 1.7.10 clients do not know their op level, so the server sends it at login and when it
+  changes (`SyncClientPermissionPacket`); upstream's client-side checks read it. The server still checks every action.
+* **Chat** has only 16 colours and no copy-to-clipboard: RGB colours become the nearest legacy colour and
+  copy-to-clipboard becomes suggest-command. GUIs draw RGB colours exactly.
+* **Toasts** are drawn by FTB Library itself (1.7.10 has none), with the achievement popup frame.
+* **Cursors**: LWJGL 2 has no system cursors, so the cursor shape does not change over widgets.
+* **Game stages** fall back to player tags kept in the player's persisted Forge data.
+* **Entity icons**: 1.7.10 entity names are mapped to modern ids to find upstream's face images; textures referenced
+  by upstream's JSON faces that do not exist in 1.7.10 fall back to the generic faces. To be checked in game.
+* **Skins** are 64x32 in 1.7.10; face icons use that layout, and profiles without skin data are filled from the
+  session server off the game thread.

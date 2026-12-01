@@ -1,0 +1,16 @@
+{
+  "command.context.here": "<--[HERE]",
+  "command.unknown.command": "Unknown or incomplete command, see below for error",
+  "argument.player.unknown": "That player does not exist",
+  "argument.player.toomany": "Only one player is allowed, but the provided selector allows more than one",
+  "argument.entity.toomany": "Only one entity is allowed, but the provided selector allows more than one",
+  "argument.entity.notfound.entity": "No entity was found",
+  "argument.dimension.invalid": "Unknown dimension '%s'",
+  "argument.pos.unloaded": "That position is not loaded",
+  "argument.pos3d.incomplete": "Incomplete (expected 3 coordinates)",
+  "argument.color.invalid": "Unknown color '%s'",
+  "permissions.requires.player": "A player is required to run this command here",
+  "permissions.requires.entity": "An entity is required to run this command here",
+  "options.on": "ON",
+  "options.off": "OFF"
+}
