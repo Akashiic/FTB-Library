@@ -4,7 +4,7 @@
 # API (2.0.1); a stub missing from 1.3.5 would be a NoClassDefFoundError / NoSuchMethodError in game.
 #   scripts/check-jvmdg-stubs.sh [mod jar]   (default: the reobfuscated jar in build/libs)
 set -euo pipefail
-JAR="${1:-$(ls build/libs/*.jar | grep -vE -- '-(dev|sources|predowngrade|dev-preshadow)\.jar$' | head -1)}"
+JAR="${1:-$(ls -t build/libs/*.jar | grep -vE -- '-(dev|sources|predowngrade|dev-preshadow)\.jar$' | head -1)}"
 API_URL="https://maven.wagyourtail.xyz/releases/xyz/wagyourtail/jvmdowngrader/jvmdowngrader-java-api/1.3.5/jvmdowngrader-java-api-1.3.5-downgraded-8.jar"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
