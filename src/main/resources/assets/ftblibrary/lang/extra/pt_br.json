@@ -13,5 +13,6 @@
   "permissions.requires.player": "É preciso um jogador para executar este comando aqui",
   "permissions.requires.entity": "É preciso uma entidade para executar este comando aqui",
   "options.on": "LIGADO",
-  "options.off": "DESLIGADO"
+  "options.off": "DESLIGADO",
+  "ftblibrary.client_settings.sidebar.inventory_column": "Botões ao lado do inventário"
 }

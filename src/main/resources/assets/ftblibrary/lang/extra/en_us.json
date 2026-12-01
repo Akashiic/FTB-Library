@@ -13,5 +13,6 @@
   "permissions.requires.player": "A player is required to run this command here",
   "permissions.requires.entity": "An entity is required to run this command here",
   "options.on": "ON",
-  "options.off": "OFF"
+  "options.off": "OFF",
+  "ftblibrary.client_settings.sidebar.inventory_column": "Sidebar Buttons Next to the Inventory"
 }

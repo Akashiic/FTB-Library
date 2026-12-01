@@ -63,16 +63,21 @@ Anything not verified in game is "to be checked".
   file `<namespace>:textures/<path>.png` (1.7.10 has no GUI atlas).
 * **Resource reload listeners** (sidebar buttons, entity icons) are registered at load complete, once client configs
   are read: 1.7.10 runs a listener as soon as it is registered.
-* **Sidebar buttons** show in the survival and the creative inventory, in a column left of the window, under
-  AkashInvButtons' Quests or Redeem button when present.
+* **Sidebar buttons** show in the survival and the creative inventory, in two places: the buttons listed in the client
+  config `sidebar.inventory_column` (default FTB Chunks' map and claim manager) in a column left of the window, under
+  AkashInvButtons' Quests or Redeem button when present; all the others in upstream's corner group
+  (`sidebar.position`, top left by default), 17 px apart, kept off the inventory and under NotEnoughItems' utility
+  buttons when NEI shows them (read by reflection, NEI stays optional). NEI's panels already keep clear of every button
+  of the screen.
 * `modern.world.phys.Vec3` has public `x`/`y`/`z` fields and accessors, as the modern class.
 * Verified in a dev client (Xvfb, Mesa): the sidebar column, FTB Teams' screen and FTB Chunks' screens draw.
 
 * **Not ported** (FTB Teams and FTB Chunks do not use them): the NBT editor and `/ftblibrary nbtedit`, the item, fluid,
   image and entity-face pickers of the config screens, WebP icons, the multiline text box, inline images in text,
   container menu screens, the creative tab item, the dev test screen. Their sources stay in `src/upstream`.
-* **Sidebar buttons** are a vertical column on the inventory screen, under AkashInvButtons' Quests button (the TEOF
-  layout), instead of upstream's editable grid on every container screen. Button files are found by scanning the mods'
+* **Sidebar buttons** are split on the inventory screen (the TEOF layout): the map buttons in a column under
+  AkashInvButtons' Quests button, the rest in a corner group laid out in rows, instead of upstream's grid edited by
+  dragging, on every container screen. Button files are found by scanning the mods'
   jars, since 1.7.10 cannot list resources. To be checked in game.
 * **Client permission level**: 1.7.10 clients do not know their op level, so the server sends it at login and when it
   changes (`SyncClientPermissionPacket`); upstream's client-side checks read it. The server still checks every action.
