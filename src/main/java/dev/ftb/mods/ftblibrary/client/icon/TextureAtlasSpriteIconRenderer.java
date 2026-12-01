@@ -1,14 +1,38 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureMap;
+import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
+
 import dev.ftb.mods.ftblibrary.icon.TextureAtlasSpriteIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 
+/**
+ * A sprite of the block or item atlas. Modern sprite ids ({@code minecraft:block/stone}, {@code minecraft:item/apple})
+ * are looked up as 1.7.10 icon names in the matching atlas: {@code block/} and {@code item/} are dropped, and the
+ * {@code minecraft:} namespace too, as 1.7.10 registers vanilla icons without it.
+ */
 public enum TextureAtlasSpriteIconRenderer implements IconRenderer<TextureAtlasSpriteIcon> {
+
     INSTANCE;
 
     @Override
     public void render(TextureAtlasSpriteIcon icon, GuiGraphics graphics, int x, int y, int w, int h) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon.getSpriteRef().sprite(), x, y, w, h, icon.getColor().rgba());
+        ResourceLocation id = icon.getSpriteId();
+        String path = id.getResourcePath();
+        boolean item = path.startsWith("item/") || path.startsWith("items/");
+        ResourceLocation atlasLocation = item ? TextureMap.locationItemsTexture : TextureMap.locationBlocksTexture;
+        Minecraft mc = Minecraft.getMinecraft();
+        if (!(mc.getTextureManager()
+            .getTexture(atlasLocation) instanceof TextureMap atlas)) {
+            return;
+        }
+        String name = path.contains("/") ? path.substring(path.indexOf('/') + 1) : path;
+        String spriteName = "minecraft".equals(id.getResourceDomain()) ? name : id.getResourceDomain() + ":" + name;
+        IIcon sprite = atlas.getAtlasSprite(spriteName);
+        graphics.blit(atlasLocation, x, y, x + w, y + h, sprite.getMinU(), sprite.getMaxU(), sprite.getMinV(),
+            sprite.getMaxV(), icon.getColor()
+                .rgba());
     }
 }

@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.util;
 
 import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
-import net.minecraft.client.renderer.Rect2i;
+import dev.ftb.mods.ftblibrary.modern.client.renderer.Rect2i;
 
 import java.util.Optional;
 

@@ -16,7 +16,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
-import net.minecraft.util.ExtraCodecs;
+import dev.ftb.mods.ftblibrary.modern.util.ExtraCodecs;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 import java.util.*;

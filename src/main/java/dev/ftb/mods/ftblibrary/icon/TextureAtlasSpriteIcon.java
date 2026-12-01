@@ -2,23 +2,24 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.TextureAtlasSpriteIconRenderer;
-import dev.ftb.mods.ftblibrary.client.util.TextureAtlasSpriteRef;
+import net.minecraft.util.ResourceLocation;
 
 public class TextureAtlasSpriteIcon extends Icon<TextureAtlasSpriteIcon> {
-    private final TextureAtlasSpriteRef spriteRef;
+    private final ResourceLocation spriteId;
     private final Color4I color;
 
-    public TextureAtlasSpriteIcon(TextureAtlasSpriteRef spriteRef) {
-        this(spriteRef, Color4I.WHITE);
+    public TextureAtlasSpriteIcon(ResourceLocation spriteId) {
+        this(spriteId, Color4I.WHITE);
     }
 
-    public TextureAtlasSpriteIcon(TextureAtlasSpriteRef spriteRef, Color4I color) {
-        this.spriteRef = spriteRef;
+    public TextureAtlasSpriteIcon(ResourceLocation spriteId, Color4I color) {
+        this.spriteId = spriteId;
         this.color = color;
     }
 
-    public TextureAtlasSpriteRef getSpriteRef() {
-        return spriteRef;
+    /** Modern sprite id, e.g. {@code minecraft:block/stone}; resolved against the 1.7.10 atlases when drawn. */
+    public ResourceLocation getSpriteId() {
+        return spriteId;
     }
 
     public Color4I getColor() {
@@ -27,12 +28,12 @@ public class TextureAtlasSpriteIcon extends Icon<TextureAtlasSpriteIcon> {
 
     @Override
     public TextureAtlasSpriteIcon copy() {
-        return new TextureAtlasSpriteIcon(spriteRef);
+        return new TextureAtlasSpriteIcon(spriteId);
     }
 
     @Override
     public TextureAtlasSpriteIcon withColor(Color4I color) {
-        return new TextureAtlasSpriteIcon(spriteRef, color);
+        return new TextureAtlasSpriteIcon(spriteId, color);
     }
 
     @Override

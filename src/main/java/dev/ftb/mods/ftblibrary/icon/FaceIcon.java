@@ -3,14 +3,14 @@ package dev.ftb.mods.ftblibrary.icon;
 import com.mojang.authlib.GameProfile;
 import dev.ftb.mods.ftblibrary.client.icon.FaceIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.LogManager;
 
 import java.util.HashMap;
 import java.util.UUID;
 
 public class FaceIcon extends Icon<FaceIcon> {
-    public static final Logger LOGGER = LoggerFactory.getLogger(FaceIcon.class);
+    public static final Logger LOGGER = LogManager.getLogger(FaceIcon.class);
 
     private static final HashMap<UUID, FaceIcon> CACHE = new HashMap<>();
 
@@ -27,9 +27,10 @@ public class FaceIcon extends Icon<FaceIcon> {
     }
 
     public void setSkin(ImageIcon skin) {
+        // 1.7.10 skins are 64x32.
         faceData = new FaceData(skin,
-                skin.withUV(8F, 8F, 8F, 8F, 64F, 64F),
-                skin.withUV(40F, 8F, 8F, 8F, 64F, 64F)
+                skin.withUV(8F, 8F, 8F, 8F, 64F, 32F),
+                skin.withUV(40F, 8F, 8F, 8F, 64F, 32F)
         );
     }
 
@@ -42,11 +43,11 @@ public class FaceIcon extends Icon<FaceIcon> {
     }
 
     public static FaceIcon getFace(GameProfile profile, boolean isClient) {
-        var icon = CACHE.get(profile.id());
+        var icon = CACHE.get(profile.getId());
 
         if (icon == null) {
             icon = new FaceIcon(profile, isClient);
-            CACHE.put(profile.id(), icon);
+            CACHE.put(profile.getId(), icon);
         }
 
         return icon;

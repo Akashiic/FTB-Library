@@ -1,11 +1,13 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
-import dev.ftb.mods.ftblibrary.icon.RainbowIcon;
-import dev.ftb.mods.ftblibrary.util.text.RainbowTextColor;
 import net.minecraft.client.Minecraft;
+
+import dev.ftb.mods.ftblibrary.icon.RainbowIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
+import dev.ftb.mods.ftblibrary.util.text.RainbowTextColor;
 
 public enum RainbowIconRenderer implements IconRenderer<RainbowIcon> {
+
     INSTANCE;
 
     @Override
@@ -14,11 +16,13 @@ public enum RainbowIconRenderer implements IconRenderer<RainbowIcon> {
             return;
         }
 
-        Integer[] colors = RainbowTextColor.getRainbowColors().get();
+        Integer[] colors = RainbowTextColor.getRainbowColors()
+            .get();
 
-        int ticks = (int) Minecraft.getMinecraft().clientTickCount;
-        int color =  colors[ticks % colors.length];
+        // 1.7.10 has no client tick counter: 20 "ticks" per second of real time.
+        int ticks = (int) (Minecraft.getSystemTime() / 50L);
+        int color = colors[ticks % colors.length];
 
-        graphics.fill(x, y, x + w, y + h, color);
+        graphics.fill(x, y, x + w, y + h, 0xFF000000 | color);
     }
 }

@@ -1,16 +1,17 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+
 import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import dev.ftb.mods.ftblibrary.client.config.editable.EditableImageResource;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
+import dev.ftb.mods.ftblibrary.modern.util.ExtraCodecs;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
 import org.jspecify.annotations.Nullable;
 
@@ -197,7 +198,7 @@ public abstract class Icon<T extends Icon<T>> {
                 case "file":
                     try {
                         var uri = new URI(id);
-                        return WebPIcon.isWebPId(uri.getPath()) ? new WebPIcon(uri) : new ImageIcon(uri);
+                        return new ImageIcon(uri);
                     } catch (Exception ex) {
                         return new ImageIcon(ImageIcon.MISSING_IMAGE);
                     }
@@ -208,15 +209,12 @@ public abstract class Icon<T extends Icon<T>> {
             }
         }
 
-        if (WebPIcon.isWebPId(id)) {
-            return new WebPIcon(Identifiers.parse(id));
-        }
-
-        return (id.endsWith(".png") || id.endsWith(".jpg")) ? new ImageIcon(Identifiers.parse(id)) : new AtlasSpriteIcon(Identifiers.parse(id));
+        // Not ported: WebP icons. Anything that is not an image file is a block or item atlas sprite.
+        return (id.endsWith(".png") || id.endsWith(".jpg")) ? new ImageIcon(Identifiers.parse(id)) : new TextureAtlasSpriteIcon(Identifiers.parse(id));
     }
 
     private static boolean isNone(String id) {
-        return id.isEmpty() || id.equals("none") || id.equals(EditableImageResource.NONE.toString());
+        return id.isEmpty() || id.equals("none") || id.equals(FTBLibrary.MOD_ID + ":none");
     }
 
     public boolean isEmpty() {

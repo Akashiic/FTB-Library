@@ -1,51 +1,85 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Objects;
+
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.JsonToNBT;
+import net.minecraft.nbt.NBTBase;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.ItemIconRenderer;
 import dev.ftb.mods.ftblibrary.util.Lazy;
-import dev.ftb.mods.ftblibrary.util.RegistryHelper;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import dev.ftb.mods.ftblibrary.modern.core.registries.Registries;
-import net.minecraft.nbt.NBTTagCompound;
-import dev.ftb.mods.ftblibrary.modern.nbt.NbtOps;
-import net.minecraft.nbt.TagParser;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.Items;
-import org.jspecify.annotations.Nullable;
 
+/**
+ * An item drawn as an icon. Upstream keeps an {@code ItemStackTemplate} (item, count, component patch); here it is the
+ * 1.7.10 equivalent: item, count, metadata (the "damage" of the string form) and NBT, copied into a fresh stack when
+ * needed. String form: {@code item:<id> [count [meta [nbt]]]}, as upstream writes it.
+ */
 public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
-    // important to use an ItemStackTemplate here; a full ItemStack will cause problems for early-loading
-    // e.g. sidebar Json loading
-    private final ItemStackTemplate stack;
 
-    private ItemIcon(ItemStackTemplate is) {
+    private final Template stack;
+
+    private ItemIcon(Template is) {
         stack = is;
     }
 
-    public static ItemIcon ofTemplate(ItemStackTemplate stack) {
+    /** The parts of an item stack an icon needs; {@link #create()} makes a new stack each time. */
+    public record Template(Item item, int count, int meta, @Nullable NBTTagCompound tag) {
+
+        public static Template of(ItemStack stack) {
+            NBTTagCompound tag = stack.getTagCompound();
+            return new Template(stack.getItem(), stack.stackSize, stack.getItemDamage(),
+                tag == null ? null : (NBTTagCompound) tag.copy());
+        }
+
+        public ItemStack create() {
+            ItemStack s = new ItemStack(item, count, meta);
+            if (tag != null) {
+                s.setTagCompound((NBTTagCompound) tag.copy());
+            }
+            return s;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Template t && item == t.item && count == t.count && meta == t.meta
+                && Objects.equals(tag, t.tag);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(Item.getIdFromItem(item), count, meta, tag);
+        }
+    }
+
+    public static ItemIcon ofTemplate(Template stack) {
         return new ItemIcon(stack);
     }
 
     public static Icon<?> ofItemStack(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack == null || stack.getItem() == null) {
             return empty();
         } else if (stack.getItem() instanceof CustomIconItem c) {
             return c.getCustomIcon(stack);
         }
 
-        return new ItemIcon(ItemStackTemplate.fromNonEmptyStack(stack));
+        return new ItemIcon(Template.of(stack));
     }
 
     public static Icon<?> ofItem(Item item) {
-        return item == Items.AIR ? empty() : new ItemIcon(new ItemStackTemplate(item));
+        return item == null ? empty() : new ItemIcon(new Template(item, 1, 0, null));
+    }
+
+    private static Item barrier() {
+        // 1.7.10 has no barrier block: the missing-item stand-in is bedrock, as obviously "not right".
+        return Item.getItemFromBlock(Blocks.bedrock);
     }
 
     public static Icon<?> parse(String lazyStackString) {
@@ -55,26 +89,26 @@ public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
 
         return new LazyIcon(Lazy.of(() -> {
             var fields = lazyStackString.split(" ", 4);
-            var item = BuiltInRegistries.ITEM.get(Identifiers.parse(fields[0])).orElse(Items.BARRIER.builtInRegistryHolder());
+            Object found = Item.itemRegistry.getObject(fields[0]);
+            Item item = found instanceof Item i ? i : barrier();
             int count = fields.length >= 2 && !fields[1].equals("1") ? Integer.parseInt(fields[1]) : 1;
+            int meta = fields.length >= 3 ? Integer.parseInt(fields[2]) : 0;
 
-            DataComponentPatch patch = DataComponentPatch.EMPTY;
+            NBTTagCompound tag = null;
             if (fields.length >= 4 && !fields[3].equals("null")) {
                 try {
-                    NBTTagCompound tag = TagParser.parseCompoundFully(fields[3]);
-                    tag.putInt("minecraft:damage", Integer.parseInt(fields[2]));
-                    patch = DataComponentPatch.CODEC.parse(NbtOps.INSTANCE, tag)
-                            .resultOrPartial(err -> FTBLibrary.LOGGER.error("can't parse data component patch for {}: {}", fields[3], err))
-                            .orElse(DataComponentPatch.EMPTY);
-                } catch (CommandSyntaxException ex) {
-                    FTBLibrary.LOGGER.error("can't parse data component tag for item icon: {} ({})", lazyStackString, ex.getMessage());
+                    NBTBase parsed = JsonToNBT.func_150315_a(fields[3]);
+                    if (parsed instanceof NBTTagCompound c) {
+                        tag = c;
+                    }
+                } catch (Exception ex) {
+                    FTBLibrary.LOGGER.error("can't parse NBT for item icon: {} ({})", lazyStackString, ex.getMessage());
                 }
-            } else if (fields.length >= 3 && !fields[2].equals("0")) {
-                patch = DataComponentPatch.builder().set(DataComponents.DAMAGE, Integer.parseInt(fields[2])).build();
             }
 
-            return new ItemIcon(new ItemStackTemplate(item, count, patch));
+            return new ItemIcon(new Template(item, count, meta, tag));
         })) {
+
             @Override
             public String toString() {
                 return "item:" + lazyStackString;
@@ -82,27 +116,28 @@ public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
         };
     }
 
-    public ItemStackTemplate getStack() {
+    public Template getStack() {
         return stack;
     }
 
     public String toString() {
-        var stack = getStack();
         var builder = new StringBuilder("item:");
-        builder.append(RegistryHelper.getIdentifier(stack.item().value(), Registries.ITEM));
+        builder.append(Item.itemRegistry.getNameForObject(stack.item()));
         var count = stack.count();
-        var nbt = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, stack.components()).result()
-                .orElse(null);
-        var damage = nbt instanceof NBTTagCompound c ? c.getIntOr("minecraft:damage", 0) : 0;
+        var damage = stack.meta();
+        var nbt = stack.tag();
 
         if (count > 1 || damage > 0 || nbt != null) {
-            builder.append(' ').append(count);
+            builder.append(' ')
+                .append(count);
         }
         if (damage > 0 || nbt != null) {
-            builder.append(' ').append(damage);
+            builder.append(' ')
+                .append(damage);
         }
         if (nbt != null) {
-            builder.append(' ').append(nbt);
+            builder.append(' ')
+                .append(nbt);
         }
 
         return builder.toString();
@@ -129,6 +164,6 @@ public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
 
     @Override
     public ResourceLocation getResourceId() {
-        return BuiltInRegistries.ITEM.getKey(stack.item().value());
+        return new ResourceLocation(Item.itemRegistry.getNameForObject(stack.item()));
     }
 }

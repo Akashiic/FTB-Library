@@ -66,6 +66,10 @@ IMPORTS = {
     'net.minecraft.client.player.LocalPlayer': 'net.minecraft.client.entity.EntityClientPlayerMP',
     'net.minecraft.client.multiplayer.ClientLevel': 'net.minecraft.client.multiplayer.WorldClient',
     'net.minecraft.client.gui.screens.ChatScreen': 'net.minecraft.client.gui.GuiChat',
+    'net.minecraft.util.ExtraCodecs': f'{M}.util.ExtraCodecs',
+    'net.minecraft.client.renderer.Rect2i': f'{M}.client.renderer.Rect2i',
+    'org.slf4j.Logger': 'org.apache.logging.log4j.Logger',
+    'org.slf4j.LoggerFactory': 'org.apache.logging.log4j.LogManager',
     'net.minecraft.sounds.SoundEvents': f'{M}.sounds.SoundEvents',
     'net.minecraft.sounds.SoundEvent': f'{M}.sounds.SoundEvent',
     'net.minecraft.client.input.CharacterEvent': f'{M}.client.input.CharacterEvent',
@@ -121,6 +125,7 @@ def port(text):
     for old, new in TYPES.items():
         text = re.sub(r'(?<![\w.])' + old + r'\b', new, text)
     text = text.replace('Minecraft.getInstance()', 'Minecraft.getMinecraft()')
+    text = text.replace('LoggerFactory.getLogger(', 'LogManager.getLogger(')
     # Minecraft client members, only after an obvious Minecraft receiver
     recv = r'((?:Minecraft\.getMinecraft\(\)|\bmc|\bminecraft|\bgetMinecraft\(\)|(?<![\w.])client))'
     for old, new in [('player', 'thePlayer'), ('level', 'theWorld'), ('screen', 'currentScreen'), ('font', 'fontRenderer'),

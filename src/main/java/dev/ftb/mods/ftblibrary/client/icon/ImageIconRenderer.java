@@ -1,47 +1,67 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
-import dev.ftb.mods.ftblibrary.icon.ImageIcon;
-import dev.ftb.mods.ftblibrary.math.PixelBuffer;
-import net.minecraft.client.Minecraft;
-import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.state.gui.TiledBlitRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import org.joml.Matrix3x2f;
-import org.jspecify.annotations.Nullable;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.imageio.ImageIO;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.util.ResourceLocation;
+
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+import dev.ftb.mods.ftblibrary.icon.ImageIcon;
+import dev.ftb.mods.ftblibrary.math.PixelBuffer;
+import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
+
+/**
+ * Draws a texture (or a part of it, tinted, optionally tiled). Images from {@code file://} URIs are read once into a
+ * {@link DynamicTexture} registered under the icon's {@code remote_image:} id; a file that cannot be read draws
+ * {@link ImageIcon#MISSING_IMAGE}.
+ */
 public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
+
     INSTANCE;
+
+    private static final Map<ResourceLocation, Boolean> LOADED_FILES = new ConcurrentHashMap<>();
+
+    private static ResourceLocation textureFor(ImageIcon icon) {
+        if (icon.uri == null) {
+            return icon.texture;
+        }
+        boolean ok = LOADED_FILES.computeIfAbsent(icon.texture, location -> {
+            try (InputStream in = icon.uri.toURL()
+                .openStream()) {
+                BufferedImage image = ImageIO.read(in);
+                if (image == null) {
+                    return false;
+                }
+                Minecraft.getMinecraft()
+                    .getTextureManager()
+                    .loadTexture(location, new DynamicTexture(image));
+                return true;
+            } catch (Exception e) {
+                FTBLibrary.LOGGER.warn("Can't load image {}: {}", icon.uri, e.toString());
+                return false;
+            }
+        });
+        return ok ? icon.texture : ImageIcon.MISSING_IMAGE;
+    }
 
     @Override
     public void render(ImageIcon icon, GuiGraphics graphics, int x, int y, int w, int h) {
-        AbstractTexture texture = Minecraft.getMinecraft().getTextureManager().getTexture(icon.texture);
-
+        ResourceLocation texture = textureFor(icon);
+        int color = icon.color.rgba();
         if (icon.tileSize <= 0D) {
-            graphics.guiRenderState.addGuiElement(new BlitRenderState(
-                    RenderPipelines.GUI_TEXTURED,
-                    TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
-                    new Matrix3x2f(graphics.pose()),
-                    x, y, x + w, y + h,
-                    icon.minU, icon.maxU, icon.minV, icon.maxV,
-                    icon.color.rgba(),
-                    graphics.scissorStack.peek()
-            ));
+            graphics.blit(texture, x, y, x + w, y + h, icon.minU, icon.maxU, icon.minV, icon.maxV, color);
         } else {
-            graphics.guiRenderState.addGuiElement(new TiledBlitRenderState(
-                    RenderPipelines.GUI_TEXTURED,
-                    TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
-                    new Matrix3x2f(graphics.pose()),
-                    (int) icon.tileSize, (int) icon.tileSize,
-                    x, y, x + w, y + h,
-                    icon.minU, icon.maxU, icon.minV, icon.maxV,
-                    icon.color.rgba(),
-                    graphics.scissorStack.peek()
-            ));
+            int tile = (int) icon.tileSize;
+            graphics.blitTiled(texture, x, y, x + w, y + h, tile, tile, icon.minU, icon.maxU, icon.minV, icon.maxV,
+                color);
         }
     }
 
@@ -52,25 +72,29 @@ public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
 
     @Override
     public @Nullable PixelBuffer createPixelBuffer(ImageIcon icon) {
-        if (icon.uri == null) {
-            try {
-                return PixelBuffer.from(Minecraft.getMinecraft().getResourceManager().getResource(icon.texture).orElseThrow().open());
-            } catch (Exception ex) {
-                return null;
+        try {
+            if (icon.uri == null) {
+                try (InputStream in = Minecraft.getMinecraft()
+                    .getResourceManager()
+                    .getResource(icon.texture)
+                    .getInputStream()) {
+                    return PixelBuffer.from(in);
+                }
             }
-        } else {
-            try (var stream = icon.uri.toURL().openConnection(Minecraft.getMinecraft().getProxy()).getInputStream()) {
-                return PixelBuffer.from(ImageIO.read(stream));
-            } catch (Exception ex) {
-                return null;
+            try (InputStream in = icon.uri.toURL()
+                .openStream()) {
+                return PixelBuffer.from(ImageIO.read(in));
             }
+        } catch (Exception ex) {
+            return null;
         }
     }
 
     @Override
     public double aspectRatio(ImageIcon icon) {
-        if (icon.maxV == icon.minV) return 1.0;
-
+        if (icon.maxV == icon.minV) {
+            return 1.0;
+        }
         return (icon.maxU - icon.minU) / (icon.maxV - icon.minV);
     }
 
