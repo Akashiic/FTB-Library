@@ -49,6 +49,31 @@ public final class Identifiers {
         return isValidNamespace(namespace) && isValidPath(path) ? new ResourceLocation(namespace, path) : null;
     }
 
+    /** Reads an id from a command, as modern {@code Identifier.read(StringReader)}. */
+    public static ResourceLocation read(com.mojang.brigadier.StringReader reader)
+        throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        int start = reader.getCursor();
+        while (reader.canRead() && isAllowedInIdentifier(reader.peek())) {
+            reader.skip();
+        }
+        String id = reader.getString()
+            .substring(start, reader.getCursor());
+        DataResult<ResourceLocation> result = read(id);
+        if (result.result()
+            .isPresent()) {
+            return result.result()
+                .get();
+        }
+        reader.setCursor(start);
+        throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(
+            dev.ftb.mods.ftblibrary.modern.network.chat.Component.translatable("argument.id.invalid"))
+                .createWithContext(reader);
+    }
+
+    public static boolean isAllowedInIdentifier(char c) {
+        return c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c == '_' || c == ':' || c == '/' || c == '.' || c == '-';
+    }
+
     public static DataResult<ResourceLocation> read(String id) {
         int colon = id.indexOf(':');
         String namespace = colon >= 0 ? id.substring(0, colon) : DEFAULT_NAMESPACE;

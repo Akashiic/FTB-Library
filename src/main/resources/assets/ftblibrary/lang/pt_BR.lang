@@ -112,6 +112,7 @@ dimension.ae2.spatial_storage=Armazenamento Espacial AE2
 itemGroup.ftbsuite.creative_tab=FTB Suite
 item.ftblibrary.icon_item=Ícone FTB
 command.context.here=<--[AQUI]
+argument.id.invalid=ID inválido
 command.unknown.command=Comando desconhecido ou incompleto, veja o erro abaixo
 argument.player.unknown=Esse jogador não existe
 argument.player.toomany=Só um jogador é permitido, mas o seletor indicado permite mais de um

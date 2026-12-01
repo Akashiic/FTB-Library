@@ -38,6 +38,16 @@ public final class CommandSourceStack {
         this.server = server;
     }
 
+    /** As modern {@code player.createCommandSourceStack()}. */
+    public static CommandSourceStack of(EntityPlayerMP player) {
+        return new CommandSourceStack(player, player.mcServer);
+    }
+
+    /** As modern {@code server.createCommandSourceStack()}: the server console. */
+    public static CommandSourceStack of(MinecraftServer server) {
+        return new CommandSourceStack(server, server);
+    }
+
     public ICommandSender sender() {
         return sender;
     }

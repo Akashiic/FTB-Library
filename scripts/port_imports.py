@@ -77,6 +77,8 @@ IMPORTS = {
     'net.minecraft.commands.arguments.coordinates.ColumnPosArgument': f'{M}.commands.arguments.ColumnPosArgument',
     'net.minecraft.server.permissions.Permissions': f'{M}.server.permissions.Permissions',
     'net.minecraft.server.players.NameAndId': f'{M}.server.players.NameAndId',
+    'net.minecraft.commands.SharedSuggestionProvider': f'{M}.commands.SharedSuggestionProvider',
+    'net.minecraft.IdentifierException': None,
     'net.minecraft.client.renderer.Rect2i': f'{M}.client.renderer.Rect2i',
     'org.slf4j.Logger': 'org.apache.logging.log4j.Logger',
     'org.slf4j.LoggerFactory': 'org.apache.logging.log4j.LogManager',
@@ -118,6 +120,8 @@ def add_import(text, name):
 # Shim classes added by this port: imported when their simple name is used and no import of it exists.
 SHIMS = {
     'Identifiers': f'{M}.resources.Identifiers',
+    'NameAndId': f'{M}.server.players.NameAndId',
+    'CommandSourceStack': f'{M}.commands.CommandSourceStack',
     'NbtStrings': f'{M}.nbt.NbtStrings',
     'ServerCompat': f'{M}.server.ServerCompat',
     'StatCollector': 'net.minecraft.util.StatCollector',
@@ -181,6 +185,26 @@ def port(text):
         text = add_import(text, M + '.client.Window')
     # ResourceLocation: the namespace getter name is unambiguous; getPath() is fixed by hand (File and URI have one).
     text = text.replace('.getNamespace()', '.getResourceDomain()')
+    # ResourceLocation path on receivers that are plainly ids (File and URI have a getPath() too)
+    text = re.sub(r'(\b(?:id|\w+Id|key|location|loc|rl|identifier))\.getPath\(\)', r'\1.getResourcePath()', text)
+    text = re.sub(r'\.identifier\(\)\.getPath\(\)', '.identifier().getResourcePath()', text)
+    text = re.sub(r'(?<![\w.])IdentifierException\b', 'IllegalArgumentException', text)
+    # GameProfile record accessors (authlib 6) on receivers named like profiles
+    text = re.sub(r'(\b\w*[Pp]rofile)\.id\(\)', r'\1.getId()', text)
+    text = re.sub(r'(\b\w*[Pp]rofile)\.name\(\)', r'\1.getName()', text)
+    # Server-side player calls that 1.7.10 spells differently (helpers in ServerCompat)
+    text = re.sub(r'(\b\w*[Pp]layer|\bsp)\.sendSystemMessage\(([^;]*?),\s*(true|false)\);', r'ServerCompat.displayClientMessage(\1, \2, \3);', text)
+    text = re.sub(r'(\b\w*[Pp]layer|\bsp)\.sendSystemMessage\(', r'ServerCompat.sendSystemMessage(\1, ', text)
+    text = re.sub(r'(\b\w*[Pp]layer|\bsp)\.displayClientMessage\(', r'ServerCompat.displayClientMessage(\1, ', text)
+    text = re.sub(r'\b\w+\.level\(\)\.getServer\(\)', 'ServerCompat.server()', text)
+    recv_chain = r'(\b\w+(?:\.\w+\(\))*)'
+    text = re.sub(recv_chain + r'\.getPlayerList\(\)\.getPlayers\(\)', r'ServerCompat.players(\1)', text)
+    text = re.sub(recv_chain + r'\.getPlayerList\(\)\.getPlayer\(', r'ServerCompat.player(\1, ', text)
+    text = re.sub(r'[^\n;]*\.getPlayerList\(\)\.sendPlayerPermissionLevel\([^;]*\);\n', '', text)
+    text = re.sub(recv_chain + r'\.createCommandSourceStack\(\)', r'CommandSourceStack.of(\1)', text)
+    text = re.sub(r'(\b\w+)\.nameAndId\(\)', r'NameAndId.of(\1)', text)
+    text = text.replace('Minecraft.getMinecraft().getUser().getProfileId()', 'Minecraft.getMinecraft().getSession().func_148256_e().getId()')
+    text = re.sub(r'(\b\w*[Pp]layer|\bsp|\bentity)\.level\(\)', r'\1.worldObj', text)
     # Player and entity getters with modern-only names
     text = text.replace('.getUUID()', '.getUniqueID()')
     text = text.replace('.getGameProfile().name()', '.getGameProfile().getName()')
@@ -225,7 +249,17 @@ def port(text):
     # client I18n: modern get/exists -> 1.7.10 format / StatCollector
     text = re.sub(r'(?<![\w.])I18n\.get\(', 'I18n.format(', text)
     text = re.sub(r'(?<![\w.])I18n\.exists\(', 'StatCollector.canTranslate(', text)
-    return ensure_shim_imports(text)
+    text = ensure_shim_imports(text)
+    # duplicate imports (the script may add one that a later rule also maps to)
+    seen = set()
+    out = []
+    for line in text.split('\n'):
+        if line.startswith('import '):
+            if line in seen:
+                continue
+            seen.add(line)
+        out.append(line)
+    return '\n'.join(out)
 
 
 for path in sys.argv[1:]:

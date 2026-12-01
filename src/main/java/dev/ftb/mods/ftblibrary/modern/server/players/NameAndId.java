@@ -29,6 +29,15 @@ public record NameAndId(UUID id, String name) {
         return new NameAndId(player.getGameProfile());
     }
 
+    /** GameProfile-style getters, so code written for either type reads the same. */
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
     public GameProfile toProfile() {
         return new GameProfile(id, name);
     }

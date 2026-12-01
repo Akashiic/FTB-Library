@@ -117,6 +117,7 @@ dimension.ae2.spatial_storage=AE2 Spatial Storage
 itemGroup.ftbsuite.creative_tab=FTB Suite
 item.ftblibrary.icon_item=FTB Icon
 command.context.here=<--[HERE]
+argument.id.invalid=Invalid ID
 command.unknown.command=Unknown or incomplete command, see below for error
 argument.player.unknown=That player does not exist
 argument.player.toomany=Only one player is allowed, but the provided selector allows more than one

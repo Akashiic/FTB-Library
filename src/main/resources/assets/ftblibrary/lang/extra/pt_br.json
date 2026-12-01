@@ -1,5 +1,6 @@
 {
   "command.context.here": "<--[AQUI]",
+  "argument.id.invalid": "ID inválido",
   "command.unknown.command": "Comando desconhecido ou incompleto, veja o erro abaixo",
   "argument.player.unknown": "Esse jogador não existe",
   "argument.player.toomany": "Só um jogador é permitido, mas o seletor indicado permite mais de um",

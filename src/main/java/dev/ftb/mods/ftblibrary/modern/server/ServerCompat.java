@@ -1,14 +1,19 @@
 package dev.ftb.mods.ftblibrary.modern.server;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 
+import com.mojang.authlib.GameProfile;
+
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.VanillaComponents;
+import dev.ftb.mods.ftblibrary.modern.server.players.NameAndId;
 
 /**
  * Modern server and player calls that 1.7.10 spells differently, in one place: the player list, permission levels
@@ -73,5 +78,33 @@ public final class ServerCompat {
     public static String name(EntityPlayer player) {
         return player.getGameProfile()
             .getName();
+    }
+
+    /** Modern {@code Player#getName()}: the profile name as a literal component. */
+    public static MutableComponent nameComponent(EntityPlayer player) {
+        return Component.literal(name(player));
+    }
+
+    /**
+     * Modern {@code server.isSingleplayerOwner(nameAndId)}: the owner of an integrated server (SSP, or open to LAN).
+     */
+    public static boolean isSingleplayerOwner(MinecraftServer server, EntityPlayer player) {
+        return !server.isDedicatedServer() && name(player).equals(server.getServerOwner());
+    }
+
+    /**
+     * Modern {@code server.services().nameToIdCache().get(id)}: the server's profile cache ({@code usercache.json}).
+     */
+    public static Optional<NameAndId> cachedProfile(MinecraftServer server, UUID id) {
+        GameProfile profile = server.func_152358_ax() // getPlayerProfileCache
+            .func_152652_a(id); // getProfileByUUID
+        return profile == null || profile.getName() == null ? Optional.empty() : Optional.of(new NameAndId(profile));
+    }
+
+    /** Modern {@code server.services().nameToIdCache().get(name)}. */
+    public static Optional<NameAndId> cachedProfile(MinecraftServer server, String name) {
+        GameProfile profile = server.func_152358_ax() // getPlayerProfileCache
+            .func_152655_a(name); // getGameProfileForUsername
+        return profile == null || profile.getId() == null ? Optional.empty() : Optional.of(new NameAndId(profile));
     }
 }
