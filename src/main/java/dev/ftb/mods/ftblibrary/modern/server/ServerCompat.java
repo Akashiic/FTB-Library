@@ -14,6 +14,8 @@ import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.VanillaComponents;
 import dev.ftb.mods.ftblibrary.modern.server.players.NameAndId;
+import dev.ftb.mods.ftblibrary.net.OverlayMessagePacket;
+import dev.ftb.mods.ftblibrary.platform.network.Server2PlayNetworking;
 
 /**
  * Modern server and player calls that 1.7.10 spells differently, in one place: the player list, permission levels
@@ -70,9 +72,16 @@ public final class ServerCompat {
         player.addChatComponentMessage(VanillaComponents.toVanilla(message));
     }
 
-    /** 1.7.10 has no action bar for server messages: these go to chat. */
+    /**
+     * Modern {@code displayClientMessage}: with {@code actionBar}, the message is shown above the hotbar (1.7.10 has no
+     * packet for it: FTB Library's {@code OverlayMessagePacket}); otherwise it goes to chat.
+     */
     public static void displayClientMessage(EntityPlayer player, Component message, boolean actionBar) {
-        sendSystemMessage(player, message);
+        if (actionBar && player instanceof EntityPlayerMP sp) {
+            Server2PlayNetworking.send(sp, new OverlayMessagePacket(message));
+        } else {
+            sendSystemMessage(player, message);
+        }
     }
 
     public static String name(EntityPlayer player) {
@@ -103,8 +112,17 @@ public final class ServerCompat {
 
     /** Modern {@code server.services().nameToIdCache().get(name)}. */
     public static Optional<NameAndId> cachedProfile(MinecraftServer server, String name) {
-        GameProfile profile = server.func_152358_ax() // getPlayerProfileCache
-            .func_152655_a(name); // getGameProfileForUsername
+        // 1.7.10's cache throws for a blank name (GameProfile refuses it); only player-name-like strings are asked for
+        if (name == null || name.isEmpty() || name.length() > 16 || !name.matches("[A-Za-z0-9_]+")) {
+            return Optional.empty();
+        }
+        GameProfile profile;
+        try {
+            profile = server.func_152358_ax() // getPlayerProfileCache
+                .func_152655_a(name); // getGameProfileForUsername (looks the name up online when not cached)
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
         return profile == null || profile.getId() == null ? Optional.empty() : Optional.of(new NameAndId(profile));
     }
 }

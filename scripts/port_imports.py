@@ -85,6 +85,22 @@ IMPORTS = {
     'net.minecraft.sounds.SoundEvents': f'{M}.sounds.SoundEvents',
     'net.minecraft.sounds.SoundEvent': f'{M}.sounds.SoundEvent',
     'net.minecraft.client.input.CharacterEvent': f'{M}.client.input.CharacterEvent',
+    'net.minecraft.server.level.ServerLevel': 'net.minecraft.world.WorldServer',
+    'net.minecraft.world.InteractionHand': f'{M}.world.InteractionHand',
+    'net.minecraft.core.GlobalPos': f'{M}.core.GlobalPos',
+    'net.minecraft.client.DeltaTracker': f'{M}.client.DeltaTracker',
+    'org.joml.Matrix3x2fStack': None,
+    'net.minecraft.world.entity.LivingEntity': 'net.minecraft.entity.EntityLivingBase',
+    'net.minecraft.world.level.block.Block': 'net.minecraft.block.Block',
+    'net.minecraft.world.level.LevelAccessor': 'net.minecraft.world.World',
+    'net.minecraft.world.level.LevelReader': 'net.minecraft.world.World',
+    'net.minecraft.world.level.chunk.LevelChunk': 'net.minecraft.world.chunk.Chunk',
+    'net.minecraft.world.level.chunk.ChunkAccess': 'net.minecraft.world.chunk.Chunk',
+    'net.minecraft.world.item.Items': 'net.minecraft.init.Items',
+    'net.minecraft.world.level.block.Blocks': 'net.minecraft.init.Blocks',
+    'net.minecraft.world.phys.HitResult': 'net.minecraft.util.MovingObjectPosition',
+    'net.minecraft.world.phys.BlockHitResult': 'net.minecraft.util.MovingObjectPosition',
+    'net.minecraft.world.phys.EntityHitResult': 'net.minecraft.util.MovingObjectPosition',
 }
 
 # package wildcard imports
@@ -104,6 +120,16 @@ TYPES = {
     'LocalPlayer': 'EntityClientPlayerMP',
     'ClientLevel': 'WorldClient',
     'ChatScreen': 'GuiChat',
+    'ServerLevel': 'WorldServer',
+    'LivingEntity': 'EntityLivingBase',
+    'LevelAccessor': 'World',
+    'LevelReader': 'World',
+    'LevelChunk': 'Chunk',
+    'ChunkAccess': 'Chunk',
+    'HitResult': 'MovingObjectPosition',
+    'BlockHitResult': 'MovingObjectPosition',
+    'EntityHitResult': 'MovingObjectPosition',
+    'Matrix3x2fStack': 'GuiGraphics.Pose',
 }
 
 # static members of modern Identifier that live in Identifiers here
@@ -214,6 +240,23 @@ def port(text):
     text = re.sub(r'(?<![\w.])Player(?=\s+[a-z_]\w*|\s*[>,)\]]|::|\.class)', 'EntityPlayer', text)
     if 'import net.minecraft.client.gui.GuiScreen;' in text:
         text = re.sub(r'(?<![\w.])Screen(?=\s+[a-z_]\w*|\s*[>,)\]]|::|\.class)', 'GuiScreen', text)
+    # A modern Level object is a 1.7.10 World; ResourceKey<Level> keeps the Level shim (a dimension key namespace)
+    if 'import ' + M + '.world.level.Level;' in text:
+        n = text
+        text = re.sub(r'(?<![\w.<])Level(?=\s+[a-z_]\w*\s*[,)=;:])', 'World', text)
+        text = re.sub(r'\(Level\)', '(World)', text)
+        text = re.sub(r'instanceof Level\b', 'instanceof World', text)
+        if text != n:
+            text = add_import(text, 'net.minecraft.world.World')
+    lvl = r'((?<![\w.])(?:\w+\.)*(?:\w*[lL]evel|world|worldObj))'
+    text = re.sub(lvl + r'\.dimension\(\)', r'Level.dimension(\1)', text)
+    text = re.sub(lvl + r'\.isClientSide\(\)', r'\1.isRemote', text)
+    text = re.sub(r'(\b\w+)\.level\(\)\.isClientSide\(\)', r'\1.worldObj.isRemote', text)
+    text = re.sub(r'(\b\w+)\.blockPosition\(\)', r'BlockPos.of(\1)', text)
+    text = re.sub(r'(\b\w+)\.getItemInHand\(([^()]*)\)', r'InteractionHand.itemInHand(\1, \2)', text)
+    # entity positions (modern Vec3 from 1.7.10 entities)
+    text = re.sub(r'((?<![\w.])\w+(?:\.\w+(?:\(\))?)*)\.position\(\)', r'Vec3.position(\1)', text)
+    text = re.sub(r'(\b\w+)\.getPosition\((\w+)\)', r'Vec3.position(\1, \2)', text)
     # Tag in generic/variable position (not other words like TagKey)
     text = re.sub(r'(?<![\w.])Tag(?=[ >,)\[])', 'NBTBase', text)
 

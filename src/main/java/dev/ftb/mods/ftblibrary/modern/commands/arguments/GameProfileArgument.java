@@ -9,7 +9,6 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.PlayerSelector;
 import net.minecraft.entity.player.EntityPlayerMP;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -78,12 +77,8 @@ public final class GameProfileArgument implements ArgumentType<String> {
             if (online != null) {
                 result.add(NameAndId.of(online));
             } else {
-                GameProfile cached = source.getServer()
-                    .func_152358_ax()
-                    .func_152655_a(token);
-                if (cached != null) {
-                    result.add(new NameAndId(cached));
-                }
+                ServerCompat.cachedProfile(source.getServer(), token)
+                    .ifPresent(result::add);
             }
         }
         if (result.isEmpty()) {

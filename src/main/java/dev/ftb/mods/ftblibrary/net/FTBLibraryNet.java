@@ -24,6 +24,8 @@ public class FTBLibraryNet {
             SyncClientPermissionPacket.STREAM_CODEC,
             SyncClientPermissionPacket::handle);
         NetworkHelper
+            .registerS2C(OverlayMessagePacket.TYPE, OverlayMessagePacket.STREAM_CODEC, OverlayMessagePacket::handle);
+        NetworkHelper
             .registerS2C(SyncGameStagesMessage.TYPE, SyncGameStagesMessage.STREAM_CODEC, SyncGameStagesMessage::handle);
 
         NetworkHelper.registerC2S(
