@@ -3,10 +3,11 @@ package dev.ftb.mods.ftblibrary.icon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
 
-
 public class MutableColor4I extends Color4I {
+
     public static final Color4I TEMP = new MutableColor4I(255, 255, 255, 255);
 
     MutableColor4I(int r, int g, int b, int a) {
@@ -145,6 +146,7 @@ public class MutableColor4I extends Color4I {
     }
 
     static class None extends MutableColor4I {
+
         private boolean hasColor = false;
 
         None() {

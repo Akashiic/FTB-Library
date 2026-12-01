@@ -1,11 +1,12 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
-import org.jspecify.annotations.Nullable;
-
 import java.util.List;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
+
 public abstract class NumberValue<T extends Number> extends BaseValue<T> {
+
     @Nullable
     protected T minValue = null;
     @Nullable
@@ -23,10 +24,11 @@ public abstract class NumberValue<T extends Number> extends BaseValue<T> {
 
     @Override
     protected void addExtraHeaderInfo(List<String> header) {
-        header.add(String.format("Default: %s | Range: %s ~ %s",
+        header.add(
+            String.format(
+                "Default: %s | Range: %s ~ %s",
                 defaultValue,
                 Objects.requireNonNullElse(minValue, "-∞"),
-                Objects.requireNonNullElse(maxValue, "+∞"))
-        );
+                Objects.requireNonNullElse(maxValue, "+∞")));
     }
 }

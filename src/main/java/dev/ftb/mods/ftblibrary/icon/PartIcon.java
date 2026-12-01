@@ -1,20 +1,23 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.PartIconRenderer;
 import org.jspecify.annotations.Nullable;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.PartIconRenderer;
 
 public class PartIcon extends IconWithParent<PartIcon> {
+
     public final Icon<?> parent;
     public int textureWidth, textureHeight;
     public int textureU, textureV, corner, subWidth, subHeight;
 
     public @Nullable Icon<?> all, middleU, middleD, middleL, middleR, cornerNN, cornerPN, cornerNP, cornerPP, center;
 
-    public PartIcon(Icon<?> icon, int textureU, int textureV, int subWidth, int subHeight, int corner, int textureWidth, int textureHeight) {
+    public PartIcon(Icon<?> icon, int textureU, int textureV, int subWidth, int subHeight, int corner, int textureWidth,
+        int textureHeight) {
         super(icon);
         parent = icon;
         this.textureWidth = textureWidth;
@@ -31,7 +34,8 @@ public class PartIcon extends IconWithParent<PartIcon> {
         this(icon, x, y, w, h, c, 256, 256);
     }
 
-    public PartIcon(String iconId, int textureU, int textureV, int subWidth, int subHeight, int corner, int textureWidth, int textureHeight) {
+    public PartIcon(String iconId, int textureU, int textureV, int subWidth, int subHeight, int corner,
+        int textureWidth, int textureHeight) {
         this(Icon.getIcon(iconId), textureU, textureV, subWidth, subHeight, corner, textureWidth, textureHeight);
     }
 

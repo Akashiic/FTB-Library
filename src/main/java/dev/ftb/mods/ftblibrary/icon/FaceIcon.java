@@ -1,15 +1,18 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.mojang.authlib.GameProfile;
-import dev.ftb.mods.ftblibrary.client.icon.FaceIconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.LogManager;
-
 import java.util.HashMap;
 import java.util.UUID;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import com.mojang.authlib.GameProfile;
+
+import dev.ftb.mods.ftblibrary.client.icon.FaceIconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+
 public class FaceIcon extends Icon<FaceIcon> {
+
     public static final Logger LOGGER = LogManager.getLogger(FaceIcon.class);
 
     private static final HashMap<UUID, FaceIcon> CACHE = new HashMap<>();
@@ -28,10 +31,7 @@ public class FaceIcon extends Icon<FaceIcon> {
 
     public void setSkin(ImageIcon skin) {
         // 1.7.10 skins are 64x32.
-        faceData = new FaceData(skin,
-                skin.withUV(8F, 8F, 8F, 8F, 64F, 32F),
-                skin.withUV(40F, 8F, 8F, 8F, 64F, 32F)
-        );
+        faceData = new FaceData(skin, skin.withUV(8F, 8F, 8F, 8F, 64F, 32F), skin.withUV(40F, 8F, 8F, 8F, 64F, 32F));
     }
 
     public Icon<?> getHead() {
@@ -59,6 +59,7 @@ public class FaceIcon extends Icon<FaceIcon> {
     }
 
     public record FaceData(Icon<?> face, Icon<?> head, Icon<?> hat) {
+
         public static final FaceData EMPTY = new FaceData(Icon.empty(), Icon.empty(), Icon.empty());
     }
 }

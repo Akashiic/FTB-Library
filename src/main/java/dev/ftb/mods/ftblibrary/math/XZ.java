@@ -1,7 +1,10 @@
 package dev.ftb.mods.ftblibrary.math;
 
+import net.minecraft.world.World;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import dev.ftb.mods.ftblibrary.modern.core.Vec3i;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;
@@ -9,20 +12,19 @@ import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
 import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
 import dev.ftb.mods.ftblibrary.modern.world.level.Level;
-import net.minecraft.world.World;
-
 
 public record XZ(int x, int z) {
-    public static final Codec<XZ> CODEC = RecordCodecBuilder.create(builder -> builder.group(
-            Codec.INT.fieldOf("x").forGetter(XZ::x),
-            Codec.INT.fieldOf("z").forGetter(XZ::z)
-    ).apply(builder, XZ::new));
 
-    public static StreamCodec<FriendlyByteBuf, XZ> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, XZ::x,
-            ByteBufCodecs.INT, XZ::z,
-            XZ::new
-    );
+    public static final Codec<XZ> CODEC = RecordCodecBuilder.create(
+        builder -> builder.group(
+            Codec.INT.fieldOf("x")
+                .forGetter(XZ::x),
+            Codec.INT.fieldOf("z")
+                .forGetter(XZ::z))
+            .apply(builder, XZ::new));
+
+    public static StreamCodec<FriendlyByteBuf, XZ> STREAM_CODEC = StreamCodec
+        .composite(ByteBufCodecs.INT, XZ::x, ByteBufCodecs.INT, XZ::z, XZ::new);
 
     public static XZ of(int x, int z) {
         return new XZ(x, z);

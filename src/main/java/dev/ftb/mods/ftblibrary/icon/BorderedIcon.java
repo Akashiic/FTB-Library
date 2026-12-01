@@ -2,20 +2,29 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import dev.ftb.mods.ftblibrary.client.icon.BorderedIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 
-
 public class BorderedIcon extends IconWithParent<BorderedIcon> {
-    public static final Icon<?> BUTTON_GRAY = Color4I.rgb(0x212121).withBorder(Color4I.rgb(0x141414), false);
-    public static final Icon<?> BUTTON_RED = Color4I.rgb(0x1581B6).withBorder(Color4I.rgb(0xBF3726), false);
-    public static final Icon<?> BUTTON_GREEN = Color4I.rgb(0x98C600).withBorder(Color4I.rgb(0x438700), false);
-    public static final Icon<?> BUTTON_BLUE = Color4I.rgb(0x80C7F2).withBorder(Color4I.rgb(0x1581B6), false);
 
-    public static final Icon<?> BUTTON_ROUND_GRAY = Color4I.rgb(0x212121).withBorder(Color4I.rgb(0x141414), true);
-    public static final Icon<?> BUTTON_ROUND_RED = Color4I.rgb(0x1581B6).withBorder(Color4I.rgb(0xBF3726), true);
-    public static final Icon<?> BUTTON_ROUND_GREEN = Color4I.rgb(0x98C600).withBorder(Color4I.rgb(0x438700), true);
-    public static final Icon<?> BUTTON_ROUND_BLUE = Color4I.rgb(0x80C7F2).withBorder(Color4I.rgb(0x1581B6), true);
+    public static final Icon<?> BUTTON_GRAY = Color4I.rgb(0x212121)
+        .withBorder(Color4I.rgb(0x141414), false);
+    public static final Icon<?> BUTTON_RED = Color4I.rgb(0x1581B6)
+        .withBorder(Color4I.rgb(0xBF3726), false);
+    public static final Icon<?> BUTTON_GREEN = Color4I.rgb(0x98C600)
+        .withBorder(Color4I.rgb(0x438700), false);
+    public static final Icon<?> BUTTON_BLUE = Color4I.rgb(0x80C7F2)
+        .withBorder(Color4I.rgb(0x1581B6), false);
+
+    public static final Icon<?> BUTTON_ROUND_GRAY = Color4I.rgb(0x212121)
+        .withBorder(Color4I.rgb(0x141414), true);
+    public static final Icon<?> BUTTON_ROUND_RED = Color4I.rgb(0x1581B6)
+        .withBorder(Color4I.rgb(0xBF3726), true);
+    public static final Icon<?> BUTTON_ROUND_GREEN = Color4I.rgb(0x98C600)
+        .withBorder(Color4I.rgb(0x438700), true);
+    public static final Icon<?> BUTTON_ROUND_BLUE = Color4I.rgb(0x80C7F2)
+        .withBorder(Color4I.rgb(0x1581B6), true);
 
     private final Color4I color;
     private final boolean roundEdges;

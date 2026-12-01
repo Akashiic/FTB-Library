@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.platform;
 
 public enum Env {
+
     CLIENT,
     SERVER;
 

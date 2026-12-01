@@ -4,6 +4,7 @@ import dev.ftb.mods.ftblibrary.icon.PaddedIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 public enum PaddedIconRenderer implements IconRenderer<PaddedIcon> {
+
     INSTANCE;
 
     @Override

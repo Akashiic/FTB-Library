@@ -60,8 +60,8 @@ public enum ImageIconRenderer implements IconRenderer<ImageIcon> {
             graphics.blit(texture, x, y, x + w, y + h, icon.minU, icon.maxU, icon.minV, icon.maxV, color);
         } else {
             int tile = (int) icon.tileSize;
-            graphics.blitTiled(texture, x, y, x + w, y + h, tile, tile, icon.minU, icon.maxU, icon.minV, icon.maxV,
-                color);
+            graphics
+                .blitTiled(texture, x, y, x + w, y + h, tile, tile, icon.minU, icon.maxU, icon.minV, icon.maxV, color);
         }
     }
 

@@ -29,8 +29,10 @@ public class Language {
         return getOrDefault(key, key);
     }
 
+    /** 1.7.10 language files are one line per key: a literal {@code \\n} in them stands for a line break. */
     public String getOrDefault(String key, String defaultValue) {
-        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : defaultValue;
+        return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key)
+            .replace("\\n", "\n") : defaultValue;
     }
 
     public FormattedCharSequence getVisualOrder(FormattedText text) {

@@ -1,11 +1,13 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.icon.LazyIcon;
 import dev.ftb.mods.ftblibrary.math.PixelBuffer;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import org.jspecify.annotations.Nullable;
 
 public enum LazyIconRenderer implements IconRenderer<LazyIcon> {
+
     INSTANCE;
 
     @Override

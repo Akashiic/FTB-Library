@@ -1,14 +1,16 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import net.minecraft.util.ResourceLocation;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.icon.BulletIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import net.minecraft.util.ResourceLocation;
-
 
 public class BulletIcon extends Icon<BulletIcon> {
+
     public static final ResourceLocation TYPE = FTBLibrary.id("bullet");
 
     private Color4I color, brightColor, darkColor;

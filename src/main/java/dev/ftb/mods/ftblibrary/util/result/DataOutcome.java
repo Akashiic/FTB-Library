@@ -1,13 +1,14 @@
 package dev.ftb.mods.ftblibrary.util.result;
 
-import org.jspecify.annotations.Nullable;
-
 import java.util.Optional;
 import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
 
 /// An extended version of {@link Outcome} that can hold a failure or success value.
 /// Success & failures *can*, but are not required to, hold a value. PASS results should not hold a value.
 public class DataOutcome<T> {
+
     private final @Nullable T data;
     private final Outcome outcome;
 

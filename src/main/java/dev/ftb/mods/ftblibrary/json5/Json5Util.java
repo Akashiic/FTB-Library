@@ -1,9 +1,5 @@
 package dev.ftb.mods.ftblibrary.json5;
 
-import com.mojang.serialization.Codec;
-import de.marhali.json5.*;
-import de.marhali.json5.exception.Json5Exception;
-
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -16,7 +12,17 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+import com.mojang.serialization.Codec;
+
+import de.marhali.json5.Json5;
+import de.marhali.json5.Json5Array;
+import de.marhali.json5.Json5Element;
+import de.marhali.json5.Json5Object;
+import de.marhali.json5.Json5Primitive;
+import de.marhali.json5.exception.Json5Exception;
+
 public class Json5Util {
+
     public static final String FILE_EXT = ".json5";
 
     public static Optional<String> getString(Json5Object json, String field) {
@@ -43,8 +49,10 @@ public class Json5Util {
         return getSomething(json, field, Json5Primitive::isBoolean, Json5Primitive::getAsBoolean);
     }
 
-    private static <T> Optional<T> getSomething(Json5Object json, String field, Predicate<Json5Primitive> pred, Function<Json5Primitive,T> mapper) {
-        return json.get(field) instanceof Json5Primitive p && pred.test(p) ? Optional.of(mapper.apply(p)) : Optional.empty();
+    private static <T> Optional<T> getSomething(Json5Object json, String field, Predicate<Json5Primitive> pred,
+        Function<Json5Primitive, T> mapper) {
+        return json.get(field) instanceof Json5Primitive p && pred.test(p) ? Optional.of(mapper.apply(p))
+            : Optional.empty();
     }
 
     public static Optional<Json5Object> getJson5Object(Json5Object json, String field) {
@@ -56,14 +64,16 @@ public class Json5Util {
     }
 
     public static <T> void store(Json5Object json, String field, Codec<T> codec, T object) {
-        json.add(field, codec.encodeStart(Json5Ops.INSTANCE, object).getOrThrow());
+        json.add(
+            field,
+            codec.encodeStart(Json5Ops.INSTANCE, object)
+                .getOrThrow());
     }
-
 
     public static <T> Optional<T> fetch(Json5Object json, String field, Codec<T> codec) {
-        return codec.parse(Json5Ops.INSTANCE, json.get(field)).result();
+        return codec.parse(Json5Ops.INSTANCE, json.get(field))
+            .result();
     }
-
 
     public static Json5Object load(Path inputFile) throws IOException {
         return load(inputFile, Json5Object.class);
@@ -88,7 +98,9 @@ public class Json5Util {
     public static void save(Path path, Json5Element json) throws IOException {
         Path parent = path.getParent();
         Files.createDirectories(parent);
-        Path tmp = parent.resolve(path.getFileName().toString() + ".tmp");
+        Path tmp = parent.resolve(
+            path.getFileName()
+                .toString() + ".tmp");
         Files.writeString(tmp, new Json5().serialize(json), StandardCharsets.UTF_8);
         try {
             Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

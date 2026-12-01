@@ -1,7 +1,22 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
-import dev.ftb.mods.ftblibrary.modern.client.Window;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiYesNo;
+
+import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
@@ -12,31 +27,24 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.client.util.ClientUtils;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import net.minecraft.client.Minecraft;
+import dev.ftb.mods.ftblibrary.modern.client.Window;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.gui.GuiChat;
-import net.minecraft.client.gui.GuiYesNo;
-import net.minecraft.client.gui.GuiScreen;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.apache.commons.lang3.Validate;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-
-import java.util.*;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 
 public abstract class BaseScreen extends Panel {
-    @Nullable private GuiScreen prevScreen;
+
+    @Nullable
+    private GuiScreen prevScreen;
     private final Deque<ModalPanel> modalPanels;
     private int mouseX, mouseY;
     private float partialTicks;
     private boolean refreshWidgets;
     private long lastClickTime = 0L;
-    @Nullable private Widget focusedWidget = null;
+    @Nullable
+    private Widget focusedWidget = null;
     private boolean renderBlur = true;
 
     public BaseScreen(@Nullable GuiScreen previousScreen) {
@@ -68,8 +76,7 @@ public abstract class BaseScreen extends Panel {
     }
 
     @Override
-    public void alignWidgets() {
-    }
+    public void alignWidgets() {}
 
     public final void initGui() {
         if (onInit()) {
@@ -99,8 +106,7 @@ public abstract class BaseScreen extends Panel {
     }
 
     @Override
-    public void setScrollX(double scroll) {
-    }
+    public void setScrollX(double scroll) {}
 
     @Override
     public double getScrollY() {
@@ -108,8 +114,7 @@ public abstract class BaseScreen extends Panel {
     }
 
     @Override
-    public void setScrollY(double scroll) {
-    }
+    public void setScrollY(double scroll) {}
 
     public boolean onInit() {
         return true;
@@ -151,8 +156,7 @@ public abstract class BaseScreen extends Panel {
         return true;
     }
 
-    public void onPostInit() {
-    }
+    public void onPostInit() {}
 
     /**
      * Push a modal panel onto the stack. It will render above any existing modal panels and take key/mouse input first.
@@ -180,7 +184,7 @@ public abstract class BaseScreen extends Panel {
         }
         ModalPanel panel = modalPanels.removeFirst();
         panel.onClosed();
-        focusedWidget = null;  // in case an editfield in the panel had focus
+        focusedWidget = null; // in case an editfield in the panel had focus
         return panel;
     }
 
@@ -213,7 +217,8 @@ public abstract class BaseScreen extends Panel {
     @Nullable
     public GuiScreen getPrevScreen() {
         if (prevScreen instanceof ScreenWrapper sw && sw.getGui() instanceof LoadingScreen) {
-            return sw.getGui().getPrevScreen();
+            return sw.getGui()
+                .getPrevScreen();
         } else if (prevScreen instanceof GuiChat) {
             return null;
         }
@@ -224,7 +229,8 @@ public abstract class BaseScreen extends Panel {
     /**
      * Close the GUI and optionally open the previous screen.
      *
-     * @param openPrevScreen if true, will open the previous screen if the {@link #usePreviousScreenOnBack()} method returns true
+     * @param openPrevScreen if true, will open the previous screen if the {@link #usePreviousScreenOnBack()} method
+     *                       returns true
      */
     @Override
     public final void closeGui(boolean openPrevScreen) {
@@ -295,7 +301,9 @@ public abstract class BaseScreen extends Panel {
     }
 
     public Optional<ModalPanel> getContextMenu() {
-        return modalPanels.stream().filter(p -> p instanceof PopupMenu).findFirst();
+        return modalPanels.stream()
+            .filter(p -> p instanceof PopupMenu)
+            .findFirst();
     }
 
     public void openPopupMenu(@Nullable PopupMenu popupMenu) {
@@ -310,8 +318,10 @@ public abstract class BaseScreen extends Panel {
         var x = getX();
         var y = getY();
         int px = Math.min((getMouseX() - x), getWindow().getGuiScaledWidth() - popupMenu.getModalPanel().width - x) - 3;
-        int py = Math.min((getMouseY() - y), getWindow().getGuiScaledHeight() - popupMenu.getModalPanel().height - y) - 3;
-        popupMenu.getModalPanel().setPos(px, py);
+        int py = Math.min((getMouseY() - y), getWindow().getGuiScaledHeight() - popupMenu.getModalPanel().height - y)
+            - 3;
+        popupMenu.getModalPanel()
+            .setPos(px, py);
     }
 
     public void openContextMenu(@Nullable ContextMenu newContextMenu) {
@@ -351,13 +361,11 @@ public abstract class BaseScreen extends Panel {
         theme.drawGui(graphics, x, y, w, h, WidgetType.NORMAL);
     }
 
-
     public boolean drawDefaultBackground(GuiGraphics graphics) {
         return true;
     }
 
-    public void drawForeground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawForeground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     public final void drawModalPanels(GuiGraphics graphics, Theme theme) {
         if (!modalPanels.isEmpty()) {
@@ -367,17 +375,25 @@ public abstract class BaseScreen extends Panel {
             setOnlyRenderWidgetsInside(false);
             setOnlyInteractWithWidgetsInside(false);
 
-            graphics.pose().pushMatrix();
+            graphics.pose()
+                .pushMatrix();
             Iterator<ModalPanel> iter = modalPanels.descendingIterator(); // stack is drawn from bottom to top
             while (iter.hasNext()) {
                 ModalPanel p = iter.next();
                 if (!iter.hasNext()) {
                     // dim the rest of the gui so the top modal panel is effectively highlighted
-                    IconHelper.renderIcon(Color4I.rgba(0xA0202020), graphics, 0, 0, getWindow().getGuiScaledWidth(), getWindow().getGuiScaledHeight());
+                    IconHelper.renderIcon(
+                        Color4I.rgba(0xA0202020),
+                        graphics,
+                        0,
+                        0,
+                        getWindow().getGuiScaledWidth(),
+                        getWindow().getGuiScaledHeight());
                 }
                 p.draw(graphics, theme, p.getX(), p.getY(), p.getWidth(), p.getHeight());
             }
-            graphics.pose().popMatrix();
+            graphics.pose()
+                .popMatrix();
 
             setOnlyRenderWidgetsInside(r);
             setOnlyInteractWithWidgetsInside(i);
@@ -389,7 +405,10 @@ public abstract class BaseScreen extends Panel {
     }
 
     public int getMaxZLevel() {
-        return modalPanels.stream().map(ModalPanel::getExtraZlevel).max(Integer::compare).orElse(0);
+        return modalPanels.stream()
+            .map(ModalPanel::getExtraZlevel)
+            .max(Integer::compare)
+            .orElse(0);
     }
 
     @Override
@@ -408,13 +427,15 @@ public abstract class BaseScreen extends Panel {
 
         if (modalPanels.isEmpty()) {
             return super.mousePressed(button);
-        } else if (modalPanels.peekFirst().isMouseOver()) {
-            return modalPanels.peekFirst().mousePressed(button);
-        } else {
-            // clicking outside any panel dismisses the top one
-            popModalPanel();
-            return false;
-        }
+        } else if (modalPanels.peekFirst()
+            .isMouseOver()) {
+                return modalPanels.peekFirst()
+                    .mousePressed(button);
+            } else {
+                // clicking outside any panel dismisses the top one
+                popModalPanel();
+                return false;
+            }
     }
 
     @Override
@@ -426,8 +447,9 @@ public abstract class BaseScreen extends Panel {
                 popModalPanel();
                 return true;
             }
-            //noinspection DataFlowIssue
-            return modalPanels.peekFirst().keyPressed(event);  // we already checked it's not empty
+            // noinspection DataFlowIssue
+            return modalPanels.peekFirst()
+                .keyPressed(event); // we already checked it's not empty
         } else if (super.keyPressed(event)) {
             return true;
         } else if (Keyboard.isKeyDown(Keyboard.KEY_F3) && event.is(Keyboard.KEY_B)) {
@@ -440,12 +462,16 @@ public abstract class BaseScreen extends Panel {
 
     @Override
     public boolean keyReleased(Key key) {
-        return modalPanels.isEmpty() ? super.keyReleased(key) : modalPanels.peekFirst().keyReleased(key);
+        return modalPanels.isEmpty() ? super.keyReleased(key)
+            : modalPanels.peekFirst()
+                .keyReleased(key);
     }
 
     @Override
     public boolean mouseDoubleClicked(MouseButton button) {
-        return modalPanels.isEmpty() ? super.mouseDoubleClicked(button) : modalPanels.peekFirst().mouseDoubleClicked(button);
+        return modalPanels.isEmpty() ? super.mouseDoubleClicked(button)
+            : modalPanels.peekFirst()
+                .mouseDoubleClicked(button);
     }
 
     @Override
@@ -453,7 +479,8 @@ public abstract class BaseScreen extends Panel {
         if (modalPanels.isEmpty()) {
             super.mouseReleased(button);
         } else {
-            modalPanels.peekFirst().mouseReleased(button);
+            modalPanels.peekFirst()
+                .mouseReleased(button);
         }
     }
 
@@ -462,12 +489,16 @@ public abstract class BaseScreen extends Panel {
         if (focusedWidget != null && focusedWidget.mouseScrolled(mouseX, mouseY, scrollX, scrollY)) {
             return true;
         }
-        return modalPanels.isEmpty() ? super.mouseScrolled(mouseX, mouseY, scrollX, scrollY) : modalPanels.peekFirst().mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return modalPanels.isEmpty() ? super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
+            : modalPanels.peekFirst()
+                .mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
     public boolean mouseDragged(int button, double dragX, double dragY) {
-        return modalPanels.isEmpty() ? super.mouseDragged(button, dragX, dragY) : modalPanels.peekFirst().mouseDragged(button, dragX, dragY);
+        return modalPanels.isEmpty() ? super.mouseDragged(button, dragX, dragY)
+            : modalPanels.peekFirst()
+                .mouseDragged(button, dragX, dragY);
     }
 
     @Override
@@ -475,7 +506,9 @@ public abstract class BaseScreen extends Panel {
         if (focusedWidget != null && focusedWidget.charTyped(event)) {
             return true;
         }
-        return modalPanels.isEmpty() ? super.charTyped(event) : modalPanels.peekFirst().charTyped(event);
+        return modalPanels.isEmpty() ? super.charTyped(event)
+            : modalPanels.peekFirst()
+                .charTyped(event);
     }
 
     @Override
@@ -486,7 +519,8 @@ public abstract class BaseScreen extends Panel {
     @Override
     public void addMouseOverText(TooltipList list) {
         if (!modalPanels.isEmpty()) {
-            modalPanels.peekFirst().addMouseOverText(list);
+            modalPanels.peekFirst()
+                .addMouseOverText(list);
         } else {
             super.addMouseOverText(list);
         }
@@ -526,10 +560,13 @@ public abstract class BaseScreen extends Panel {
         if (widget == this) {
             return isMouseOver(getX(), getY(), width, height);
         } else if (isMouseOver(widget.getX(), widget.getY(), widget.width, widget.height)) {
-            var offset = widget.getParent().isOffset();
-            widget.getParent().setOffset(false);
+            var offset = widget.getParent()
+                .isOffset();
+            widget.getParent()
+                .setOffset(false);
             var b = isMouseOver(widget.getParent());
-            widget.getParent().setOffset(offset);
+            widget.getParent()
+                .setOffset(offset);
             return b;
         }
 

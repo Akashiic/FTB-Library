@@ -1,12 +1,14 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
-import com.mojang.serialization.Codec;
-import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-
 import java.util.HashMap;
 import java.util.Map;
 
+import com.mojang.serialization.Codec;
+
+import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
+
 public abstract class AbstractMapValue<T> extends BaseValue<Map<String, T>> {
+
     private final Codec<T> codec;
 
     protected AbstractMapValue(Config parent, String key, Map<String, T> defaultValue, Codec<T> codec) {

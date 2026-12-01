@@ -1,5 +1,19 @@
 package dev.ftb.mods.ftblibrary.config.manager;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+
+import org.jspecify.annotations.Nullable;
+
 import de.marhali.json5.Json5;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
@@ -10,24 +24,13 @@ import dev.ftb.mods.ftblibrary.json5.Json5Util;
 import dev.ftb.mods.ftblibrary.net.SyncConfigFromServerPacket;
 import dev.ftb.mods.ftblibrary.platform.network.Server2PlayNetworking;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.entity.player.EntityPlayerMP;
-import org.jspecify.annotations.Nullable;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
 public enum ConfigManager {
+
     INSTANCE;
 
-    final Map<String,TrackedConfig> pendingClient = new HashMap<>();
-    final Map<String,TrackedConfig> pendingServer = new HashMap<>();
+    final Map<String, TrackedConfig> pendingClient = new HashMap<>();
+    final Map<String, TrackedConfig> pendingServer = new HashMap<>();
 
     // concurrent because startup configs can be loaded in mod construction threads
     private final Map<String, TrackedConfig> trackedConfigs = new ConcurrentHashMap<>();
@@ -47,9 +50,10 @@ public enum ConfigManager {
 
     /**
      * Register a client config.
+     * 
      * @see #registerClientConfig(Config, String, BooleanConsumer)
      *
-     * @param config the {@link Config} object, typically created by {@code ConfigGroup.create()}
+     * @param config      the {@link Config} object, typically created by {@code ConfigGroup.create()}
      * @param groupPrefix a group prefix for translation purposes; should start with your mod ID
      * @return the same config object
      */
@@ -59,25 +63,28 @@ public enum ConfigManager {
 
     /**
      * Register a client config. Client configs are loaded on client setup, specifically when the NeoForge
-     * {@code ClientStartedEvent} or Fabric  {@code ClientLifecycleEvents.CLIENT_STARTED} event is fired.
+     * {@code ClientStartedEvent} or Fabric {@code ClientLifecycleEvents.CLIENT_STARTED} event is fired.
      * This method does not need to be called on the server, though it does not hurt to do so.
      *
-     * @param config the {@link Config} object, typically statically created by {@link Config#create(String)}
+     * @param config      the {@link Config} object, typically statically created by {@link Config#create(String)}
      * @param groupPrefix a group prefix for translation purposes; should start with your mod ID
-     * @param onEdited a BooleanConsumer which is called when the config is edited via GUI, or changed via sync from server
+     * @param onEdited    a BooleanConsumer which is called when the config is edited via GUI, or changed via sync from
+     *                    server
      * @return the same config object
      */
     public Config registerClientConfig(Config config, String groupPrefix, BooleanConsumer onEdited) {
-        pendingClient.put(config.getKey(), TrackedConfig.createForRegistration(groupPrefix, ConfigType.CLIENT, config, false, onEdited));
+        pendingClient.put(
+            config.getKey(),
+            TrackedConfig.createForRegistration(groupPrefix, ConfigType.CLIENT, config, false, onEdited));
         return config;
     }
 
     /**
      * @see #registerServerConfig(Config, String, boolean, BooleanConsumer)
      *
-     * @param config the {@link Config} object, typically statically created by {@link Config#create(String)}
+     * @param config      the {@link Config} object, typically statically created by {@link Config#create(String)}
      * @param groupPrefix a group prefix for translation purposes; should start with your mod ID
-     * @param sync if true, this config is automatically sync'd to clients when players log in
+     * @param sync        if true, this config is automatically sync'd to clients when players log in
      * @return the same config object
      */
     public Config registerServerConfig(Config config, String groupPrefix, boolean sync) {
@@ -88,15 +95,17 @@ public enum ConfigManager {
      * Register a server config. Server configs are loaded on server startup, specifically when the NeoForge
      * {@code ServerAboutToStartEvent} or the Fabric {@code ServerLifecycleEvents.SERVER_STARTING} event is fired.
      *
-     * @param config the {@link Config} object, typically created by {@link Config#create(String)}
+     * @param config      the {@link Config} object, typically created by {@link Config#create(String)}
      * @param groupPrefix a group prefix for translation purposes; should start with your mod ID
-     * @param sync if true, this config is automatically sync'd to clients when players log in
-     * @param onEdited a BooleanConsumer which is called when the config is changed via sync from client
+     * @param sync        if true, this config is automatically sync'd to clients when players log in
+     * @param onEdited    a BooleanConsumer which is called when the config is changed via sync from client
      *
      * @return the same config object
      */
     public Config registerServerConfig(Config config, String groupPrefix, boolean sync, BooleanConsumer onEdited) {
-        pendingServer.put(config.getKey(), TrackedConfig.createForRegistration(groupPrefix, ConfigType.SERVER, config, sync, onEdited));
+        pendingServer.put(
+            config.getKey(),
+            TrackedConfig.createForRegistration(groupPrefix, ConfigType.SERVER, config, sync, onEdited));
         return config;
     }
 
@@ -106,11 +115,12 @@ public enum ConfigManager {
      * synchronized, and not editable in-game. This should only be used for configuring the setup phase of mods,
      * before the client or server are ready for use.
      *
-     * @param config the {@link Config} object, typically created by {@code ConfigGroup.create()}
+     * @param config      the {@link Config} object, typically created by {@code ConfigGroup.create()}
      * @param groupPrefix a group prefix for translation purposes; should start with your mod ID
      */
     public Config registerStartupConfig(Config config, String groupPrefix) {
-        var tc = TrackedConfig.createForRegistration(groupPrefix, ConfigType.SERVER, config, false, TrackedConfig.NO_ACTION);
+        var tc = TrackedConfig
+            .createForRegistration(groupPrefix, ConfigType.SERVER, config, false, TrackedConfig.NO_ACTION);
         findAndLoad(config.getKey(), tc, ConfigUtil.LOCAL_DIR::resolve);
         return config;
     }
@@ -121,7 +131,8 @@ public enum ConfigManager {
             throw new IllegalArgumentException("Unknown tracked config: " + key);
         }
         if (tc.loadedFrom == null) {
-            throw new IllegalArgumentException("Tracked config " + key + " not fully initialised (trying to save before tracking?)");
+            throw new IllegalArgumentException(
+                "Tracked config " + key + " not fully initialised (trying to save before tracking?)");
         }
 
         try {
@@ -136,12 +147,15 @@ public enum ConfigManager {
      * Called when a server config is sync'd to the client on player login.
      *
      * @param serverConfigName name of the server config, expected to be registered on client
-     * @param configData the config settings
+     * @param configData       the config settings
      */
     public void syncFromServer(String serverConfigName, String configData) {
         TrackedConfig tc = trackedConfigs.get(serverConfigName);
         if (tc != null) {
-            tc.config.read(new Json5ConfigSerializer(new Json5().parse(configData).getAsJson5Object()));
+            tc.config.read(
+                new Json5ConfigSerializer(
+                    new Json5().parse(configData)
+                        .getAsJson5Object()));
             tc.onEdited.accept(false);
             FTBLibrary.LOGGER.info("received server config settings for config: {}", serverConfigName);
         } else {
@@ -153,34 +167,43 @@ public enum ConfigManager {
      * Called when a player applies changes to a server config via GUI.
      *
      * @param serverConfigName name of the server config, expected to be registered on server
-     * @param configData the config settings
-     * @param playerName player who made the changes
+     * @param configData       the config settings
+     * @param playerName       player who made the changes
      */
     public void syncFromClient(String serverConfigName, String configData, String playerName) {
         TrackedConfig tc = trackedConfigs.get(serverConfigName);
         if (tc != null) {
-            tc.config.readUntrusted(new Json5ConfigSerializer(new Json5().parse(configData).getAsJson5Object()));
+            tc.config.readUntrusted(
+                new Json5ConfigSerializer(
+                    new Json5().parse(configData)
+                        .getAsJson5Object()));
             tc.onEdited.accept(true);
             save(serverConfigName);
-            FTBLibrary.LOGGER.info("received client config settings from {} for config: {}", playerName, serverConfigName);
+            FTBLibrary.LOGGER
+                .info("received client config settings from {} for config: {}", playerName, serverConfigName);
         } else {
-            FTBLibrary.LOGGER.error("player {} tried to sync an unknown config {} from client!", playerName, serverConfigName);
+            FTBLibrary.LOGGER
+                .error("player {} tried to sync an unknown config {} from client!", playerName, serverConfigName);
         }
     }
 
     public void onServerStarting(MinecraftServer server) {
-        pendingServer.forEach((key, config) ->
-                findAndLoad(key, config, fileName -> ConfigUtil.serverConfigDir(server).resolve(fileName))
-        );
+        pendingServer.forEach(
+            (key, config) -> findAndLoad(
+                key,
+                config,
+                fileName -> ConfigUtil.serverConfigDir(server)
+                    .resolve(fileName)));
         pendingServer.clear();
     }
 
     public void onPlayerLogin(EntityPlayerMP serverPlayer) {
-        trackedConfigs.values().forEach(tc -> {
-            if (tc.synced) {
-                Server2PlayNetworking.send(serverPlayer, SyncConfigFromServerPacket.create(tc.config));
-            }
-        });
+        trackedConfigs.values()
+            .forEach(tc -> {
+                if (tc.synced) {
+                    Server2PlayNetworking.send(serverPlayer, SyncConfigFromServerPacket.create(tc.config));
+                }
+            });
     }
 
     void findAndLoad(String key, TrackedConfig protoTc, Function<String, Path> overridePathSupplier) {
@@ -203,7 +226,13 @@ public enum ConfigManager {
             Json5ConfigSerializer.readFromFile(protoTc.config, path);
             startTracking(key, protoTc.promoteToFull(path));
         } catch (IOException e) {
-            FTBLibrary.LOGGER.error("can't read config {} from {}: {}/{}", key, path, e.getClass().getName(), e.getMessage());
+            FTBLibrary.LOGGER.error(
+                "can't read config {} from {}: {}/{}",
+                key,
+                path,
+                e.getClass()
+                    .getName(),
+                e.getMessage());
         }
     }
 
@@ -227,9 +256,9 @@ public enum ConfigManager {
      */
     public Optional<EditableConfigGroup> createConfigGroup(String configName) {
         TrackedConfig tc = trackedConfigs.get(configName);
-        return tc != null && tc.configType != ConfigType.STARTUP ?
-                Optional.of(ConfigUtil.makeConfigEditGroup(tc.config, tc.groupPrefix, tc.configType == ConfigType.SERVER)) :
-                Optional.empty();
+        return tc != null && tc.configType != ConfigType.STARTUP
+            ? Optional.of(ConfigUtil.makeConfigEditGroup(tc.config, tc.groupPrefix, tc.configType == ConfigType.SERVER))
+            : Optional.empty();
     }
 
     /**
@@ -242,7 +271,9 @@ public enum ConfigManager {
      *                   receives true if server-side (i.e. config received from client after GUI editing),
      *                   false if client-side (i.e. config has just been edited via GUI)
      */
-    record TrackedConfig(@Nullable Path loadedFrom, ConfigType configType, Config config, boolean synced, BooleanConsumer onEdited, String groupPrefix) {
+    record TrackedConfig(@Nullable Path loadedFrom, ConfigType configType, Config config, boolean synced,
+        BooleanConsumer onEdited, String groupPrefix) {
+
         static final BooleanConsumer NO_ACTION = isServer -> {};
 
         /**
@@ -257,12 +288,14 @@ public enum ConfigManager {
 
         /**
          * Proto-tracked-config created during registration, before the actual file path is known.
-         * @param config the config object
-         * @param sync true if server config that is sync'd to client
+         * 
+         * @param config    the config object
+         * @param sync      true if server config that is sync'd to client
          * @param onChanged called when config is changed
          * @return a new proto-tracked-config object
          */
-        static TrackedConfig createForRegistration(String groupPrefix, ConfigType configType, Config config, boolean sync, BooleanConsumer onChanged) {
+        static TrackedConfig createForRegistration(String groupPrefix, ConfigType configType, Config config,
+            boolean sync, BooleanConsumer onChanged) {
             return new TrackedConfig(null, configType, config, sync, onChanged, groupPrefix);
         }
 

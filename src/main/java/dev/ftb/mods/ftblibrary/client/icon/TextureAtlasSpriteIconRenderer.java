@@ -31,8 +31,17 @@ public enum TextureAtlasSpriteIconRenderer implements IconRenderer<TextureAtlasS
         String name = path.contains("/") ? path.substring(path.indexOf('/') + 1) : path;
         String spriteName = "minecraft".equals(id.getResourceDomain()) ? name : id.getResourceDomain() + ":" + name;
         IIcon sprite = atlas.getAtlasSprite(spriteName);
-        graphics.blit(atlasLocation, x, y, x + w, y + h, sprite.getMinU(), sprite.getMaxU(), sprite.getMinV(),
-            sprite.getMaxV(), icon.getColor()
+        graphics.blit(
+            atlasLocation,
+            x,
+            y,
+            x + w,
+            y + h,
+            sprite.getMinU(),
+            sprite.getMaxU(),
+            sprite.getMinV(),
+            sprite.getMaxV(),
+            icon.getColor()
                 .rgba());
     }
 }

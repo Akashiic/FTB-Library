@@ -54,7 +54,9 @@ public final class ServerCompat {
                 .func_152612_a(name);
     }
 
-    /** As modern {@code player.permissions().hasPermission(level)}: op level, or the single-player owner with cheats. */
+    /**
+     * As modern {@code player.permissions().hasPermission(level)}: op level, or the single-player owner with cheats.
+     */
     public static boolean hasPermission(EntityPlayer player, int level) {
         return level <= 0 || player.canCommandSenderUseCommand(level, "");
     }

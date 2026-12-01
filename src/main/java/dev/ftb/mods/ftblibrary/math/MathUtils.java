@@ -1,20 +1,22 @@
 package dev.ftb.mods.ftblibrary.math;
 
-import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import dev.ftb.mods.ftblibrary.modern.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
-
 import java.util.Random;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
+import dev.ftb.mods.ftblibrary.modern.world.phys.Vec3;
+
 public class MathUtils {
+
     public static final Random RAND = new Random();
 
-    public static final float[] NORMALS_X = new float[]{0F, 0F, 0F, 0F, -1F, 1F};
-    public static final float[] NORMALS_Y = new float[]{-1F, 1F, 0F, 0F, 0F, 0F};
-    public static final float[] NORMALS_Z = new float[]{0F, 0F, -1F, 1F, 0F, 0F};
+    public static final float[] NORMALS_X = new float[] { 0F, 0F, 0F, 0F, -1F, 1F };
+    public static final float[] NORMALS_Y = new float[] { -1F, 1F, 0F, 0F, 0F, 0F };
+    public static final float[] NORMALS_Z = new float[] { 0F, 0F, -1F, 1F, 0F, 0F };
 
-    public static final int[] ROTATION_X = {90, 270, 0, 0, 0, 0};
-    public static final int[] ROTATION_Y = {0, 0, 180, 0, 90, 270};
+    public static final int[] ROTATION_X = { 90, 270, 0, 0, 0, 0 };
+    public static final int[] ROTATION_Y = { 0, 0, 180, 0, 90, 270 };
     private static final int CACHED_SPIRAL_POINTS_SIZE = 9 * 9;
     private static XZ[] CACHED_SPIRAL_POINTS = null;
 

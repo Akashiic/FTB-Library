@@ -1,22 +1,42 @@
 package dev.ftb.mods.ftblibrary.config.serializer;
 
-import com.mojang.serialization.Codec;
-import de.marhali.json5.*;
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-import dev.ftb.mods.ftblibrary.config.value.*;
-import dev.ftb.mods.ftblibrary.json5.Json5Ops;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import dev.ftb.mods.ftblibrary.modern.util.Util;
-
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
+import com.mojang.serialization.Codec;
+
+import de.marhali.json5.Json5;
+import de.marhali.json5.Json5Array;
+import de.marhali.json5.Json5Element;
+import de.marhali.json5.Json5Object;
+import de.marhali.json5.Json5Primitive;
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+import dev.ftb.mods.ftblibrary.config.value.AbstractListValue;
+import dev.ftb.mods.ftblibrary.config.value.AbstractMapValue;
+import dev.ftb.mods.ftblibrary.config.value.BaseValue;
+import dev.ftb.mods.ftblibrary.config.value.BooleanValue;
+import dev.ftb.mods.ftblibrary.config.value.Config;
+import dev.ftb.mods.ftblibrary.config.value.DoubleValue;
+import dev.ftb.mods.ftblibrary.config.value.EnumValue;
+import dev.ftb.mods.ftblibrary.config.value.IntArrayValue;
+import dev.ftb.mods.ftblibrary.config.value.IntValue;
+import dev.ftb.mods.ftblibrary.config.value.LongValue;
+import dev.ftb.mods.ftblibrary.config.value.StringValue;
+import dev.ftb.mods.ftblibrary.json5.Json5Ops;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+
 public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSerializer {
+
     public static Json5Object serialize(Config config) {
         Json5ConfigSerializer serializer = new Json5ConfigSerializer(new Json5Object());
         config.write(serializer);
@@ -43,7 +63,8 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     }
 
     @Override
-    public List<BaseValue<?>> getConfigSection(String key, List<BaseValue<?>> defVal, boolean topLevel, boolean networkSource) {
+    public List<BaseValue<?>> getConfigSection(String key, List<BaseValue<?>> defVal, boolean topLevel,
+        boolean networkSource) {
         if (topLevel) {
             return readFromJson(configJson, defVal, networkSource);
         } else if (configJson.has(key)) {
@@ -76,14 +97,19 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
             configJson.setComment(val.getCommentString());
             writeToJson(val.get(), configJson);
         } else {
-            configJson.add(key, writeToJson(val.get(), Util.make(new Json5Object(), json -> json.setComment(val.getCommentString()))));
+            configJson.add(
+                key,
+                writeToJson(val.get(), Util.make(new Json5Object(), json -> json.setComment(val.getCommentString()))));
         }
     }
 
     private Json5Object writeToJson(List<BaseValue<?>> values, Json5Object json) {
         Json5ConfigSerializer serializer = new Json5ConfigSerializer(json);
 
-        values.stream().sorted().toList().forEach(value -> value.write(serializer));
+        values.stream()
+            .sorted()
+            .toList()
+            .forEach(value -> value.write(serializer));
 
         return json;
     }
@@ -131,29 +157,42 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     @Override
     public <T> List<T> getList(String key, List<T> defVal, Codec<T> codec) {
         if (configJson.get(key) instanceof Json5Array array) {
-            return Util.make(new ArrayList<>(),
-                    list -> array.asList().forEach(el -> codec.parse(Json5Ops.INSTANCE, el).ifSuccess(list::add))
-            );
+            return Util.make(
+                new ArrayList<>(),
+                list -> array.asList()
+                    .forEach(
+                        el -> codec.parse(Json5Ops.INSTANCE, el)
+                            .ifSuccess(list::add)));
         }
         return defVal;
     }
 
     @Override
     public <T> void putList(String key, AbstractListValue<T> val, Codec<T> codec) {
-        configJson.add(key, Util.make(new Json5Array(val.get().size()), a -> {
+        configJson.add(
+            key,
+            Util.make(
+                new Json5Array(
+                    val.get()
+                        .size()),
+                a -> {
                     a.setComment(val.getCommentString());
-                    val.get().forEach(el -> codec.encodeStart(Json5Ops.INSTANCE, el).ifSuccess(a::add));
-                })
-        );
+                    val.get()
+                        .forEach(
+                            el -> codec.encodeStart(Json5Ops.INSTANCE, el)
+                                .ifSuccess(a::add));
+                }));
     }
 
     @Override
     public <T> Map<String, T> getMap(String key, Map<String, T> defVal, Codec<T> codec) {
         try {
-            Map<String,T> res = new HashMap<>();
-            configJson.getAsJson5Object(key).asMap().forEach((k, v) ->
-                    codec.parse(Json5Ops.INSTANCE, v).ifSuccess(s -> res.put(k, s))
-            );
+            Map<String, T> res = new HashMap<>();
+            configJson.getAsJson5Object(key)
+                .asMap()
+                .forEach(
+                    (k, v) -> codec.parse(Json5Ops.INSTANCE, v)
+                        .ifSuccess(s -> res.put(k, s)));
             return res;
         } catch (ClassCastException e) {
             return defVal;
@@ -164,7 +203,10 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     public <T> void putMap(String key, AbstractMapValue<T> val, Codec<T> codec) {
         configJson.add(key, Util.make(new Json5Object(), o -> {
             o.setComment(val.getCommentString());
-            val.get().forEach((k, v) -> codec.encodeStart(Json5Ops.INSTANCE, v).ifSuccess(el -> o.add(k, el)));
+            val.get()
+                .forEach(
+                    (k, v) -> codec.encodeStart(Json5Ops.INSTANCE, v)
+                        .ifSuccess(el -> o.add(k, el)));
         }));
     }
 
@@ -181,9 +223,13 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     @Override
     public int[] getIntArray(String key, int[] defVal) {
         try {
-            return configJson.getAsJson5Array(key).asList().stream().map(Json5Element::getAsInt).mapToInt(i -> i).toArray();
-        } catch (Exception ignored) {
-        }
+            return configJson.getAsJson5Array(key)
+                .asList()
+                .stream()
+                .map(Json5Element::getAsInt)
+                .mapToInt(i -> i)
+                .toArray();
+        } catch (Exception ignored) {}
         return defVal;
     }
 
@@ -191,14 +237,17 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
     public void putIntArray(String key, IntArrayValue val) {
         configJson.add(key, Util.make(new Json5Array(val.get().length), a -> {
             a.setComment(val.getCommentString());
-            Arrays.stream(val.get()).forEach(a::add);
+            Arrays.stream(val.get())
+                .forEach(a::add);
         }));
     }
 
     @Override
     public <E> E getEnum(String key, E defVal, NameMap<E> nameMap) {
         try {
-            return nameMap.get(configJson.getAsJson5Primitive(key).getAsString());
+            return nameMap.get(
+                configJson.getAsJson5Primitive(key)
+                    .getAsString());
         } catch (ClassCastException ignored) {
             return defVal;
         }
@@ -211,12 +260,11 @@ public record Json5ConfigSerializer(Json5Object configJson) implements ConfigSer
         configJson.add(key, strProp);
     }
 
-    private static <T> T getPrimitive(Json5Object json5Object, String key, Function<Json5Primitive,T> func, T defVal) {
+    private static <T> T getPrimitive(Json5Object json5Object, String key, Function<Json5Primitive, T> func, T defVal) {
         if (json5Object.get(key) instanceof Json5Primitive primitive) {
             try {
                 return func.apply(primitive);
-            } catch (ClassCastException | NumberFormatException ignored) {
-            }
+            } catch (ClassCastException | NumberFormatException ignored) {}
         }
         return defVal;
     }

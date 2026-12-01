@@ -2,10 +2,12 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import dev.ftb.mods.ftblibrary.client.icon.HollowRectangleIconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 
 public class HollowRectangleIcon extends Icon<HollowRectangleIcon> {
+
     private final Color4I color;
     private boolean roundEdges;
 

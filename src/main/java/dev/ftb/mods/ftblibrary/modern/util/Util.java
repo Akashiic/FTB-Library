@@ -50,8 +50,11 @@ public final class Util {
 
     public static String makeDescriptionId(String type, ResourceLocation id) {
         return id == null ? type + ".unregistered_sadface"
-            : type + "." + id.getResourceDomain() + "." + id.getResourcePath()
-                .replace('/', '.');
+            : type + "."
+                + id.getResourceDomain()
+                + "."
+                + id.getResourcePath()
+                    .replace('/', '.');
     }
 
     public static int offsetByCodepoints(String input, int pos, int offset) {

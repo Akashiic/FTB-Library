@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.util;
 
 public enum PanelPositioning {
+
     // 0: align left/top, 1: align center, 2: align right/bottom
     TOP_LEFT(0, 0),
     TOP(1, 0),
@@ -11,7 +12,9 @@ public enum PanelPositioning {
     BOTTOM_LEFT(0, 2),
     LEFT(0, 1);
 
-    public static final NameMap<PanelPositioning> NAME_MAP = NameMap.of(TOP_RIGHT, values()).baseNameKey("ftblibrary.panel.position").create();
+    public static final NameMap<PanelPositioning> NAME_MAP = NameMap.of(TOP_RIGHT, values())
+        .baseNameKey("ftblibrary.panel.position")
+        .create();
 
     private final int posX;
     private final int posY;
@@ -36,9 +39,14 @@ public enum PanelPositioning {
     }
 
     public PanelPos getPanelPos(int screenW, int screenH, int panelW, int panelH, float insetX, float insetY) {
-        return getPanelPos(screenW, screenH, panelW, panelH, (int) (screenW * insetX / 2), (int) (screenH * insetY / 2));
+        return getPanelPos(
+            screenW,
+            screenH,
+            panelW,
+            panelH,
+            (int) (screenW * insetX / 2),
+            (int) (screenH * insetY / 2));
     }
 
-    public record PanelPos(int x, int y) {
-    }
+    public record PanelPos(int x, int y) {}
 }

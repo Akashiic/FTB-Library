@@ -8,10 +8,12 @@ import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
  * A config value with some well-defined options, which can be cycled through.
  */
 public abstract class EditableVariantConfig<T> extends EditableConfigValue<T> {
+
     /**
      * Get the next (or previous) valid value for this config item.
+     * 
      * @param currentValue the current value
-     * @param next true to get the next value, false to get the previous value
+     * @param next         true to get the next value, false to get the previous value
      * @return the next or previous valid value, as appropriate
      */
     public abstract T getIteration(T currentValue, boolean next);

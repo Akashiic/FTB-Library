@@ -1,10 +1,12 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.TextureAtlasSpriteIconRenderer;
 import net.minecraft.util.ResourceLocation;
 
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.TextureAtlasSpriteIconRenderer;
+
 public class TextureAtlasSpriteIcon extends Icon<TextureAtlasSpriteIcon> {
+
     private final ResourceLocation spriteId;
     private final Color4I color;
 
@@ -40,7 +42,6 @@ public class TextureAtlasSpriteIcon extends Icon<TextureAtlasSpriteIcon> {
     public TextureAtlasSpriteIcon withTint(Color4I c) {
         return withColor(color.withTint(c));
     }
-
 
     @Override
     public IconRenderer<TextureAtlasSpriteIcon> getRenderer() {

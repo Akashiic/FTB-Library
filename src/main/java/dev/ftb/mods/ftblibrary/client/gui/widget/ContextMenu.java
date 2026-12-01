@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.List;
+
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
@@ -7,9 +9,8 @@ import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
-import java.util.List;
-
 public class ContextMenu extends ModalPanel implements PopupMenu {
+
     private static final int MARGIN = 3;
 
     private final List<ContextMenuItem> items;
@@ -24,7 +25,10 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
         super(panel);
         items = i;
 
-        hasIcons = items.stream().anyMatch(item -> !item.getIcon().isEmpty());
+        hasIcons = items.stream()
+            .anyMatch(
+                item -> !item.getIcon()
+                    .isEmpty());
     }
 
     public void setMaxRows(int maxRows) {
@@ -100,16 +104,24 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
 
     @Override
     public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-        graphics.pose().pushMatrix();
+        graphics.pose()
+            .pushMatrix();
         IconHelper.renderIcon(Color4I.BLACK.withAlpha(45), graphics, x + 3, y + 3, w, h);
         super.draw(graphics, theme, x, y, w, h);
         if (drawVerticalSeparators) {
             for (int i = 1; i < nColumns; i++) {
                 // vertical separator line between columns (only in multi-column layouts)
-                IconHelper.renderIcon(Color4I.WHITE.withAlpha(130), graphics, x + columnWidth * i, y + MARGIN, 1, height - MARGIN * 2);
+                IconHelper.renderIcon(
+                    Color4I.WHITE.withAlpha(130),
+                    graphics,
+                    x + columnWidth * i,
+                    y + MARGIN,
+                    1,
+                    height - MARGIN * 2);
             }
         }
-        graphics.pose().popMatrix();
+        graphics.pose()
+            .popMatrix();
     }
 
     @Override
@@ -118,6 +130,7 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
     }
 
     public static class CSeparator extends Button {
+
         public CSeparator(Panel panel) {
             super(panel);
             setHeight(5);
@@ -125,13 +138,26 @@ public class ContextMenu extends ModalPanel implements PopupMenu {
 
         @Override
         public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-            IconHelper.renderIcon(theme.getContentColor(WidgetType.NORMAL).withAlpha(100), graphics, x + 2, y + 2, parent.width - 10, 1);
-            IconHelper.renderIcon(theme.getContentColor(WidgetType.DISABLED).withAlpha(100), graphics, x + 3, y + 3, parent.width - 10, 1);
+            IconHelper.renderIcon(
+                theme.getContentColor(WidgetType.NORMAL)
+                    .withAlpha(100),
+                graphics,
+                x + 2,
+                y + 2,
+                parent.width - 10,
+                1);
+            IconHelper.renderIcon(
+                theme.getContentColor(WidgetType.DISABLED)
+                    .withAlpha(100),
+                graphics,
+                x + 3,
+                y + 3,
+                parent.width - 10,
+                1);
         }
 
         @Override
-        public void onClicked(MouseButton button) {
-        }
+        public void onClicked(MouseButton button) {}
     }
 
     public boolean hasIcons() {

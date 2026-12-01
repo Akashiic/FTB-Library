@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-
 public class PanelScrollBar extends ScrollBar {
+
     private final Panel panel;
 
     public PanelScrollBar(Panel parent, Plane plane, Panel p) {
@@ -23,12 +23,12 @@ public class PanelScrollBar extends ScrollBar {
     }
 
     @Override
-    public void setMinValue(double min) {
-    }
+    public void setMinValue(double min) {}
 
     @Override
     public double getMaxValue() {
-        return plane.isVertical ? panel.getContentHeight() - panel.getHeight() : panel.getContentWidth() - panel.getWidth();
+        return plane.isVertical ? panel.getContentHeight() - panel.getHeight()
+            : panel.getContentWidth() - panel.getWidth();
     }
 
     @Override
@@ -54,9 +54,8 @@ public class PanelScrollBar extends ScrollBar {
             return 0;
         }
 
-        int size = plane.isVertical ?
-                (int) (panel.height / (max + panel.height) * height) :
-                (int) (panel.width / (max + panel.width) * width);
+        int size = plane.isVertical ? (int) (panel.height / (max + panel.height) * height)
+            : (int) (panel.width / (max + panel.width) * width);
 
         return Math.max(size, 10);
     }

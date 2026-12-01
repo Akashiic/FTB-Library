@@ -1,14 +1,16 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
-import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.math.MathUtils;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import org.jspecify.annotations.Nullable;
-
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.math.MathUtils;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+
 public class EditableLong extends EditableNumber<Long> {
+
     public EditableLong(long mn, long mx) {
         super(mn, mx);
     }
@@ -35,8 +37,7 @@ public class EditableLong extends EditableNumber<Long> {
             if (v >= min && v <= max) {
                 return okValue(callback, v);
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) {}
 
         return false;
     }

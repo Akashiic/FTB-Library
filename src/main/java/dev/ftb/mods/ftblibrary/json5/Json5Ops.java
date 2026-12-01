@@ -2,11 +2,6 @@
 // Licensed under the MIT license.
 package dev.ftb.mods.ftblibrary.json5;
 
-import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.*;
-import de.marhali.json5.*;
-
 import java.math.BigDecimal;
 import java.util.Iterator;
 import java.util.List;
@@ -18,7 +13,23 @@ import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
+import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.ListBuilder;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
+
+import de.marhali.json5.Json5Array;
+import de.marhali.json5.Json5Element;
+import de.marhali.json5.Json5Null;
+import de.marhali.json5.Json5Object;
+import de.marhali.json5.Json5Primitive;
+
 public class Json5Ops implements DynamicOps<Json5Element> {
+
     public static final Json5Ops INSTANCE = new Json5Ops(false);
     public static final Json5Ops COMPRESSED = new Json5Ops(true);
     public static final Json5Null NULL_INSTANCE = new Json5Null();
@@ -87,10 +98,12 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     @Override
     public DataResult<Number> getNumberValue(final Json5Element input) {
         if (input instanceof Json5Primitive) {
-            if (input.getAsJson5Primitive().isNumber()) {
+            if (input.getAsJson5Primitive()
+                .isNumber()) {
                 return DataResult.success(input.getAsNumber());
             }
-            if (compressed && input.getAsJson5Primitive().isString()) {
+            if (compressed && input.getAsJson5Primitive()
+                .isString()) {
                 try {
                     long val = Long.parseLong(input.getAsString());
                     return DataResult.success(val >= Integer.MIN_VALUE && val <= Integer.MAX_VALUE ? (int) val : val);
@@ -109,7 +122,8 @@ public class Json5Ops implements DynamicOps<Json5Element> {
 
     @Override
     public DataResult<Boolean> getBooleanValue(final Json5Element input) {
-        if (input instanceof Json5Primitive && input.getAsJson5Primitive().isBoolean()) {
+        if (input instanceof Json5Primitive && input.getAsJson5Primitive()
+            .isBoolean()) {
             return DataResult.success(input.getAsBoolean());
         }
         return DataResult.error(() -> "Not a boolean: " + input);
@@ -123,7 +137,10 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     @Override
     public DataResult<String> getStringValue(final Json5Element input) {
         if (input instanceof Json5Primitive) {
-            if (input.getAsJson5Primitive().isString() || input.getAsJson5Primitive().isNumber() && compressed) {
+            if (input.getAsJson5Primitive()
+                .isString()
+                || input.getAsJson5Primitive()
+                    .isNumber() && compressed) {
                 return DataResult.success(input.getAsString());
             }
         }
@@ -171,17 +188,21 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     }
 
     @Override
-    public DataResult<Json5Element> mergeToMap(final Json5Element map, final Json5Element key, final Json5Element value) {
+    public DataResult<Json5Element> mergeToMap(final Json5Element map, final Json5Element key,
+        final Json5Element value) {
         if (!(map instanceof Json5Object) && map != empty()) {
             return DataResult.error(() -> "mergeToMap called with not a map: " + map, map);
         }
-        if (!(key instanceof Json5Primitive) || !key.getAsJson5Primitive().isString() && !compressed) {
+        if (!(key instanceof Json5Primitive) || !key.getAsJson5Primitive()
+            .isString() && !compressed) {
             return DataResult.error(() -> "key is not a string: " + key, map);
         }
 
         final Json5Object output = new Json5Object();
         if (map != empty()) {
-            map.getAsJson5Object().entrySet().forEach(entry -> output.add(entry.getKey(), entry.getValue()));
+            map.getAsJson5Object()
+                .entrySet()
+                .forEach(entry -> output.add(entry.getKey(), entry.getValue()));
         }
         output.add(key.getAsString(), value);
 
@@ -194,7 +215,8 @@ public class Json5Ops implements DynamicOps<Json5Element> {
             return DataResult.error(() -> "mergeToMap called with not a map: " + map, map);
         }
 
-        final Iterator<Pair<Json5Element, Json5Element>> valuesIterator = values.entries().iterator();
+        final Iterator<Pair<Json5Element, Json5Element>> valuesIterator = values.entries()
+            .iterator();
         if (!valuesIterator.hasNext()) {
             if (map == empty()) {
                 return DataResult.success(emptyMap());
@@ -203,14 +225,17 @@ public class Json5Ops implements DynamicOps<Json5Element> {
         }
         final Json5Object output = new Json5Object();
         if (map != empty()) {
-            map.getAsJson5Object().entrySet().forEach(entry -> output.add(entry.getKey(), entry.getValue()));
+            map.getAsJson5Object()
+                .entrySet()
+                .forEach(entry -> output.add(entry.getKey(), entry.getValue()));
         }
 
         final List<Json5Element> missed = Lists.newArrayList();
 
         valuesIterator.forEachRemaining(entry -> {
             final Json5Element key = entry.getFirst();
-            if (!(key instanceof Json5Primitive) || !key.getAsJson5Primitive().isString() && !compressed) {
+            if (!(key instanceof Json5Primitive) || !key.getAsJson5Primitive()
+                .isString() && !compressed) {
                 missed.add(key);
                 return;
             }
@@ -229,7 +254,14 @@ public class Json5Ops implements DynamicOps<Json5Element> {
         if (!(input instanceof Json5Object)) {
             return DataResult.error(() -> "Not a JSON object: " + input);
         }
-        return DataResult.success(input.getAsJson5Object().entrySet().stream().map(entry -> Pair.of(Json5Primitive.fromString(entry.getKey()), entry.getValue() instanceof Json5Null ? null : entry.getValue())));
+        return DataResult.success(
+            input.getAsJson5Object()
+                .entrySet()
+                .stream()
+                .map(
+                    entry -> Pair.of(
+                        Json5Primitive.fromString(entry.getKey()),
+                        entry.getValue() instanceof Json5Null ? null : entry.getValue())));
     }
 
     @Override
@@ -238,7 +270,8 @@ public class Json5Ops implements DynamicOps<Json5Element> {
             return DataResult.error(() -> "Not a JSON object: " + input);
         }
         return DataResult.success(c -> {
-            for (final Map.Entry<String, Json5Element> entry : input.getAsJson5Object().entrySet()) {
+            for (final Map.Entry<String, Json5Element> entry : input.getAsJson5Object()
+                .entrySet()) {
                 c.accept(createString(entry.getKey()), entry.getValue() instanceof Json5Null ? null : entry.getValue());
             }
         });
@@ -251,6 +284,7 @@ public class Json5Ops implements DynamicOps<Json5Element> {
         }
         final Json5Object object = input.getAsJson5Object();
         return DataResult.success(new MapLike<Json5Element>() {
+
             @Override
             public Json5Element get(final Json5Element key) {
                 final Json5Element element = object.get(key.getAsString());
@@ -271,7 +305,9 @@ public class Json5Ops implements DynamicOps<Json5Element> {
 
             @Override
             public Stream<Pair<Json5Element, Json5Element>> entries() {
-                return object.entrySet().stream().map(e -> Pair.of(Json5Primitive.fromString(e.getKey()), e.getValue()));
+                return object.entrySet()
+                    .stream()
+                    .map(e -> Pair.of(Json5Primitive.fromString(e.getKey()), e.getValue()));
             }
 
             @Override
@@ -284,14 +320,23 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     @Override
     public Json5Element createMap(final Stream<Pair<Json5Element, Json5Element>> map) {
         final Json5Object result = new Json5Object();
-        map.forEach(p -> result.add(p.getFirst().getAsString(), p.getSecond()));
+        map.forEach(
+            p -> result.add(
+                p.getFirst()
+                    .getAsString(),
+                p.getSecond()));
         return result;
     }
 
     @Override
     public DataResult<Stream<Json5Element>> getStream(final Json5Element input) {
         if (input instanceof Json5Array) {
-            return DataResult.success(StreamSupport.stream(input.getAsJson5Array().spliterator(), false).map(e -> e instanceof Json5Null ? null : e));
+            return DataResult.success(
+                StreamSupport.stream(
+                    input.getAsJson5Array()
+                        .spliterator(),
+                    false)
+                    .map(e -> e instanceof Json5Null ? null : e));
         }
         return DataResult.error(() -> "Not a json array: " + input);
     }
@@ -319,7 +364,11 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     public Json5Element remove(final Json5Element input, final String key) {
         if (input instanceof Json5Object) {
             final Json5Object result = new Json5Object();
-            input.getAsJson5Object().entrySet().stream().filter(entry -> !Objects.equals(entry.getKey(), key)).forEach(entry -> result.add(entry.getKey(), entry.getValue()));
+            input.getAsJson5Object()
+                .entrySet()
+                .stream()
+                .filter(entry -> !Objects.equals(entry.getKey(), key))
+                .forEach(entry -> result.add(entry.getKey(), entry.getValue()));
             return result;
         }
         return input;
@@ -336,6 +385,7 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     }
 
     private static final class ArrayBuilder implements ListBuilder<Json5Element> {
+
         private DataResult<Json5Array> builder = DataResult.success(new Json5Array(), Lifecycle.stable());
 
         @Override
@@ -404,6 +454,7 @@ public class Json5Ops implements DynamicOps<Json5Element> {
     }
 
     private class JsonRecordBuilder extends RecordBuilder.AbstractStringBuilder<Json5Element, Json5Object> {
+
         protected JsonRecordBuilder() {
             super(Json5Ops.this);
         }
@@ -426,7 +477,8 @@ public class Json5Ops implements DynamicOps<Json5Element> {
             }
             if (prefix instanceof Json5Object) {
                 final Json5Object result = new Json5Object();
-                for (final Map.Entry<String, Json5Element> entry : prefix.getAsJson5Object().entrySet()) {
+                for (final Map.Entry<String, Json5Element> entry : prefix.getAsJson5Object()
+                    .entrySet()) {
                     result.add(entry.getKey(), entry.getValue());
                 }
                 for (final Map.Entry<String, Json5Element> entry : builder.entrySet()) {

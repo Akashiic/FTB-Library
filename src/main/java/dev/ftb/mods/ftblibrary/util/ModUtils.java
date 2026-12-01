@@ -30,7 +30,8 @@ public class ModUtils {
 
     public static boolean isDevMode() {
         return Platform.get()
-            .isDev() || System.getenv()
+            .isDev()
+            || System.getenv()
                 .containsKey("FTB_DEVMODE");
     }
 }

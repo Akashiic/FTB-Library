@@ -1,24 +1,21 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.Optional;
+
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.math.Bits;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
 import dev.ftb.mods.ftblibrary.modern.util.FormattedCharSequence;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.jspecify.annotations.Nullable;
-
-import java.util.Optional;
-import java.util.function.Consumer;
-
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class TextField extends Widget {
+
     public int textFlags = 0;
     public int minWidth = 0;
     public int maxWidth = 5000;
@@ -78,7 +75,12 @@ public class TextField extends Widget {
         var theme = getGui().getTheme();
 
         rawText = txt;
-        formattedText = theme.getFont().split(Component.literal("").append(txt), maxWidth).toArray(new FormattedCharSequence[0]);
+        formattedText = theme.getFont()
+            .split(
+                Component.literal("")
+                    .append(txt),
+                maxWidth)
+            .toArray(new FormattedCharSequence[0]);
 
         return resize(theme);
     }
@@ -90,7 +92,9 @@ public class TextField extends Widget {
     public TextField reflow() {
         var theme = getGui().getTheme();
 
-        formattedText = theme.getFont().split(rawText, (int) (maxWidth / scale)).toArray(new FormattedCharSequence[0]);
+        formattedText = theme.getFont()
+            .split(rawText, (int) (maxWidth / scale))
+            .toArray(new FormattedCharSequence[0]);
 
         return resize(theme);
     }
@@ -103,7 +107,9 @@ public class TextField extends Widget {
         }
 
         setWidth(Mth.clamp(width, minWidth, maxWidth));
-        setHeight((int) ((float) (Math.max(1, formattedText.length) * textSpacing - (textSpacing - theme.getFontHeight() + 1)) * scale));
+        setHeight(
+            (int) ((float) (Math.max(1, formattedText.length) * textSpacing - (textSpacing - theme.getFontHeight() + 1))
+                * scale));
         return this;
     }
 
@@ -114,11 +120,10 @@ public class TextField extends Widget {
         }
     }
 
-    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     private FormattedCharSequence[] getDisplayedText() {
-        return trim && formattedText.length > 0 ? new FormattedCharSequence[]{formattedText[0]} : formattedText;
+        return trim && formattedText.length > 0 ? new FormattedCharSequence[] { formattedText[0] } : formattedText;
     }
 
     @Override
@@ -141,15 +146,19 @@ public class TextField extends Widget {
                     theme.drawString(graphics, formattedText[i], tx, ty + i * textSpacing, col, textFlags);
                 }
             } else {
-                graphics.pose().pushMatrix();
-                graphics.pose().translate(tx, ty);
-                graphics.pose().scale(scale, scale);
+                graphics.pose()
+                    .pushMatrix();
+                graphics.pose()
+                    .translate(tx, ty);
+                graphics.pose()
+                    .scale(scale, scale);
 
                 for (i = 0; i < getDisplayedText().length; ++i) {
                     theme.drawString(graphics, formattedText[i], 0, i * textSpacing, col, textFlags);
                 }
 
-                graphics.pose().popMatrix();
+                graphics.pose()
+                    .popMatrix();
             }
         }
     }
@@ -159,14 +168,16 @@ public class TextField extends Widget {
 
         if (line >= 0 && line < getDisplayedText().length) {
             boolean centered = Bits.getFlag(textFlags, Theme.CENTERED);
-            int textWidth = theme.getFont().width(formattedText[line]);
+            int textWidth = theme.getFont()
+                .width(formattedText[line]);
             int xStart = centered ? getX() + (width - textWidth) / 2 : getX();
 
             if (mouseX >= xStart && mouseX <= xStart + textWidth) {
                 // The piece under the mouse, if it has a click or hover event (upstream's style finder).
                 int pieceX = xStart;
                 for (var segment : formattedText[line].segments()) {
-                    int pieceW = theme.getFont().width(FormattedCharSequence.forward(segment.text(), segment.style()));
+                    int pieceW = theme.getFont()
+                        .width(FormattedCharSequence.forward(segment.text(), segment.style()));
                     if (mouseX >= pieceX && mouseX < pieceX + pieceW) {
                         Style style = segment.style();
                         return style.getHoverEvent() != null || style.getClickEvent() != null ? Optional.of(style)

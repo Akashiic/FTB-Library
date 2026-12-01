@@ -1,20 +1,25 @@
 package dev.ftb.mods.ftblibrary.client.util;
 
-import dev.ftb.mods.ftblibrary.util.CustomComponentParser;
-import dev.ftb.mods.ftblibrary.util.StringUtils;
-import dev.ftb.mods.ftblibrary.util.TextComponentParser;
-import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
-import net.minecraft.client.resources.I18n;
-import dev.ftb.mods.ftblibrary.modern.network.chat.*;
+import static dev.ftb.mods.ftblibrary.modern.network.chat.CommonComponents.ELLIPSIS;
 
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-import static dev.ftb.mods.ftblibrary.modern.network.chat.CommonComponents.ELLIPSIS;
+import net.minecraft.client.resources.I18n;
+
+import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
+import dev.ftb.mods.ftblibrary.modern.network.chat.ClickEvent;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.network.chat.FormattedText;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
+import dev.ftb.mods.ftblibrary.util.CustomComponentParser;
+import dev.ftb.mods.ftblibrary.util.StringUtils;
+import dev.ftb.mods.ftblibrary.util.TextComponentParser;
 
 public class ClientTextComponentUtils {
+
     private static final List<CustomComponentParser> CUSTOM_COMPONENT_PARSERS = new ArrayList<>();
     private static final Function<String, Component> DEFAULT_STRING_TO_COMPONENT = ClientTextComponentUtils::defaultStringToComponent;
 
@@ -44,7 +49,8 @@ public class ClientTextComponentUtils {
 
             // Not ported: inline images in text (upstream's ImageComponent), only used by FTB Quests.
             if (map.containsKey("open_url")) {
-                return parse(map.get("text")).copy().withStyle(Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(URI.create(map.get("open_url")))));
+                return parse(map.get("text")).copy()
+                    .withStyle(Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(URI.create(map.get("open_url")))));
             }
         }
 
@@ -55,12 +61,10 @@ public class ClientTextComponentUtils {
         final int strWidth = font.width(text);
         final int ellipsisWidth = font.width(ELLIPSIS);
         if (strWidth > maxWidth) {
-            return ellipsisWidth >= maxWidth ?
-                    font.substrByWidth(text, maxWidth) :
-                    FormattedText.composite(font.substrByWidth(text, maxWidth - ellipsisWidth), ELLIPSIS);
+            return ellipsisWidth >= maxWidth ? font.substrByWidth(text, maxWidth)
+                : FormattedText.composite(font.substrByWidth(text, maxWidth - ellipsisWidth), ELLIPSIS);
         }
         return text;
     }
-
 
 }

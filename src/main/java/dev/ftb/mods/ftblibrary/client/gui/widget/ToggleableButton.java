@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public class ToggleableButton extends SimpleButton {
+
     private Component enabledText;
     private Component disabledText;
 
@@ -17,7 +18,8 @@ public class ToggleableButton extends SimpleButton {
     private final Icon<?> disabled;
     private boolean drawBg;
 
-    public ToggleableButton(Panel panel, boolean defaultState, Icon<?> enabled, Icon<?> disabled, ToggleableCallback toggleableCallback) {
+    public ToggleableButton(Panel panel, boolean defaultState, Icon<?> enabled, Icon<?> disabled,
+        ToggleableCallback toggleableCallback) {
         super(panel, Component.empty(), defaultState ? enabled : disabled, null);
 
         this.state = defaultState;
@@ -29,8 +31,10 @@ public class ToggleableButton extends SimpleButton {
             updateTitle();
             toggleableCallback.onClicked(widget, this.state);
         });
-        this.enabledText = Component.translatable("ftblibrary.gui.enabled").withStyle(ChatFormatting.GREEN);
-        this.disabledText = Component.translatable("ftblibrary.gui.disabled").withStyle(ChatFormatting.RED);
+        this.enabledText = Component.translatable("ftblibrary.gui.enabled")
+            .withStyle(ChatFormatting.GREEN);
+        this.disabledText = Component.translatable("ftblibrary.gui.disabled")
+            .withStyle(ChatFormatting.RED);
         updateTitle();
     }
 
@@ -91,6 +95,7 @@ public class ToggleableButton extends SimpleButton {
     }
 
     public interface ToggleableCallback {
+
         void onClicked(SimpleButton widget, boolean newState);
     }
 }

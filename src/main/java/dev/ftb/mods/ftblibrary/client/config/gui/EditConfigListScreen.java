@@ -1,6 +1,11 @@
 package dev.ftb.mods.ftblibrary.client.config.gui;
 
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
+import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableList;
@@ -16,19 +21,16 @@ import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
 import dev.ftb.mods.ftblibrary.client.icon.Color4IRenderer;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
+import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+public class EditConfigListScreen<E, CV extends EditableConfigValue<E>>
+    extends AbstractThreePanelScreen<EditConfigListScreen<E, CV>.ConfigPanel> {
 
-import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
-
-public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends AbstractThreePanelScreen<EditConfigListScreen<E, CV>.ConfigPanel> {
     private final EditableList<E, CV> listConfig;
     private final ConfigCallback callback;
     private final List<E> localValues;
@@ -47,12 +49,19 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
 
         localValues = new ArrayList<>(listConfig.getValue());
 
-        title = Component.literal(listConfig.getName()).withStyle(ChatFormatting.BOLD);
+        title = Component.literal(listConfig.getName())
+            .withStyle(ChatFormatting.BOLD);
 
         addButton = new ButtonAddValue(topPanel);
 
-        widestElement = Math.max(getTheme().getStringWidth(title) + 25, listConfig.getValue().stream()
-                .map(item -> getTheme().getStringWidth(listConfig.getType().getStringForGUI(item)))
+        widestElement = Math.max(
+            getTheme().getStringWidth(title) + 25,
+            listConfig.getValue()
+                .stream()
+                .map(
+                    item -> getTheme().getStringWidth(
+                        listConfig.getType()
+                            .getStringForGUI(item)))
                 .max(Integer::compareTo)
                 .orElse(176));
     }
@@ -75,8 +84,10 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
     @Override
     protected void doAccept() {
         if (changed) {
-            listConfig.getValue().clear();
-            listConfig.getValue().addAll(localValues);
+            listConfig.getValue()
+                .clear();
+            listConfig.getValue()
+                .addAll(localValues);
         }
         callback.save(changed);
     }
@@ -127,10 +138,12 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
             addButton.onClicked(MouseButton.LEFT);
             return true;
         } else if (event.is(InputConstants.KEY_DELETE)) {
-            return mainPanel.getHoveredDeletable().map(d -> {
-                d.deleteItem();
-                return true;
-            }).orElse(super.keyPressed(event));
+            return mainPanel.getHoveredDeletable()
+                .map(d -> {
+                    d.deleteItem();
+                    return true;
+                })
+                .orElse(super.keyPressed(event));
         }
         return false;
     }
@@ -142,13 +155,14 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
 
     @FunctionalInterface
     public interface Deletable {
+
         void deleteItem();
     }
 
     public class ButtonAddValue extends SimpleButton implements EditStringConfigOverlay.PosProvider {
+
         public ButtonAddValue(Panel panel) {
-            super(panel, Component.translatable("gui.add"), Icons.ADD, (btn, mb) -> {
-            });
+            super(panel, Component.translatable("gui.add"), Icons.ADD, (btn, mb) -> {});
         }
 
         @Override
@@ -181,10 +195,15 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
     }
 
     public class ButtonConfigValue extends Button implements Deletable, EditStringConfigOverlay.PosProvider {
-        private static final Component DEL_BUTTON_TXT =
-                Component.literal("[").withStyle(ChatFormatting.RED)
-                        .append(Component.literal("X").withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal("]").withStyle(ChatFormatting.RED));
+
+        private static final Component DEL_BUTTON_TXT = Component.literal("[")
+            .withStyle(ChatFormatting.RED)
+            .append(
+                Component.literal("X")
+                    .withStyle(ChatFormatting.GOLD))
+            .append(
+                Component.literal("]")
+                    .withStyle(ChatFormatting.RED));
 
         public final int index;
 
@@ -198,7 +217,9 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
         public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
             var mouseOver = getMouseY() >= 20 && isMouseOver();
 
-            var textCol = listConfig.getType().getColor(localValues.get(index), theme).mutable();
+            var textCol = listConfig.getType()
+                .getColor(localValues.get(index), theme)
+                .mutable();
             textCol.setAlpha(255);
 
             if (mouseOver) {
@@ -209,7 +230,17 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
                 }
             }
 
-            theme.drawString(graphics, getGui().getTheme().trimStringToWidth(listConfig.getType().getStringForGUI(localValues.get(index)), width), x + 4, y + 2, textCol, 0);
+            theme.drawString(
+                graphics,
+                getGui().getTheme()
+                    .trimStringToWidth(
+                        listConfig.getType()
+                            .getStringForGUI(localValues.get(index)),
+                        width),
+                x + 4,
+                y + 2,
+                textCol,
+                0);
 
             if (mouseOver) {
                 theme.drawString(graphics, DEL_BUTTON_TXT, x + w - 16, y + 2, Color4I.WHITE, 0);
@@ -225,15 +256,20 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
                     deleteItem();
                 }
             } else {
-                listConfig.getType().setValue(localValues.get(index));
-                listConfig.getType().onClicked(this, button, accepted -> {
-                    if (accepted) {
-                        localValues.set(index, listConfig.getType().getValue());
-                        changed = true;
-                    }
+                listConfig.getType()
+                    .setValue(localValues.get(index));
+                listConfig.getType()
+                    .onClicked(this, button, accepted -> {
+                        if (accepted) {
+                            localValues.set(
+                                index,
+                                listConfig.getType()
+                                    .getValue());
+                            changed = true;
+                        }
 
-                    openGui();
-                });
+                        openGui();
+                    });
             }
         }
 
@@ -243,8 +279,10 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
                 l.translate("selectServer.delete");
                 l.add(hotkeyTooltip("Del"));
             } else {
-                listConfig.getType().setValue(localValues.get(index));
-                listConfig.getType().addInfo(l, getTheme());
+                listConfig.getType()
+                    .setValue(localValues.get(index));
+                listConfig.getType()
+                    .addInfo(l, getTheme());
             }
         }
 
@@ -262,6 +300,7 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
     }
 
     public class ConfigPanel extends Panel {
+
         public ConfigPanel() {
             super(EditConfigListScreen.this);
         }
@@ -283,11 +322,15 @@ public class EditConfigListScreen<E, CV extends EditableConfigValue<E>> extends 
         }
 
         public Optional<Deletable> getHoveredDeletable() {
-            return getWidgets().stream().filter(w -> w.isMouseOver() && w instanceof Deletable).map(w -> (Deletable) w).findFirst();
+            return getWidgets().stream()
+                .filter(w -> w.isMouseOver() && w instanceof Deletable)
+                .map(w -> (Deletable) w)
+                .findFirst();
         }
     }
 
     private class CustomTopPanel extends TopPanel {
+
         private final TextField titleLabel = new TextField(this).setText(getTitle());
 
         @Override

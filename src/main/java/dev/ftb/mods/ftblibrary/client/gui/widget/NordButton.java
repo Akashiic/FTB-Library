@@ -4,24 +4,25 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.NordColors;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.FormattedText;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public abstract class NordButton extends SimpleTextButton {
+
     public NordButton(Panel panel, Component txt, Icon<?> icon) {
         super(panel, txt, icon);
         setHeight(16);
     }
 
     @Override
-    public void addMouseOverText(TooltipList list) {
-    }
+    public void addMouseOverText(TooltipList list) {}
 
     @Override
     public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-        IconHelper.renderIcon((isMouseOver() ? NordColors.POLAR_NIGHT_4 : NordColors.POLAR_NIGHT_2), graphics, x, y, w, h);
+        IconHelper
+            .renderIcon((isMouseOver() ? NordColors.POLAR_NIGHT_4 : NordColors.POLAR_NIGHT_2), graphics, x, y, w, h);
     }
 
     @Override
@@ -51,6 +52,12 @@ public abstract class NordButton extends SimpleTextButton {
             textX += off + s;
         }
 
-        theme.drawString(graphics, title, textX, textY, isMouseOver() ? NordColors.SNOW_STORM_3 : NordColors.SNOW_STORM_1, 0);
+        theme.drawString(
+            graphics,
+            title,
+            textX,
+            textY,
+            isMouseOver() ? NordColors.SNOW_STORM_3 : NordColors.SNOW_STORM_1,
+            0);
     }
 }

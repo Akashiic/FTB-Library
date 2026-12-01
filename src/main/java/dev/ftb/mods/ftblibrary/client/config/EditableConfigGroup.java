@@ -1,22 +1,34 @@
 package dev.ftb.mods.ftblibrary.client.config;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
 import net.minecraft.util.StatCollector;
-import dev.ftb.mods.ftblibrary.client.config.editable.*;
-import dev.ftb.mods.ftblibrary.config.manager.ConfigManager;
-import dev.ftb.mods.ftblibrary.config.value.Config;
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.net.SyncConfigToServerPacket;
-import dev.ftb.mods.ftblibrary.platform.network.Play2ServerNetworking;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import net.minecraft.client.resources.I18n;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.util.ResourceLocation;
+
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.regex.Pattern;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableBoolean;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableColor;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableDouble;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableEnum;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableInt;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableList;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableLong;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableString;
+import dev.ftb.mods.ftblibrary.config.manager.ConfigManager;
+import dev.ftb.mods.ftblibrary.config.value.Config;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.net.SyncConfigToServerPacket;
+import dev.ftb.mods.ftblibrary.platform.network.Play2ServerNetworking;
+import dev.ftb.mods.ftblibrary.util.NameMap;
 
 /**
  * Represents a collection of {@link EditableConfigValue} objects, possibly recursively nested in one or more
@@ -24,6 +36,7 @@ import java.util.regex.Pattern;
  * allow GUI editing of configs.
  */
 public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
+
     private final String id;
     private final @Nullable EditableConfigGroup parent;
     private final Map<String, EditableConfigValue<?>> values;
@@ -32,7 +45,8 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     private final int displayOrder;
     private String nameKey;
 
-    private EditableConfigGroup(String id, @Nullable EditableConfigGroup parent, @Nullable ConfigCallback savedCallback, int displayOrder) {
+    private EditableConfigGroup(String id, @Nullable EditableConfigGroup parent, @Nullable ConfigCallback savedCallback,
+        int displayOrder) {
         this.id = id;
         this.parent = parent;
         this.values = new LinkedHashMap<>();
@@ -44,6 +58,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Create a new top-level config group
+     * 
      * @param id a unique id for this group
      */
     public EditableConfigGroup(String id) {
@@ -52,7 +67,8 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Create a new top-level config group
-     * @param id a unique id for this group
+     * 
+     * @param id            a unique id for this group
      * @param savedCallback a callback to be run when the {@link #save(boolean)} method is called
      */
     public EditableConfigGroup(String id, ConfigCallback savedCallback) {
@@ -74,8 +90,10 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
                 if (serverConfig) {
                     Play2ServerNetworking.send(SyncConfigToServerPacket.create(config));
                 } else {
-                    ConfigManager.getInstance().editedOnClient(config.getKey());
-                    ConfigManager.getInstance().save(config.getKey());
+                    ConfigManager.getInstance()
+                        .editedOnClient(config.getKey());
+                    ConfigManager.getInstance()
+                        .save(config.getKey());
                 }
             }
         });
@@ -83,6 +101,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Get this group's unique id
+     * 
      * @return the ID
      */
     public String getId() {
@@ -91,6 +110,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Get this group's parent group
+     * 
      * @return the parent group; will be null for a top-level group
      */
     @Nullable
@@ -100,6 +120,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Get the group's naming key, for translation purposes.
+     * 
      * @return the translation key
      */
     public String getNameKey() {
@@ -109,6 +130,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Set a custom translation key for this group. By default, the translation is built as a path based on the group
      * hierarchy, e.g. "toplevelgroup_id.subgroup1_id.subgroup2_id".
+     * 
      * @param key a custom translation key
      * @return the group
      */
@@ -119,6 +141,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Get the displayable group name
+     * 
      * @return the group name
      */
     public Component getName() {
@@ -128,6 +151,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Get the tooltip text for this group. This depends on a ".tooltip" translation key existing for the group,
      * which is the result of {@link #getNameKey()} with ".tooltip" appended;
+     * 
      * @return the tooltip text, or {@code Component.empty()} if no tooltip translation key exists
      */
     public Component getTooltip() {
@@ -138,7 +162,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Get, or create, a subgroup in this group.
      *
-     * @param id unique id of the subgroup
+     * @param id           unique id of the subgroup
      * @param displayOrder order in which groups are displayed in the GUI (higher numbers come after)
      * @return the subgroup, which may have just been created
      */
@@ -148,7 +172,8 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
         if (index == -1) {
             return subgroups.computeIfAbsent(id, k -> new EditableConfigGroup(id, this, null, displayOrder));
         } else {
-            return getOrCreateSubgroup(id.substring(0, index), displayOrder).getOrCreateSubgroup(id.substring(index + 1), displayOrder);
+            return getOrCreateSubgroup(id.substring(0, index), displayOrder)
+                .getOrCreateSubgroup(id.substring(index + 1), displayOrder);
         }
     }
 
@@ -165,26 +190,28 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new config item to this group. In general, the various {@code addX()} convenience methods should be used.
      *
-     * @param id a unique id for this config item
-     * @param type an instance of the config value being added
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
+     * @param id           a unique id for this config item
+     * @param type         an instance of the config value being added
+     * @param value        the initial value
+     * @param setter       a consumer to be called to apply changes to the value
      * @param defaultValue the default value
      * @return the {@link EditableConfigValue} just added
-     * @param <T> the raw type
+     * @param <T>  the raw type
      * @param <CV> the config value type
      */
-    public <T, CV extends EditableConfigValue<T>> CV add(String id, CV type, T value, Consumer<T> setter, T defaultValue) {
+    public <T, CV extends EditableConfigValue<T>> CV add(String id, CV type, T value, Consumer<T> setter,
+        T defaultValue) {
         values.put(id, type.init(this, id, value, setter, defaultValue));
         return type;
     }
 
     /**
      * Add a new boolean config item to this group.
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * 
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param def    the default value
      * @return the {@link EditableBoolean} just added
      */
     public EditableBoolean addBool(String id, boolean value, Consumer<Boolean> setter, boolean def) {
@@ -194,12 +221,12 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new integer config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param min the minimum permitted value
-     * @param max the maximum permitted value
+     * @param def    the default value
+     * @param min    the minimum permitted value
+     * @param max    the maximum permitted value
      * @return the {@link EditableInt} just added
      */
     public EditableInt addInt(String id, int value, Consumer<Integer> setter, int def, int min, int max) {
@@ -209,12 +236,12 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new long config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param min the minimum permitted value
-     * @param max the maximum permitted value
+     * @param def    the default value
+     * @param min    the minimum permitted value
+     * @param max    the maximum permitted value
      * @return the {@link EditableLong} just added
      */
     public EditableLong addLong(String id, long value, Consumer<Long> setter, long def, long min, long max) {
@@ -224,39 +251,41 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new double config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param min the minimum permitted value
-     * @param max the maximum permitted value
+     * @param def    the default value
+     * @param min    the minimum permitted value
+     * @param max    the maximum permitted value
      * @return the {@link EditableDouble} just added
      */
-    public EditableDouble addDouble(String id, double value, Consumer<Double> setter, double def, double min, double max) {
+    public EditableDouble addDouble(String id, double value, Consumer<Double> setter, double def, double min,
+        double max) {
         return add(id, new EditableDouble(min, max), value, setter, def);
     }
 
     /**
      * Add a new String config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param id      a unique id for this config item
+     * @param value   the initial value
+     * @param setter  a consumer to be called to apply changes to the value
+     * @param def     the default value
      * @param pattern a regular expression to constrain the valid values of the string
      * @return the {@link EditableString} just added
      */
-    public EditableString addString(String id, String value, Consumer<String> setter, String def, @Nullable Pattern pattern) {
+    public EditableString addString(String id, String value, Consumer<String> setter, String def,
+        @Nullable Pattern pattern) {
         return add(id, new EditableString(pattern), value, setter, def);
     }
 
     /**
      * Add a new String config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param def    the default value
      * @return the {@link EditableString} just added
      */
     public EditableString addString(String id, String value, Consumer<String> setter, String def) {
@@ -266,11 +295,11 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new enum config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
+     * @param id      a unique id for this config item
+     * @param value   the initial value
+     * @param setter  a consumer to be called to apply changes to the value
      * @param nameMap the {@link NameMap} object which handles serialization/deserialization of the enum
-     * @param def the default value
+     * @param def     the default value
      * @return the {@link EditableEnum} just added
      */
     public <E> EditableEnum<E> addEnum(String id, E value, Consumer<E> setter, NameMap<E> nameMap, E def) {
@@ -280,9 +309,9 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new enum config item to this group.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
+     * @param id      a unique id for this config item
+     * @param value   the initial value
+     * @param setter  a consumer to be called to apply changes to the value
      * @param nameMap the {@link NameMap} object which handles serialization/deserialization of the enum
      * @return the {@link EditableEnum} just added
      */
@@ -292,18 +321,20 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
 
     /**
      * Add a new list config item to this group. This variant has a default setter callback which updates the list
-     * passed as {@code value}; see the {@link #addList(String, List, EditableConfigValue, Consumer, Object)} overload if
+     * passed as {@code value}; see the {@link #addList(String, List, EditableConfigValue, Consumer, Object)} overload
+     * if
      * you want a custom setter.
      *
-     * @param id a unique id for this config item
+     * @param id    a unique id for this config item
      * @param value the initial value
-     * @param type the config value type which wraps the type contained in the list
-     * @param def the default value
+     * @param type  the config value type which wraps the type contained in the list
+     * @param def   the default value
      * @return the {@link EditableList} just added
-     * @param <E> the list type
+     * @param <E>  the list type
      * @param <CV> the config value type which wraps the list type {@code E}
      */
-    public <E, CV extends EditableConfigValue<E>> EditableList<E, CV> addList(String id, List<E> value, CV type, E def) {
+    public <E, CV extends EditableConfigValue<E>> EditableList<E, CV> addList(String id, List<E> value, CV type,
+        E def) {
         type.setDefaultValue(def);
         return add(id, new EditableList<>(type), value, newContents -> {
             value.clear();
@@ -314,16 +345,17 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Add a new list config item to this group
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param type the config value type which wraps the type contained in the list
+     * @param id     a unique id for this config item
+     * @param value  the initial value
+     * @param type   the config value type which wraps the type contained in the list
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param def    the default value
      * @return the {@link EditableList} just added
-     * @param <E> the list type
+     * @param <E>  the list type
      * @param <CV> the config value type which wraps the list type {@code E}
      */
-    public <E, CV extends EditableConfigValue<E>> EditableList<E, CV> addList(String id, List<E> value, CV type, Consumer<List<E>> setter, E def) {
+    public <E, CV extends EditableConfigValue<E>> EditableList<E, CV> addList(String id, List<E> value, CV type,
+        Consumer<List<E>> setter, E def) {
         type.setDefaultValue(def);
         return add(id, new EditableList<>(type), value, setter, Collections.emptyList());
     }
@@ -331,10 +363,10 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
     /**
      * Convenience case of {@link #addEnum(String, Object, Consumer, NameMap)} for {@code Tristate values}
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param def    the default value
      * @return the {@link EditableEnum} just added
      */
     public EditableEnum<Tristate> addTristate(String id, Tristate value, Consumer<Tristate> setter, Tristate def) {
@@ -345,8 +377,8 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
      * Convenience case of {@link #addEnum(String, Object, Consumer, NameMap)} for {@code Tristate values}. This
      * variant uses {@code Tristate.DEFAULT} as the default config value.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
      * @return the {@link EditableEnum} just added
      */
@@ -358,10 +390,10 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
      * Add a new color config item to this group. By default, this allows selection of RGB colors; if you wish to
      * allow alpha selection too, call {@link EditableColor#withAlphaEditing()} on the result of this method.
      *
-     * @param id a unique id for this config item
-     * @param value the initial value
+     * @param id     a unique id for this config item
+     * @param value  the initial value
      * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
+     * @param def    the default value
      * @return the {@link EditableColor} just added
      */
     public EditableColor addColor(String id, Color4I value, Consumer<Color4I> setter, Color4I def) {
@@ -387,7 +419,8 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
      */
     public void save(boolean accepted) {
         if (accepted) {
-            values.values().forEach(EditableConfigValue::applyValue);
+            values.values()
+                .forEach(EditableConfigValue::applyValue);
             for (var group : subgroups.values()) {
                 group.save(true);
             }

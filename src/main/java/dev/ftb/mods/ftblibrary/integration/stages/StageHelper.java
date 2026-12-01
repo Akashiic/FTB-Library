@@ -1,10 +1,11 @@
 package dev.ftb.mods.ftblibrary.integration.stages;
 
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-
 import java.util.Objects;
 
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+
 public enum StageHelper {
+
     INSTANCE;
 
     private static final StageProvider FALLBACK = new EntityTagStageProvider();
@@ -17,7 +18,10 @@ public enum StageHelper {
 
     public void setProviderImpl(StageProvider newProvider) {
         if (activeImpl != null) {
-            FTBLibrary.LOGGER.warn("Overriding existing game stages provider: {} -> {}", activeImpl.getName(), newProvider.getName());
+            FTBLibrary.LOGGER.warn(
+                "Overriding existing game stages provider: {} -> {}",
+                activeImpl.getName(),
+                newProvider.getName());
         } else {
             FTBLibrary.LOGGER.info("Setting game stages provider implementation to: {}", newProvider.getName());
         }

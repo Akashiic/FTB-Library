@@ -121,7 +121,8 @@ public final class Level {
         ResourceLocation location = computeId(id);
         ResourceKey<Level> key = ResourceKey.create(Registries.DIMENSION, location);
         if (BY_KEY.containsKey(key)) {
-            key = ResourceKey.create(Registries.DIMENSION,
+            key = ResourceKey.create(
+                Registries.DIMENSION,
                 new ResourceLocation(location.getResourceDomain(), location.getResourcePath() + "_" + id));
         }
         BY_ID.put(id, key);

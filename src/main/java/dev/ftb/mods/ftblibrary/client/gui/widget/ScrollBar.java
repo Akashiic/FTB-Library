@@ -4,13 +4,14 @@ import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.math.MathUtils;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.PlainTextContents;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class ScrollBar extends Widget {
+
     protected final Plane plane;
     private final int scrollBarSize;
     private double value = 0;
@@ -20,6 +21,7 @@ public class ScrollBar extends Widget {
     private double maxValue = 100;
     private boolean canAlwaysScroll = false;
     private boolean canAlwaysScrollPlane = true;
+
     public ScrollBar(Panel parent, Plane p, int ss) {
         super(parent);
         plane = p;
@@ -63,9 +65,8 @@ public class ScrollBar extends Widget {
     @Override
     public boolean mousePressed(MouseButton button) {
         if (isMouseOver()) {
-            grab = (plane.isVertical ?
-                    (getMouseY() - (getY() + getMappedValue(height - getScrollBarSize()))) :
-                    (getMouseX() - (getX() + getMappedValue(width - getScrollBarSize()))));
+            grab = (plane.isVertical ? (getMouseY() - (getY() + getMappedValue(height - getScrollBarSize())))
+                : (getMouseX() - (getX() + getMappedValue(width - getScrollBarSize()))));
             return true;
         }
 
@@ -74,7 +75,7 @@ public class ScrollBar extends Widget {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        var scrollDelta = scrollY == 0  ? scrollX : scrollY;
+        var scrollDelta = scrollY == 0 ? scrollX : scrollY;
         if (scrollDelta != 0 && canMouseScrollPlane() && canMouseScroll()) {
             setValue(getValue() - getScrollStep() * scrollDelta);
             return true;
@@ -87,7 +88,8 @@ public class ScrollBar extends Widget {
     public void addMouseOverText(TooltipList list) {
         if (showValueOnMouseOver()) {
             var t = getTitle();
-            list.string(t.getContents() == PlainTextContents.EMPTY ? (Double.toString(getValue())) : (t + ": " + getValue()));
+            list.string(
+                t.getContents() == PlainTextContents.EMPTY ? (Double.toString(getValue())) : (t + ": " + getValue()));
         }
 
         if (Theme.renderDebugBoxes) {
@@ -127,9 +129,21 @@ public class ScrollBar extends Widget {
 
         if (scrollBarSize > 0) {
             if (plane.isVertical) {
-                drawScrollBar(graphics, theme, x, (int) (y + getMappedValue(height - scrollBarSize)), width, scrollBarSize);
+                drawScrollBar(
+                    graphics,
+                    theme,
+                    x,
+                    (int) (y + getMappedValue(height - scrollBarSize)),
+                    width,
+                    scrollBarSize);
             } else {
-                drawScrollBar(graphics, theme, (int) (x + getMappedValue(width - scrollBarSize)), y, scrollBarSize, height);
+                drawScrollBar(
+                    graphics,
+                    theme,
+                    (int) (x + getMappedValue(width - scrollBarSize)),
+                    y,
+                    scrollBarSize,
+                    height);
             }
         }
     }
@@ -142,8 +156,7 @@ public class ScrollBar extends Widget {
         theme.drawScrollBar(graphics, x, y, w, h, WidgetType.mouseOver(grab != -10000), plane.isVertical);
     }
 
-    public void onMoved() {
-    }
+    public void onMoved() {}
 
     public boolean canMouseScrollPlane() {
         return canAlwaysScrollPlane || isShiftKeyDown() != plane.isVertical;
@@ -179,6 +192,7 @@ public class ScrollBar extends Widget {
     }
 
     public enum Plane {
+
         HORIZONTAL(false),
         VERTICAL(true);
 

@@ -1,11 +1,11 @@
 package dev.ftb.mods.ftblibrary.api.sidebar;
 
+import java.util.function.Supplier;
+
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-
-import java.util.function.Supplier;
 
 public interface ButtonOverlayRender {
 
@@ -23,8 +23,9 @@ public interface ButtonOverlayRender {
     /**
      * Called when the button is rendering
      * graphics is aligned so that 0, 0 is the top left corner of the button
-     * @param graphics The graphics object
-     * @param font The font object
+     * 
+     * @param graphics   The graphics object
+     * @param font       The font object
      * @param buttonSize The size of the button
      */
     void render(GuiGraphics graphics, Font font, int buttonSize);

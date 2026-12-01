@@ -25,7 +25,8 @@ public interface PlatformClient {
     /** Resource pack reload listeners, called when the client reloads resources (1.7.10 reloads them synchronously). */
     void addResourcePackReloadListeners(String modId, Map<ResourceLocation, IResourceManagerReloadListener> listeners);
 
-    default void addResourcePackReloadListener(String modId, ResourceLocation id, IResourceManagerReloadListener listener) {
+    default void addResourcePackReloadListener(String modId, ResourceLocation id,
+        IResourceManagerReloadListener listener) {
         addResourcePackReloadListeners(modId, Map.of(id, listener));
     }
 }

@@ -11,16 +11,13 @@ import io.netty.buffer.ByteBuf;
 /** The modern {@code ChunkPos} (MC 26.1), convertible to 1.7.10's {@link ChunkCoordIntPair}. */
 public record ChunkPos(int x, int z) {
 
-    public static final Codec<ChunkPos> CODEC = Codec.INT_STREAM.comapFlatMap(
-        stream -> {
-            int[] values = stream.toArray();
-            return values.length == 2 ? com.mojang.serialization.DataResult.success(new ChunkPos(values[0], values[1]))
-                : com.mojang.serialization.DataResult.error(() -> "Expected 2 ints for a ChunkPos");
-        },
-        pos -> java.util.stream.IntStream.of(pos.x, pos.z));
-    public static final StreamCodec<ByteBuf, ChunkPos> STREAM_CODEC = StreamCodec.of(
-        (buf, pos) -> buf.writeLong(pos.pack()),
-        buf -> unpack(buf.readLong()));
+    public static final Codec<ChunkPos> CODEC = Codec.INT_STREAM.comapFlatMap(stream -> {
+        int[] values = stream.toArray();
+        return values.length == 2 ? com.mojang.serialization.DataResult.success(new ChunkPos(values[0], values[1]))
+            : com.mojang.serialization.DataResult.error(() -> "Expected 2 ints for a ChunkPos");
+    }, pos -> java.util.stream.IntStream.of(pos.x, pos.z));
+    public static final StreamCodec<ByteBuf, ChunkPos> STREAM_CODEC = StreamCodec
+        .of((buf, pos) -> buf.writeLong(pos.pack()), buf -> unpack(buf.readLong()));
     public static final long INVALID_CHUNK_POS = pack(1875066, 1875066);
 
     public ChunkPos(BlockPos pos) {

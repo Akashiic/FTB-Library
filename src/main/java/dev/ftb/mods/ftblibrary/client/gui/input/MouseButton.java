@@ -1,9 +1,9 @@
 package dev.ftb.mods.ftblibrary.client.gui.input;
 
-
 import dev.ftb.mods.ftblibrary.modern.util.Util;
 
 public class MouseButton {
+
     private static final MouseButton[] BUTTONS = Util.make(new MouseButton[16], array -> {
         for (var i = 0; i < array.length; i++) {
             array[i] = new MouseButton(i);

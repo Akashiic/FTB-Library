@@ -1,28 +1,33 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.ImageIconRenderer;
-import net.minecraft.util.ResourceLocation;
-import org.apache.commons.lang3.Validate;
-import org.jspecify.annotations.Nullable;
-
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
 
+import net.minecraft.util.ResourceLocation;
+
+import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.ImageIconRenderer;
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
+
 public class ImageIcon extends Icon<ImageIcon> implements IResourceIcon {
+
     public static final ResourceLocation MISSING_IMAGE = FTBLibrary.id("textures/gui/missing_image.png");
 
     public final ResourceLocation texture;
     public float minU, minV, maxU, maxV;
     public double tileSize;
     public Color4I color;
-    @Nullable public final URI uri;
-    @Nullable private final String urlStr;
+    @Nullable
+    public final URI uri;
+    @Nullable
+    private final String urlStr;
 
     public ImageIcon(ResourceLocation texture) {
         this(texture, null);
@@ -43,7 +48,13 @@ public class ImageIcon extends Icon<ImageIcon> implements IResourceIcon {
     }
 
     public ImageIcon(URI uri) {
-        this(Identifiers.parse("remote_image:" + UndashedUuid.toString(UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8)))), uri);
+        this(
+            Identifiers.parse(
+                "remote_image:" + UndashedUuid.toString(
+                    UUID.nameUUIDFromBytes(
+                        uri.toString()
+                            .getBytes(StandardCharsets.UTF_8)))),
+            uri);
     }
 
     @Override
@@ -82,7 +93,10 @@ public class ImageIcon extends Icon<ImageIcon> implements IResourceIcon {
         if (o == this) {
             return true;
         } else if (o instanceof ImageIcon img) {
-            return texture.equals(img.texture) && minU == img.minU && minV == img.minV && maxU == img.maxU && maxV == img.maxV;
+            return texture.equals(img.texture) && minU == img.minU
+                && minV == img.minV
+                && maxU == img.maxU
+                && maxV == img.maxV;
         }
         return false;
     }

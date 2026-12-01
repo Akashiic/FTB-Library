@@ -1,21 +1,28 @@
 package dev.ftb.mods.ftblibrary.util;
 
-import dev.ftb.mods.ftblibrary.math.Bits;
-import dev.ftb.mods.ftblibrary.modern.util.StringRepresentable;
-import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.jspecify.annotations.Nullable;
-
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
-import java.util.*;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.math.Bits;
+import dev.ftb.mods.ftblibrary.modern.util.StringRepresentable;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
+
 public class StringUtils {
+
     public static final String ALLOWED_TEXT_CHARS = " .-_!@#$%^&*()+=\\/,<>?'\"[]{}|;:`~";
     public static final char FORMATTING_CHAR = '\u00a7';
     public static final String[] EMPTY_ARRAY = {};
-    public static final char[] HEX = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'};
+    public static final char[] HEX = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
     public static final Predicate<String> ALWAYS_TRUE = s -> true;
 
     public static final int FLAG_ID_ALLOW_EMPTY = 1;
@@ -25,13 +32,18 @@ public class StringUtils {
     public static final int FLAG_ID_ONLY_UNDERLINE_OR_PERIOD = FLAG_ID_ONLY_UNDERLINE | 16;
     public static final int FLAG_ID_DEFAULTS = FLAG_ID_FIX | FLAG_ID_ONLY_LOWERCASE | FLAG_ID_ONLY_UNDERLINE;
 
-    public static final Comparator<Object> IGNORE_CASE_COMPARATOR = (o1, o2) -> String.valueOf(o1).compareToIgnoreCase(String.valueOf(o2));
-    public static final Comparator<Object> ID_COMPARATOR = (o1, o2) -> getID(o1, FLAG_ID_FIX).compareToIgnoreCase(getID(o2, FLAG_ID_FIX));
+    public static final Comparator<Object> IGNORE_CASE_COMPARATOR = (o1, o2) -> String.valueOf(o1)
+        .compareToIgnoreCase(String.valueOf(o2));
+    public static final Comparator<Object> ID_COMPARATOR = (o1, o2) -> getID(o1, FLAG_ID_FIX)
+        .compareToIgnoreCase(getID(o2, FLAG_ID_FIX));
 
     public static final Map<String, String> TEMP_MAP = new HashMap<>();
-    public static final DecimalFormat DOUBLE_FORMATTER_00 = Util.make(new DecimalFormat("#0.00"), f -> f.setRoundingMode(RoundingMode.DOWN));
-    public static final DecimalFormat DOUBLE_FORMATTER_0 = Util.make(new DecimalFormat("#0.0"), f -> f.setRoundingMode(RoundingMode.DOWN));
-    public final static int[] INT_SIZE_TABLE = {9, 99, 999, 9999, 99999, 999999, 9999999, 99999999, 999999999, Integer.MAX_VALUE};
+    public static final DecimalFormat DOUBLE_FORMATTER_00 = Util
+        .make(new DecimalFormat("#0.00"), f -> f.setRoundingMode(RoundingMode.DOWN));
+    public static final DecimalFormat DOUBLE_FORMATTER_0 = Util
+        .make(new DecimalFormat("#0.0"), f -> f.setRoundingMode(RoundingMode.DOWN));
+    public final static int[] INT_SIZE_TABLE = { 9, 99, 999, 9999, 99999, 999999, 9999999, 99999999, 999999999,
+        Integer.MAX_VALUE };
 
     private static final Pattern NOT_SNAKE_CASE_PATTERN = Pattern.compile("[^a-z0-9_]");
     private static final Pattern REPEATING_UNDERSCORE_PATTERN = Pattern.compile("_{2,}");
@@ -40,15 +52,22 @@ public class StringUtils {
     public static boolean ignoreIdentifierErrors = false;
 
     public static String unformatted(String string) {
-        return string.isEmpty() ? string : FORMATTING_CODE_PATTERN.matcher(string).replaceAll("");
+        return string.isEmpty() ? string
+            : FORMATTING_CODE_PATTERN.matcher(string)
+                .replaceAll("");
     }
 
     public static String addFormatting(String string) {
-        return FORMATTING_CODE_PATTERN.matcher(string).replaceAll("\u00a7$1");
+        return FORMATTING_CODE_PATTERN.matcher(string)
+            .replaceAll("\u00a7$1");
     }
 
     public static String toSnakeCase(String string) {
-        return string.isEmpty() ? string : REPEATING_UNDERSCORE_PATTERN.matcher(NOT_SNAKE_CASE_PATTERN.matcher(unformatted(string).toLowerCase()).replaceAll("_")).replaceAll("_");
+        return string.isEmpty() ? string
+            : REPEATING_UNDERSCORE_PATTERN.matcher(
+                NOT_SNAKE_CASE_PATTERN.matcher(unformatted(string).toLowerCase())
+                    .replaceAll("_"))
+                .replaceAll("_");
     }
 
     public static String emptyIfNull(@Nullable Object o) {
@@ -130,7 +149,9 @@ public class StringUtils {
     }
 
     public static boolean isTextChar(char c, boolean onlyAZ09) {
-        return isASCIIChar(c) && (c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || !onlyAZ09 && (ALLOWED_TEXT_CHARS.indexOf(c) != -1));
+        return isASCIIChar(c) && (c >= '0' && c <= '9' || c >= 'a' && c <= 'z'
+            || c >= 'A' && c <= 'Z'
+            || !onlyAZ09 && (ALLOWED_TEXT_CHARS.indexOf(c) != -1));
     }
 
     public static void replace(List<String> txt, String s, String s1) {
@@ -274,7 +295,7 @@ public class StringUtils {
         return map;
     }
 
-    //FIXME
+    // FIXME
     public static String fixTabs(String string, int tabSize) {
         String with;
 
@@ -292,7 +313,7 @@ public class StringUtils {
     }
 
     public static int stringSize(int x) {
-        for (var i = 0; ; i++) {
+        for (var i = 0;; i++) {
             if (x <= INT_SIZE_TABLE[i]) {
                 return i + 1;
             }

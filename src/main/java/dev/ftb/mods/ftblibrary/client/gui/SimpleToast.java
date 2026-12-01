@@ -25,7 +25,8 @@ import dev.ftb.mods.ftblibrary.modern.util.Mth;
  */
 public class SimpleToast {
 
-    private static final ResourceLocation BACKGROUND = new ResourceLocation("textures/gui/achievement/achievement_background.png");
+    private static final ResourceLocation BACKGROUND = new ResourceLocation(
+        "textures/gui/achievement/achievement_background.png");
     private static final long DISPLAY_TIME = 5000L;
     private static final long SLIDE_TIME = 600L;
     private static final int WIDTH = 160;

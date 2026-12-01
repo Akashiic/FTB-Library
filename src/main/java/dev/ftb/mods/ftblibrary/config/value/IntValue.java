@@ -1,13 +1,14 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import java.util.Objects;
+
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
 
-import java.util.Objects;
-
 public class IntValue extends NumberValue<Integer> {
+
     IntValue(Config config, String key, int defaultValue) {
         super(config, key, defaultValue);
     }
@@ -18,7 +19,11 @@ public class IntValue extends NumberValue<Integer> {
 
     @Override
     public void set(Integer value) {
-        super.set(Mth.clamp(value, Objects.requireNonNullElse(minValue, Integer.MIN_VALUE), Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE)));
+        super.set(
+            Mth.clamp(
+                value,
+                Objects.requireNonNullElse(minValue, Integer.MIN_VALUE),
+                Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE)));
     }
 
     @Override
@@ -33,9 +38,12 @@ public class IntValue extends NumberValue<Integer> {
 
     @Override
     protected EditableConfigValue<?> fillClientConfig(EditableConfigGroup group) {
-        return group.addInt(key, get(), this::set, defaultValue,
-                Objects.requireNonNullElse(minValue, Integer.MIN_VALUE),
-                Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE)
-        );
+        return group.addInt(
+            key,
+            get(),
+            this::set,
+            defaultValue,
+            Objects.requireNonNullElse(minValue, Integer.MIN_VALUE),
+            Objects.requireNonNullElse(maxValue, Integer.MAX_VALUE));
     }
 }

@@ -1,14 +1,16 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
-import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
-import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
-import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-import org.jspecify.annotations.Nullable;
-
 import java.util.List;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
+import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
+
 public class StringValue extends BaseValue<String> {
+
     @Nullable
     protected Pattern pattern;
 
@@ -25,7 +27,8 @@ public class StringValue extends BaseValue<String> {
     public void set(String value) {
         super.set(value);
 
-        if (pattern != null && !pattern.matcher(get()).find()) {
+        if (pattern != null && !pattern.matcher(get())
+            .find()) {
             super.set(defaultValue);
         }
     }

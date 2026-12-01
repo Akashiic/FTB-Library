@@ -1,24 +1,26 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonPrimitive;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
-import net.minecraft.util.ResourceLocation;
-import dev.ftb.mods.ftblibrary.modern.util.ExtraCodecs;
-import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.jspecify.annotations.Nullable;
-
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import net.minecraft.util.ResourceLocation;
+
+import org.jspecify.annotations.Nullable;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.modern.util.ExtraCodecs;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
 
 /**
  * Represents any drawable object. Note that rendering code for icons is in a separate class which implements
@@ -26,18 +28,14 @@ import java.util.List;
  * {@link #getRenderer()} on the server...)
  */
 public abstract class Icon<T extends Icon<T>> {
+
     public static final Codec<Icon<?>> CODEC = ExtraCodecs.JSON.xmap(Icon::getIcon, Icon::getJson);
-    public static final Codec<Icon<?>> STRING_CODEC = Codec.STRING.comapFlatMap(
-            s -> {
-                Icon<?> res = Icon.getIcon(s);
-                return res.isEmpty() ? DataResult.error(() -> "Invalid icon spec: " + s) : DataResult.success(res);
-            },
-            Icon::toString
-    );
-    public static final StreamCodec<FriendlyByteBuf, Icon<?>> STREAM_CODEC = StreamCodec.of(
-            (buf, icon) -> buf.writeUtf(icon.toString()),
-            buf -> Icon.getIcon(buf.readUtf())
-    );
+    public static final Codec<Icon<?>> STRING_CODEC = Codec.STRING.comapFlatMap(s -> {
+        Icon<?> res = Icon.getIcon(s);
+        return res.isEmpty() ? DataResult.error(() -> "Invalid icon spec: " + s) : DataResult.success(res);
+    }, Icon::toString);
+    public static final StreamCodec<FriendlyByteBuf, Icon<?>> STREAM_CODEC = StreamCodec
+        .of((buf, icon) -> buf.writeUtf(icon.toString()), buf -> Icon.getIcon(buf.readUtf()));
 
     public static Color4I empty() {
         return Color4I.EMPTY_ICON;
@@ -50,19 +48,24 @@ public abstract class Icon<T extends Icon<T>> {
             var o = json.getAsJsonObject();
 
             if (o.has("id")) {
-                switch (o.get("id").getAsString()) {
+                switch (o.get("id")
+                    .getAsString()) {
                     case "color": {
                         var color = Color4I.fromJson(o.get("color"));
-                        return (o.has("mutable") && o.get("mutable").getAsBoolean()) ? color.mutable() : color;
+                        return (o.has("mutable") && o.get("mutable")
+                            .getAsBoolean()) ? color.mutable() : color;
                     }
                     case "padding":
-                        return getIcon(o.get("parent")).withPadding(o.has("padding") ? o.get("padding").getAsInt() : 0);
+                        return getIcon(o.get("parent")).withPadding(
+                            o.has("padding") ? o.get("padding")
+                                .getAsInt() : 0);
                     case "tint":
                         return getIcon(o.get("parent")).withTint(Color4I.fromJson(o.get("color")));
                     case "animation": {
                         List<Icon<?>> icons = new ArrayList<>();
 
-                        for (var e : o.get("icons").getAsJsonArray()) {
+                        for (var e : o.get("icons")
+                            .getAsJsonArray()) {
                             icons.add(getIcon(e));
                         }
 
@@ -82,7 +85,8 @@ public abstract class Icon<T extends Icon<T>> {
                         }
 
                         if (o.has("round_edges")) {
-                            roundEdges = o.get("round_edges").getAsBoolean();
+                            roundEdges = o.get("round_edges")
+                                .getAsBoolean();
                         }
 
                         return icon.withBorder(outline, roundEdges);
@@ -92,19 +96,29 @@ public abstract class Icon<T extends Icon<T>> {
                     }
                     case "part": {
                         var partIcon = new PartIcon(getIcon(o.get("parent")));
-                        partIcon.textureU = o.get("x").getAsInt();
-                        partIcon.textureV = o.get("y").getAsInt();
-                        partIcon.subWidth = o.get("width").getAsInt();
-                        partIcon.subHeight = o.get("height").getAsInt();
-                        partIcon.corner = o.get("corner").getAsInt();
-                        partIcon.textureWidth = o.get("texture_width").getAsInt();
-                        partIcon.textureHeight = o.get("texture_height").getAsInt();
+                        partIcon.textureU = o.get("x")
+                            .getAsInt();
+                        partIcon.textureV = o.get("y")
+                            .getAsInt();
+                        partIcon.subWidth = o.get("width")
+                            .getAsInt();
+                        partIcon.subHeight = o.get("height")
+                            .getAsInt();
+                        partIcon.corner = o.get("corner")
+                            .getAsInt();
+                        partIcon.textureWidth = o.get("texture_width")
+                            .getAsInt();
+                        partIcon.textureHeight = o.get("texture_height")
+                            .getAsInt();
                         return partIcon;
                     }
                 }
             }
         } else if (json.isJsonArray()) {
-            List<Icon<?>> list = Util.make(new ArrayList<>(), l -> json.getAsJsonArray().forEach(el -> l.add(getIcon(el))));
+            List<Icon<?>> list = Util.make(
+                new ArrayList<>(),
+                l -> json.getAsJsonArray()
+                    .forEach(el -> l.add(getIcon(el))));
             return CombinedIcon.getCombined(list);
         }
 
@@ -210,7 +224,8 @@ public abstract class Icon<T extends Icon<T>> {
         }
 
         // Not ported: WebP icons. Anything that is not an image file is a block or item atlas sprite.
-        return (id.endsWith(".png") || id.endsWith(".jpg")) ? new ImageIcon(Identifiers.parse(id)) : new TextureAtlasSpriteIcon(Identifiers.parse(id));
+        return (id.endsWith(".png") || id.endsWith(".jpg")) ? new ImageIcon(Identifiers.parse(id))
+            : new TextureAtlasSpriteIcon(Identifiers.parse(id));
     }
 
     private static boolean isNone(String id) {
@@ -293,18 +308,18 @@ public abstract class Icon<T extends Icon<T>> {
         return null;
     }
 
-    protected void setProperties(IconProperties properties) {
-    }
+    protected void setProperties(IconProperties properties) {}
 
     public T self() {
         // this is safe to do because Icon<> is a self-referential generic
-        //noinspection unchecked
+        // noinspection unchecked
         return (T) this;
     }
 
     /**
      * Get the clientside renderer to actually draw this icon on-screen. The renderer contains a few other methods
      * which require clientside knowledge too. <strong>Do not call this method server-side!</strong>
+     * 
      * @return the renderer for this icon
      */
     public abstract IconRenderer<T> getRenderer();

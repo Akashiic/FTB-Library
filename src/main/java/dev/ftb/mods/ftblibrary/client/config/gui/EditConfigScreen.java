@@ -1,7 +1,17 @@
 package dev.ftb.mods.ftblibrary.client.config.gui;
 
+import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
 import net.minecraft.util.StatCollector;
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
+
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.input.Keyboard;
+
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
@@ -9,30 +19,27 @@ import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.screens.AbstractThreePanelScreen;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.client.gui.widget.*;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Button;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
+import dev.ftb.mods.ftblibrary.client.gui.widget.VerticalSpaceWidget;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
+import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.resources.I18n;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
 import dev.ftb.mods.ftblibrary.modern.network.chat.TextColor;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.apache.commons.lang3.mutable.MutableInt;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.input.Keyboard;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
-
-import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.ConfigPanel> {
+
     private final EditableConfigGroup group;
     private final Component title;
     private final List<Widget> allConfigButtons; // both groups and entries
@@ -55,8 +62,12 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
 
         this.readOnly = readOnly;
         group = configGroup;
-        MutableComponent baseTitle = configGroup.getName().copy().withStyle(ChatFormatting.BOLD);
-        title = readOnly ? baseTitle.append(" (").append(Component.translatable("ftblibrary.read_only")).append(")") : baseTitle;
+        MutableComponent baseTitle = configGroup.getName()
+            .copy()
+            .withStyle(ChatFormatting.BOLD);
+        title = readOnly ? baseTitle.append(" (")
+            .append(Component.translatable("ftblibrary.read_only"))
+            .append(")") : baseTitle;
         allConfigButtons = new ArrayList<>();
 
         List<EditableConfigValue<?>> list = new ArrayList<>();
@@ -82,10 +93,16 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             }
         }
 
-        buttonExpandAll = new SimpleButton(topPanel, List.of(Component.translatable("gui.expand_all"), hotkeyTooltip("="), hotkeyTooltip("+")), Icons.EXPAND,
-                (_, _) -> toggleAll(false));
-        buttonCollapseAll = new SimpleButton(topPanel, List.of(Component.translatable("gui.collapse_all"), hotkeyTooltip("-")), Icons.COLLAPSE,
-                (_, _) -> toggleAll(true));
+        buttonExpandAll = new SimpleButton(
+            topPanel,
+            List.of(Component.translatable("gui.expand_all"), hotkeyTooltip("="), hotkeyTooltip("+")),
+            Icons.EXPAND,
+            (_, _) -> toggleAll(false));
+        buttonCollapseAll = new SimpleButton(
+            topPanel,
+            List.of(Component.translatable("gui.collapse_all"), hotkeyTooltip("-")),
+            Icons.COLLAPSE,
+            (_, _) -> toggleAll(true));
     }
 
     private void toggleAll(boolean collapsed) {
@@ -100,7 +117,11 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     }
 
     private void collectAllConfigValues(EditableConfigGroup group, List<EditableConfigValue<?>> list) {
-        list.addAll(group.getValues().stream().sorted().toList());
+        list.addAll(
+            group.getValues()
+                .stream()
+                .sorted()
+                .toList());
 
         for (var subgroup : group.getSubgroups()) {
             collectAllConfigValues(subgroup, list);
@@ -114,23 +135,38 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
         MutableInt cfgHeight = new MutableInt(0);
 
         allConfigButtons.forEach(w -> {
-            if (w instanceof ConfigEntryButton<?> eb) {
-                widestKey = Math.max(widestKey, getTheme().getFont().width(eb.keyText.get()));
-                widestValue = Math.max(widestValue, getTheme().getFont().width(eb.getValueStr()));
+            if (w instanceof ConfigEntryButton<?>eb) {
+                widestKey = Math.max(
+                    widestKey,
+                    getTheme().getFont()
+                        .width(eb.keyText.get()));
+                widestValue = Math.max(
+                    widestValue,
+                    getTheme().getFont()
+                        .width(eb.getValueStr()));
             } else if (w instanceof ConfigGroupButton gb) {
                 widestGroup.setValue(Math.max(widestGroup.intValue(), getTheme().getStringWidth(gb.title)));
             }
             cfgHeight.add(w.height + 2);
         });
 
-        setHeight(Mth.clamp(cfgHeight.intValue() + getTopPanelHeight() + BOTTOM_PANEL_H, 100, (int) (getWindow().getGuiScaledHeight() * .9f)));
-        setWidth(Mth.clamp(Math.max(16 + widestKey + widestValue, widestGroup.intValue()) + 50, 176, (int) (getWindow().getGuiScaledWidth() * .9f)));
+        setHeight(
+            Mth.clamp(
+                cfgHeight.intValue() + getTopPanelHeight() + BOTTOM_PANEL_H,
+                100,
+                (int) (getWindow().getGuiScaledHeight() * .9f)));
+        setWidth(
+            Mth.clamp(
+                Math.max(16 + widestKey + widestValue, widestGroup.intValue()) + 50,
+                176,
+                (int) (getWindow().getGuiScaledWidth() * .9f)));
 
         return true;
     }
 
     /**
      * Set auto-close behaviour when Accept or Cancel buttons are clicked
+     * 
      * @param autoclose true to close the config screen, false if the config group's save-callback should handle it
      */
     public EditConfigScreen setAutoclose(boolean autoclose) {
@@ -211,8 +247,10 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     }
 
     public static class ConfigGroupButton extends Button {
+
         private final EditableConfigGroup group;
-        @Nullable private final MutableComponent info;
+        @Nullable
+        private final MutableComponent info;
         private final MutableComponent title;
         private boolean collapsed = false;
 
@@ -228,11 +266,18 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
                     g = g.getParent();
                 }
                 title = groups.stream()
-                        .map(grp -> Component.translatable(grp.getNameKey()).withStyle(ChatFormatting.YELLOW))
-                        .reduce((g1, g2) -> g2.append(Component.literal(" → ").withStyle(ChatFormatting.GOLD)).append(g1))
-                        .orElse(Component.empty());
+                    .map(
+                        grp -> Component.translatable(grp.getNameKey())
+                            .withStyle(ChatFormatting.YELLOW))
+                    .reduce(
+                        (g1, g2) -> g2.append(
+                            Component.literal(" → ")
+                                .withStyle(ChatFormatting.GOLD))
+                            .append(g1))
+                    .orElse(Component.empty());
             } else {
-                title = Component.translatable("stat.generalButton").withStyle(ChatFormatting.YELLOW);
+                title = Component.translatable("stat.generalButton")
+                    .withStyle(ChatFormatting.YELLOW);
             }
 
             var infoKey = group.getPath() + ".info";
@@ -242,7 +287,10 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
 
         public void setCollapsed(boolean collapsed) {
             this.collapsed = collapsed;
-            setTitle(Component.literal(this.collapsed ? "▶ " : "▼ ").withStyle(this.collapsed ? ChatFormatting.RED : ChatFormatting.GREEN).append(title));
+            setTitle(
+                Component.literal(this.collapsed ? "▶ " : "▼ ")
+                    .withStyle(this.collapsed ? ChatFormatting.RED : ChatFormatting.GREEN)
+                    .append(title));
         }
 
         @Override
@@ -269,6 +317,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     }
 
     private class ConfigEntryButton<T> extends Button implements EditStringConfigOverlay.PosProvider {
+
         private final ConfigGroupButton groupButton;
         private final EditableConfigValue<T> configValue;
         private final Supplier<Component> keyText;
@@ -279,9 +328,9 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             this.groupButton = groupButton;
             this.configValue = configValue;
 
-            keyText = () -> this.configValue.getCanEdit() ?
-                    Component.literal(this.configValue.getName()) :
-                    Component.literal(this.configValue.getName()).withStyle(getTheme().hasDarkBackground() ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY);
+            keyText = () -> this.configValue.getCanEdit() ? Component.literal(this.configValue.getName())
+                : Component.literal(this.configValue.getName())
+                    .withStyle(getTheme().hasDarkBackground() ? ChatFormatting.DARK_GRAY : ChatFormatting.GRAY);
         }
 
         @Override
@@ -295,10 +344,14 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
 
             int maxLen = width - (scrollBar.shouldDraw() ? scrollBar.width : 0) - widestKey;
             if (theme.getStringWidth(valueText) > maxLen) {
-                valueText = Component.literal(theme.trimStringToWidth(valueText, maxLen).getString().trim() + "...");
+                valueText = Component.literal(
+                    theme.trimStringToWidth(valueText, maxLen)
+                        .getString()
+                        .trim() + "...");
             }
 
-            var textCol = configValue.getColor(theme).mutable();
+            var textCol = configValue.getColor(theme)
+                .mutable();
             textCol.setAlpha(configValue.getCanEdit() ? 255 : 128);
 
             if (isMouseOver()) {
@@ -327,12 +380,18 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             if (getMouseY() > 18) {
                 int x = getMouseX() - getX();
                 if (x < 16) {
-                    list.add(keyText.get().copy().withStyle(ChatFormatting.UNDERLINE));
+                    list.add(
+                        keyText.get()
+                            .copy()
+                            .withStyle(ChatFormatting.UNDERLINE));
                     var tooltip = configValue.getTooltip();
 
                     if (!tooltip.isEmpty()) {
                         for (var s : tooltip.split("\n")) {
-                            list.styledString(s, Style.EMPTY.withItalic(true).withColor(TextColor.fromLegacyFormat(ChatFormatting.GRAY)));
+                            list.styledString(
+                                s,
+                                Style.EMPTY.withItalic(true)
+                                    .withColor(TextColor.fromLegacyFormat(ChatFormatting.GRAY)));
                         }
                     }
 
@@ -353,6 +412,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     }
 
     public class ConfigPanel extends Panel {
+
         public ConfigPanel() {
             super(EditConfigScreen.this);
         }
@@ -360,7 +420,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
         @Override
         public void addWidgets() {
             for (var w : allConfigButtons) {
-                if (!(w instanceof ConfigEntryButton<?> cgb) || !cgb.groupButton.collapsed) {
+                if (!(w instanceof ConfigEntryButton<?>cgb) || !cgb.groupButton.collapsed) {
                     add(w);
                 }
             }
@@ -378,6 +438,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
     }
 
     protected class CustomTopPanel extends TopPanel {
+
         private final TextField titleLabel = new TextField(this);
 
         @Override

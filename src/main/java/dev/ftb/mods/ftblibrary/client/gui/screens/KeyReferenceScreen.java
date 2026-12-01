@@ -1,26 +1,33 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.client.resources.I18n;
+
+import org.apache.commons.lang3.tuple.Pair;
+
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.theme.NordTheme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.client.gui.widget.*;
+import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.PanelScrollBar;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleTextButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.platform.client.PlatformClient;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.client.KeyMapping;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.resources.I18n;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.util.FormattedCharSequence;
-import org.apache.commons.lang3.tuple.Pair;
-
-import java.util.ArrayList;
-import java.util.List;
+import dev.ftb.mods.ftblibrary.platform.client.PlatformClient;
 
 public class KeyReferenceScreen extends BaseScreen {
+
     private static final int SCROLLBAR_WIDTH = 16;
     private static final int GUTTER_SIZE = 2;
     private final Panel textPanel;
@@ -33,13 +40,20 @@ public class KeyReferenceScreen extends BaseScreen {
     public KeyReferenceScreen(String... translationKeys) {
         lines = buildText(translationKeys);
         for (var line : lines) {
-            widestLeft = Math.max(widestLeft, getGui().getTheme().getStringWidth(line.getLeft()));
-            widestOverall = Math.max(widestOverall, widestLeft + getGui().getTheme().getStringWidth(line.getRight()));
+            widestLeft = Math.max(
+                widestLeft,
+                getGui().getTheme()
+                    .getStringWidth(line.getLeft()));
+            widestOverall = Math.max(
+                widestOverall,
+                widestLeft + getGui().getTheme()
+                    .getStringWidth(line.getRight()));
         }
 
         textPanel = new TextPanel(this);
 
         closeButton = new SimpleTextButton(this, Component.translatable("gui.close"), Icons.CANCEL) {
+
             @Override
             public void onClicked(MouseButton button) {
                 onBack();
@@ -51,14 +65,17 @@ public class KeyReferenceScreen extends BaseScreen {
     private List<Pair<Component, Component>> buildText(String... translationKeys) {
         List<Pair<Component, Component>> res = new ArrayList<>();
         for (String translationKey : translationKeys) {
-            for (String line : I18n.format(translationKey).split("\\n")) {
+            for (String line : I18n.format(translationKey)
+                .split("\\n")) {
                 String[] parts = line.split(";", 2);
                 switch (parts.length) {
                     case 0 -> res.add(Pair.of(Component.empty(), Component.empty()));
-                    case 1 ->
-                            res.add(Pair.of(Component.literal(parts[0]).withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE), Component.empty()));
-                    default ->
-                            res.add(substituteKeyMapping(parts[0], parts[1]));
+                    case 1 -> res.add(
+                        Pair.of(
+                            Component.literal(parts[0])
+                                .withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE),
+                            Component.empty()));
+                    default -> res.add(substituteKeyMapping(parts[0], parts[1]));
                 }
             }
             res.add(Pair.of(Component.empty(), Component.empty()));
@@ -66,7 +83,7 @@ public class KeyReferenceScreen extends BaseScreen {
         return res;
     }
 
-    private static Pair<Component,Component> substituteKeyMapping(String part0, String part1) {
+    private static Pair<Component, Component> substituteKeyMapping(String part0, String part1) {
         int s = part0.indexOf('{');
         int e = part0.indexOf('}');
         if (s >= 0 && e >= 0 && e > s + 1) {
@@ -74,13 +91,23 @@ public class KeyReferenceScreen extends BaseScreen {
             var keyMapping = KeyMapping.get(key);
             if (keyMapping != null) {
                 var c0 = Component.literal(part0.substring(0, s))
-                        .append(PlatformClient.get().input().getKeyMappingDisplayName(keyMapping))
-                        .append(part0.substring(e + 1));
-                Component c1 = part1.isEmpty() ? Component.translatable(keyMapping.getName()) : Component.literal(part1);
-                return Pair.of(c0, c1.copy().withStyle(ChatFormatting.GRAY));
+                    .append(
+                        PlatformClient.get()
+                            .input()
+                            .getKeyMappingDisplayName(keyMapping))
+                    .append(part0.substring(e + 1));
+                Component c1 = part1.isEmpty() ? Component.translatable(keyMapping.getKeyDescription())
+                    : Component.literal(part1);
+                return Pair.of(
+                    c0,
+                    c1.copy()
+                        .withStyle(ChatFormatting.GRAY));
             }
         }
-        return Pair.of(Component.literal(part0), Component.literal(part1).withStyle(ChatFormatting.GRAY));
+        return Pair.of(
+            Component.literal(part0),
+            Component.literal(part1)
+                .withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -88,7 +115,11 @@ public class KeyReferenceScreen extends BaseScreen {
         boolean ok = setSizeProportional(0.75f, 0.8f);
 
         setWidth(Math.min(getWidth(), widestOverall + GUTTER_SIZE * 3 + 10));
-        setHeight(Math.min(getHeight(), (getGui().getTheme().getFontHeight() + 2) * lines.size() + 10));
+        setHeight(
+            Math.min(
+                getHeight(),
+                (getGui().getTheme()
+                    .getFontHeight() + 2) * lines.size() + 10));
 
         return ok;
     }
@@ -112,7 +143,11 @@ public class KeyReferenceScreen extends BaseScreen {
         textPanel.setPosAndSize(GUTTER_SIZE, GUTTER_SIZE, textPanelWidth, getGui().height - GUTTER_SIZE * 2);
         textPanel.alignWidgets();
 
-        scrollBar.setPosAndSize(getGui().width - GUTTER_SIZE - SCROLLBAR_WIDTH, textPanel.getPosY(), SCROLLBAR_WIDTH, textPanel.getHeight());
+        scrollBar.setPosAndSize(
+            getGui().width - GUTTER_SIZE - SCROLLBAR_WIDTH,
+            textPanel.getPosY(),
+            SCROLLBAR_WIDTH,
+            textPanel.getHeight());
 
         closeButton.setPosAndSize(width + 2, 0, 20, 20);
     }
@@ -127,7 +162,13 @@ public class KeyReferenceScreen extends BaseScreen {
         theme.drawGui(graphics, x, y, w, h, WidgetType.NORMAL);
 
         int w1 = theme.getStringWidth(getTitle());
-        theme.drawString(graphics, getTitle(), x + (w - w1) / 2, y - theme.getFontHeight() - 2, Color4I.rgb(0x00FFFF), Theme.SHADOW);
+        theme.drawString(
+            graphics,
+            getTitle(),
+            x + (w - w1) / 2,
+            y - theme.getFontHeight() - 2,
+            Color4I.rgb(0x00FFFF),
+            Theme.SHADOW);
     }
 
     protected void drawTextBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
@@ -135,6 +176,7 @@ public class KeyReferenceScreen extends BaseScreen {
     }
 
     private class TwoColumnList extends Widget {
+
         private final List<Pair<Component, Component>> data;
         private final List<Pair<Component, FormattedCharSequence>> reflowed = new ArrayList<>();
 
@@ -157,12 +199,15 @@ public class KeyReferenceScreen extends BaseScreen {
             int maxWidth = getParent().getWidth() - GUTTER_SIZE * 2;
             reflowed.clear();
             for (var entry : data) {
-                if (entry.getRight().getString().isEmpty()) {
+                if (entry.getRight()
+                    .getString()
+                    .isEmpty()) {
                     // header line
                     reflowed.add(Pair.of(entry.getLeft(), FormattedCharSequence.EMPTY));
                     h += theme.getFontHeight() + 3;
                 } else {
-                    var l = theme.getFont().split(entry.getRight(), maxWidth - 10 - widestLeft);
+                    var l = theme.getFont()
+                        .split(entry.getRight(), maxWidth - 10 - widestLeft);
                     if (!l.isEmpty()) {
                         reflowed.add(Pair.of(entry.getLeft(), l.getFirst()));
                         for (int i = 1; i < l.size(); i++) {
@@ -194,6 +239,7 @@ public class KeyReferenceScreen extends BaseScreen {
     }
 
     private class TextPanel extends Panel {
+
         private final TwoColumnList textWidget;
 
         public TextPanel(Panel panel) {

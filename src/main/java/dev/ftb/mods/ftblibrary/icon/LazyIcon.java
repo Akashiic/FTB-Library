@@ -1,12 +1,15 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import org.jspecify.annotations.Nullable;
+
 import com.google.gson.JsonElement;
+
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.LazyIconRenderer;
 import dev.ftb.mods.ftblibrary.util.Lazy;
-import org.jspecify.annotations.Nullable;
 
 public class LazyIcon extends Icon<LazyIcon> {
+
     public final Lazy<Icon<?>> iconSupplier;
 
     public LazyIcon(Lazy<Icon<?>> iconSupplier) {

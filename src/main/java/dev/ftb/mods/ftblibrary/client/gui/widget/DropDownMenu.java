@@ -1,14 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-
-import java.util.List;
-import java.util.function.Supplier;
 
 public class DropDownMenu extends ModalPanel implements PopupMenu {
 
@@ -20,6 +20,7 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
     public DropDownMenu(Panel panel, List<ContextMenuItem> i) {
         super(panel);
         this.textBox = new TextBox(this) {
+
             @Override
             public void onTextChanged() {
                 refreshWidgets();
@@ -27,8 +28,12 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
                 super.onTextChanged();
             }
         };
-        this.textBox.ghostText = Component.translatable("ftblibrary.gui.search").getString();
-        boolean hasIcons = i.stream().anyMatch(item -> !item.getIcon().isEmpty());
+        this.textBox.ghostText = Component.translatable("ftblibrary.gui.search")
+            .getString();
+        boolean hasIcons = i.stream()
+            .anyMatch(
+                item -> !item.getIcon()
+                    .isEmpty());
         this.mainPanel = new MainPanel(this, i, hasIcons, textBox::getText);
         this.scrollBar = new PanelScrollBar(this, ScrollBar.Plane.VERTICAL, mainPanel);
     }
@@ -59,14 +64,12 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
         mainPanel.alignWidgets();
         mainPanel.setHeight(mainPanel.getHeight() + 14);
 
-
         setWidth(mainPanel.width + 14);
         setHeight(mainPanel.height + 14);
 
         scrollBar.setPosAndSize(width - 14, 12, 14, height - 12);
         textBox.setPosAndSize(0, 0, width, 12);
     }
-
 
     @Override
     public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
@@ -75,10 +78,12 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
 
     @Override
     public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-        graphics.pose().pushMatrix();
+        graphics.pose()
+            .pushMatrix();
         IconHelper.renderIcon(Color4I.BLACK.withAlpha(45), graphics, x + 3, y + 3, w, h);
         super.draw(graphics, theme, x, y, w, h);
-        graphics.pose().popMatrix();
+        graphics.pose()
+            .popMatrix();
     }
 
     public void setMaxHeightPercent(float maxHeightPercent) {
@@ -107,13 +112,16 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
         @Override
         public void addWidgets() {
             List<ContextButton> list = items.stream()
-                    .filter(item -> {
-                        String string = item.getTitle().getString().toLowerCase();
-                        String lowerCase = filter.get().toLowerCase();
-                        return string.contains(lowerCase);
-                    })
-                    .map(item -> new ContextButton(this, item, hasIcons))
-                    .toList();
+                .filter(item -> {
+                    String string = item.getTitle()
+                        .getString()
+                        .toLowerCase();
+                    String lowerCase = filter.get()
+                        .toLowerCase();
+                    return string.contains(lowerCase);
+                })
+                .map(item -> new ContextButton(this, item, hasIcons))
+                .toList();
             this.activeWidgets = list;
             addAll(list);
         }
@@ -128,7 +136,10 @@ public class DropDownMenu extends ModalPanel implements PopupMenu {
             }
             setWidth(Math.max(maxWidth + 12, 128));
 
-            int wantedHeight = (int) Math.min(totalHeight, this.getWindow().getGuiScaledHeight() * (maxHeightPercent));
+            int wantedHeight = (int) Math.min(
+                totalHeight,
+                this.getWindow()
+                    .getGuiScaledHeight() * (maxHeightPercent));
 
             setHeight(Math.max(wantedHeight, 32));
 

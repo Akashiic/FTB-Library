@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.sidebar;
 
 public class SidebarGuiButton {
+
     private final RegisteredSidebarButton sidebarButton;
 
     public int x, y;
@@ -41,6 +42,7 @@ public class SidebarGuiButton {
 
     @Override
     public String toString() {
-        return sidebarButton.getId().toString();
+        return sidebarButton.getId()
+            .toString();
     }
 }

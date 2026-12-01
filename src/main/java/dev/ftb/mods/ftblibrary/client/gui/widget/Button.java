@@ -1,6 +1,11 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
 import com.google.common.base.Preconditions;
+
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
@@ -8,16 +13,13 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.TextComponentUtils;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-
-import java.util.Optional;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import dev.ftb.mods.ftblibrary.util.TextComponentUtils;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public abstract class Button extends Widget {
+
     protected Component title;
     protected Icon<?> icon;
     private boolean forceButtonSize;
@@ -67,7 +69,7 @@ public abstract class Button extends Widget {
         if (forceButtonSize) {
             var s = h >= 16 ? 16 : 8;
             drawIcon(graphics, theme, x + (w - s) / 2, y + (h - s) / 2, s, s);
-        }else {
+        } else {
             drawIcon(graphics, theme, x, y, w, h);
         }
     }
@@ -102,6 +104,7 @@ public abstract class Button extends Widget {
     }
 
     public static class Builder {
+
         private final Panel parent;
         private final Consumer<MouseButton> onClicked;
         private Component label = Component.empty();
@@ -165,10 +168,12 @@ public abstract class Button extends Widget {
         }
 
         public Button build() {
-            Preconditions.checkState(!icon.isEmpty() || !TextComponentUtils.isComponentEmpty(label),
-                    "Either or both the icon and label must be non-empty");
+            Preconditions.checkState(
+                !icon.isEmpty() || !TextComponentUtils.isComponentEmpty(label),
+                "Either or both the icon and label must be non-empty");
 
             return new SimpleTextButton(parent, label, icon) {
+
                 @Override
                 public void onClicked(MouseButton button) {
                     if (enabledPredicate.getAsBoolean()) {

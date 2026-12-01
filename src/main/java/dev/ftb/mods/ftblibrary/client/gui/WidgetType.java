@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui;
 
-
 public enum WidgetType {
+
     NORMAL,
     MOUSE_OVER,
     DISABLED;

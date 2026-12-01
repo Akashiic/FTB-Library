@@ -1,21 +1,30 @@
 package dev.ftb.mods.ftblibrary.util;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.function.Function;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.math.MathUtils;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-
-import java.util.*;
-import java.util.function.Function;
 
 public final class NameMap<E> implements Iterable<E> {
+
     public final E defaultValue;
     public final Map<String, E> map;
     public final List<String> keys;
     public final List<E> values;
     private final Builder<E> builder;
+
     private NameMap(Builder<E> b) {
         builder = b;
         values = Collections.unmodifiableList(b.values);
@@ -30,6 +39,7 @@ public final class NameMap<E> implements Iterable<E> {
         keys = List.copyOf(map.keySet());
         defaultValue = get(getName(builder.defaultValue));
     }
+
     private NameMap(E def, NameMap<E> n) {
         builder = n.builder;
         map = n.map;
@@ -130,10 +140,12 @@ public final class NameMap<E> implements Iterable<E> {
     }
 
     public static final class Builder<T> {
+
         private final T defaultValue;
         private final List<T> values;
 
-        private Function<T, String> idProvider = t -> StringUtils.getID(t, StringUtils.FLAG_ID_FIX | StringUtils.FLAG_ID_ONLY_LOWERCASE);
+        private Function<T, String> idProvider = t -> StringUtils
+            .getID(t, StringUtils.FLAG_ID_FIX | StringUtils.FLAG_ID_ONLY_LOWERCASE);
         private Function<T, Component> nameProvider = t -> Component.literal(idProvider.apply(t));
         private Function<T, Color4I> colorProvider = t -> Icon.empty();
         private Function<T, Icon<?>> iconProvider = t -> Icon.empty();

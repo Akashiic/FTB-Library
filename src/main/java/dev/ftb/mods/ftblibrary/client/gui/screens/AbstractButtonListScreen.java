@@ -1,18 +1,21 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
+import net.minecraft.client.resources.I18n;
+
 import com.mojang.datafixers.util.Pair;
+
 import dev.ftb.mods.ftblibrary.client.gui.layout.WidgetLayout;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
 import dev.ftb.mods.ftblibrary.client.gui.widget.TextBox;
 import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
-import net.minecraft.client.resources.I18n;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 /**
  * Base class for a screen which displays a scrollable list of buttons, with an optional search text box.
  */
 public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<AbstractButtonListScreen.ButtonPanel> {
+
     private static final int SCROLLBAR_WIDTH = 16;
     private static final int GUTTER_SIZE = 5;
     private final TextBox searchBox;
@@ -30,6 +33,7 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
         titleField = new TextField(topPanel);
 
         searchBox = new TextBox(topPanel) {
+
             @Override
             public void onTextChanged() {
                 mainPanel.refreshWidgets();
@@ -47,14 +51,15 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
     }
 
     public String getFilterText(Widget widget) {
-        return widget.getTitle().getString().toLowerCase();
+        return widget.getTitle()
+            .getString()
+            .toLowerCase();
     }
 
     @Override
     protected int getTopPanelHeight() {
-        return hasSearchBox ?
-                GUTTER_SIZE * 3 + titleField.getHeight() + searchBox.getHeight() :
-                GUTTER_SIZE * 2 + titleField.getHeight();
+        return hasSearchBox ? GUTTER_SIZE * 3 + titleField.getHeight() + searchBox.getHeight()
+            : GUTTER_SIZE * 2 + titleField.getHeight();
     }
 
     @Override
@@ -103,23 +108,28 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
     /// Implement on widgets being added to the list to allow extra searching in addition to the widget's visible title.
     @FunctionalInterface
     public interface ExtendedSearch {
+
         /// {@return true if this widget should be included in the list}
         /// @param filterText the text currently in the search box, always lowercased and non-empty
         boolean extendedSearch(String filterText);
     }
 
     protected class ButtonPanel extends Panel {
+
         public ButtonPanel() {
             super(AbstractButtonListScreen.this);
         }
 
         @Override
         public void add(Widget widget) {
-            if (!hasSearchBox
-                    || searchBox.getText().isEmpty()
-                    || getFilterText(widget).contains(searchBox.getText().toLowerCase())
-                    || widget instanceof ExtendedSearch e && e.extendedSearch(searchBox.getText().toLowerCase()))
-            {
+            if (!hasSearchBox || searchBox.getText()
+                .isEmpty()
+                || getFilterText(widget).contains(
+                    searchBox.getText()
+                        .toLowerCase())
+                || widget instanceof ExtendedSearch e && e.extendedSearch(
+                    searchBox.getText()
+                        .toLowerCase())) {
                 super.add(widget);
             }
         }
@@ -141,6 +151,7 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
     }
 
     protected class ButtonListTopPanel extends TopPanel {
+
         @Override
         public void addWidgets() {
             super.addWidgets();
@@ -160,9 +171,11 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
             titleField.setPosAndSize(GUTTER_SIZE, GUTTER_SIZE, parent.width - GUTTER_SIZE * 2, titleField.getHeight());
 
             if (hasSearchBox) {
-                int textFieldWidth = shouldShowCloseButton() ? parent.width - GUTTER_SIZE * 2 - 16 : parent.width - GUTTER_SIZE * 2;
+                int textFieldWidth = shouldShowCloseButton() ? parent.width - GUTTER_SIZE * 2 - 16
+                    : parent.width - GUTTER_SIZE * 2;
                 int textFieldHeight = getTheme().getFontHeight() + 6;
-                int textFieldY = titleField.getHeight() == 0 ? (height - textFieldHeight) / 2 : titleField.getPosY() + titleField.getHeight() + GUTTER_SIZE;
+                int textFieldY = titleField.getHeight() == 0 ? (height - textFieldHeight) / 2
+                    : titleField.getPosY() + titleField.getHeight() + GUTTER_SIZE;
                 searchBox.setPosAndSize(GUTTER_SIZE, textFieldY, textFieldWidth, textFieldHeight);
             }
         }

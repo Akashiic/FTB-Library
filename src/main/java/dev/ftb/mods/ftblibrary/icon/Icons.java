@@ -4,6 +4,7 @@ import dev.ftb.mods.ftblibrary.FTBLibrary;
 
 @SuppressWarnings("unused")
 public interface Icons {
+
     Icon<?> BLUE_BUTTON = get("blank_blue");
     Icon<?> UP = get("up");
     Icon<?> DOWN = get("down");

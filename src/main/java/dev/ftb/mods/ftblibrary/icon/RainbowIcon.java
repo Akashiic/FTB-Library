@@ -4,6 +4,7 @@ import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.RainbowIconRenderer;
 
 public class RainbowIcon extends Icon<RainbowIcon> {
+
     public static RainbowIcon RAINBOW = new RainbowIcon();
 
     @Override

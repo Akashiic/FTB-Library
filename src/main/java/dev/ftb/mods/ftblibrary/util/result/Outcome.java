@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 /// InteractionResult inspired result type that can either be SUCCESS, FAIL, or PASS.
 public enum Outcome {
+
     SUCCESS,
     FAIL,
     PASS;

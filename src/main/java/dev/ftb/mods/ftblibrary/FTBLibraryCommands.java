@@ -1,258 +1,72 @@
 package dev.ftb.mods.ftblibrary;
 
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import static dev.ftb.mods.ftblibrary.modern.commands.Commands.literal;
+
+import net.minecraft.world.WorldSettings;
+import net.minecraft.world.storage.WorldInfo;
+
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.serialization.JsonOps;
+
 import dev.ftb.mods.ftblibrary.config.FTBLibraryClientConfig;
 import dev.ftb.mods.ftblibrary.config.FTBLibraryServerConfig;
-import dev.ftb.mods.ftblibrary.nbtedit.NBTEditResponseHandlers;
+import dev.ftb.mods.ftblibrary.modern.commands.CommandSourceStack;
+import dev.ftb.mods.ftblibrary.modern.server.permissions.Permissions;
 import dev.ftb.mods.ftblibrary.net.EditConfigPacket;
-import dev.ftb.mods.ftblibrary.net.OpenTestScreenPacket;
-import dev.ftb.mods.ftblibrary.platform.Mod;
-import dev.ftb.mods.ftblibrary.platform.Platform;
 import dev.ftb.mods.ftblibrary.platform.network.Server2PlayNetworking;
 import dev.ftb.mods.ftblibrary.util.ModUtils;
-import dev.ftb.mods.ftblibrary.util.RegistryHelper;
-import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import dev.ftb.mods.ftblibrary.modern.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import dev.ftb.mods.ftblibrary.modern.core.UUIDUtil;
-import dev.ftb.mods.ftblibrary.modern.core.registries.Registries;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.nbt.NBTTagList;
-import dev.ftb.mods.ftblibrary.modern.nbt.NbtOps;
-import net.minecraft.nbt.NBTTagString;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import dev.ftb.mods.ftblibrary.modern.network.chat.ComponentSerialization;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.Nameable;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.storage.TagValueOutput;
 
-import static net.minecraft.commands.Commands.literal;
-
+/** {@code /ftblibrary}. Not ported: {@code nbtedit} (upstream's NBT editor) and the dev test screen. */
 public class FTBLibraryCommands {
-    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ignoredCtx, Commands.CommandSelection ignoredType) {
-        var command = literal(FTBLibrary.MOD_ID)
-                .then(literal("gamemode")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                        .executes(context -> {
-                            if (!context.getSource().getPlayerOrException().isCreative()) {
-                                context.getSource().getPlayerOrException().setGameMode(GameType.CREATIVE);
-                            } else {
-                                context.getSource().getPlayerOrException().setGameMode(GameType.SURVIVAL);
-                            }
 
-                            return Command.SINGLE_SUCCESS;
-                        })
-                )
-                .then(literal("rain")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                        .executes(context -> {
-                            ServerLevel level = context.getSource().getLevel();
-                            level.setRainLevel(level.isRaining() ? 0F : 1F);
-                            return Command.SINGLE_SUCCESS;
-                        })
-                )
-                .then(literal("nbtedit")
-                        .requires(commandSource -> commandSource.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                        .then(literal("block")
-                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                        .executes(context -> editNBT(context, (info, tag) -> editBlockNBT(context, info, tag)))
-                                )
-                        )
-                        .then(literal("entity")
-                                .then(Commands.argument("entity", EntityArgument.entity())
-                                        .executes(context -> editNBT(context, (info, tag) -> editEntityNBT(context, info, tag)))
-                                )
-                        )
-                        .then(literal("player")
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(context -> editNBT(context, (info, tag) -> editPlayerNBT(context, info, tag)))
-                                )
-                        )
-                        .then(literal("item")
-                                .executes(context -> editNBT(context, (info, tag) -> editItemNBT(context, info, tag)))
-                        )
-                )
-                .then(literal("clientconfig")
-                        .requires(CommandSourceStack::isPlayer)
-                        .executes(context -> {
-                            Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryClientConfig.KEY));
-                            return Command.SINGLE_SUCCESS;
-                        })
-                );
+    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var command = literal(FTBLibrary.MOD_ID).then(
+            literal("gamemode").requires(
+                source -> source.permissions()
+                    .hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .executes(context -> {
+                    var player = context.getSource()
+                        .getPlayerOrException();
+                    player.setGameType(
+                        player.capabilities.isCreativeMode ? WorldSettings.GameType.SURVIVAL
+                            : WorldSettings.GameType.CREATIVE);
+                    return Command.SINGLE_SUCCESS;
+                }))
+            .then(
+                literal("rain").requires(
+                    source -> source.permissions()
+                        .hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                    .executes(context -> {
+                        WorldInfo info = context.getSource()
+                            .getLevel()
+                            .getWorldInfo();
+                        info.setRaining(!info.isRaining());
+                        return Command.SINGLE_SUCCESS;
+                    }))
+            .then(
+                literal("clientconfig").requires(CommandSourceStack::isPlayer)
+                    .executes(context -> {
+                        Server2PlayNetworking.send(
+                            context.getSource()
+                                .getPlayerOrException(),
+                            new EditConfigPacket(FTBLibraryClientConfig.KEY));
+                        return Command.SINGLE_SUCCESS;
+                    }));
 
         if (ModUtils.isDevMode()) {
-            command.then(literal("test_screen")
+            command.then(
+                literal("serverconfig").requires(
+                    source -> source.permissions()
+                        .hasPermission(Permissions.COMMANDS_GAMEMASTER))
                     .executes(context -> {
-                        Server2PlayNetworking.send(context.getSource().getPlayerOrException(), OpenTestScreenPacket.INSTANCE);
+                        Server2PlayNetworking.send(
+                            context.getSource()
+                                .getPlayerOrException(),
+                            new EditConfigPacket(FTBLibraryServerConfig.KEY));
                         return Command.SINGLE_SUCCESS;
-                    })
-            );
-            command.then(literal("serverconfig")
-                    .requires(cs -> cs.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
-                    .executes(context -> {
-                        Server2PlayNetworking.send(context.getSource().getPlayerOrException(), new EditConfigPacket(FTBLibraryServerConfig.KEY));
-                        return Command.SINGLE_SUCCESS;
-                    })
-            );
+                    }));
         }
 
         dispatcher.register(command);
-    }
-
-    private static int editNBT(CommandContext<CommandSourceStack> context, NBTEditCallback data) throws CommandSyntaxException {
-        var player = context.getSource().getPlayerOrException();
-        var info = new NBTTagCompound();
-        var tag = new NBTTagCompound();
-        data.accept(info, tag);
-
-        return NBTEditResponseHandlers.INSTANCE.sendRequestPacket(player, info, tag);
-    }
-
-    private static void editItemNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
-        var player = context.getSource().getPlayerOrException();
-
-        ItemStack stack = player.getMainHandItem();
-        if (!stack.isEmpty()) {
-            info.store("type", Identifiers.CODEC, NBTEditResponseHandlers.ITEM);
-            ItemStack.CODEC.encodeStart(player.level().registryAccess().createSerializationContext(NbtOps.INSTANCE), stack)
-                    .ifSuccess(res -> {
-                        if (res instanceof NBTTagCompound t) tag.merge(t);
-                    });
-            var key = RegistryHelper.getIdentifier(stack.getItem(), Registries.ITEM);
-            info.put("text", InfoBuilder.create(context)
-                    .add("Class", Component.literal(stack.getItem().getClass().getName()))
-                    .add("ID", Component.literal(key == null ? "null" : key.toString()))
-                    .add("Mod", Component.literal(key == null ? "null" : Platform.get().getMod(key.getResourceDomain()).map(Mod::name).orElse("Unknown")))
-                    .build());
-        }
-    }
-
-    private static void editPlayerNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
-        var player = EntityArgument.getPlayer(context, "player");
-
-        info.store("type", Identifiers.CODEC, NBTEditResponseHandlers.PLAYER);
-        info.store("id", UUIDUtil.CODEC, player.getUniqueID());
-
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.level().registryAccess());
-        player.saveWithoutId(output);
-        tag.merge(output.buildResult());
-        tag.remove("id");
-
-        info.put("text", InfoBuilder.create(context)
-                .add("Name", player.getName())
-                .add("Display Name", player.getDisplayName())
-                .add("UUID", Component.literal(player.getUniqueID().toString()))
-                .build());
-        info.setString("title", player.getGameProfile().getName());
-    }
-
-    private static void editEntityNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
-        var entity = EntityArgument.getEntity(context, "entity");
-
-        if (entity instanceof EntityPlayer) {
-            return;
-        }
-
-        info.store("type", Identifiers.CODEC, NBTEditResponseHandlers.ENTITY);
-        info.setInteger("id", entity.getId());
-
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
-        entity.save(output);
-        tag.merge(output.buildResult());
-
-        var key = RegistryHelper.getIdentifier(entity.getType(), Registries.ENTITY_TYPE);
-        info.put("text", InfoBuilder.create(context)
-                .add("Class", Component.literal(entity.getClass().getName()))
-                .add("ID", Component.literal(key == null ? "null" : key.toString()))
-                .add("Mod", Component.literal(key == null ? "null" : Platform.get().getMod(key.getResourceDomain()).map(Mod::name).orElse("Unknown")))
-                .build());
-
-        info.setString("title", entity.getDisplayName().getString());
-    }
-
-    private static void editBlockNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
-        var pos = BlockPosArgument.getSpawnablePos(context, "pos");
-        var blockState = context.getSource().getLevel().getBlockState(pos);
-        var blockEntity = context.getSource().getLevel().getBlockEntity(pos);
-
-        if (blockEntity == null) {
-            context.getSource().sendFailure(Component.literal("Not a block entity: ").append(blockState.getBlock().toString()).withStyle(ChatFormatting.RED));
-            return;
-        }
-
-        info.store("type", Identifiers.CODEC, NBTEditResponseHandlers.BLOCK);
-        BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).ifSuccess(nbt -> info.put("pos", nbt));
-        tag.merge(blockEntity.saveWithFullMetadata(context.getSource().getLevel().registryAccess()));
-        tag.remove("x");
-        tag.remove("y");
-        tag.remove("z");
-        info.setString("id", tag.getString("id").orElseThrow());
-        tag.remove("id");
-
-        var key = RegistryHelper.getIdentifier(blockEntity.getType(), Registries.BLOCK_ENTITY_TYPE);
-        info.put("text", InfoBuilder.create(context)
-                .add("Class", Component.literal(blockEntity.getClass().getName()))
-                .add("ID", Component.literal(key == null ? "null" : key.toString()))
-                .add("Block", Component.literal(String.valueOf(RegistryHelper.getIdentifier(blockEntity.getBlockState().getBlock(), Registries.BLOCK))))
-                .add("Block Class", Component.literal(blockEntity.getBlockState().getBlock().getClass().getName()))
-                .add("Position", Component.literal("[" + pos.getX() + ", " + pos.getY() + ", " + pos.getZ() + "]"))
-                .add("Mod", Component.literal(key == null ? "null" : Platform.get().getMod(key.getResourceDomain()).map(Mod::name).orElse("Unknown")))
-                .add("Ticking", Component.literal(Boolean.toString(isTicking(blockEntity))))
-                .build());
-
-        var title = blockEntity instanceof Nameable n ? n.getDisplayName() : null;
-        if (title == null) {
-            title = Component.literal(blockEntity.getClass().getSimpleName());
-        }
-        info.setString("title", title.getString());
-    }
-
-    private static boolean isTicking(BlockEntity be) {
-        return be.getLevel() != null
-                && be.getBlockState().getBlock() instanceof EntityBlock eb
-                && eb.getTicker(be.getLevel(), be.getBlockState(), be.getType()) != null;
-    }
-
-    private interface NBTEditCallback {
-        void accept(NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException;
-    }
-
-    public record InfoBuilder(NBTTagList list, HolderLookup.Provider provider) {
-        public static InfoBuilder create(CommandContext<CommandSourceStack> context) {
-            return new InfoBuilder(new NBTTagList(), context.getSource().registryAccess());
-        }
-
-        public InfoBuilder add(String key, Component value) {
-            return add(Component.literal(key), value);
-        }
-
-        public InfoBuilder add(Component key, Component value) {
-            ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(JsonOps.INSTANCE),
-                            key.copy().withStyle(ChatFormatting.BLUE).append(": ").append(value.copy().withStyle(ChatFormatting.GOLD)))
-                    .ifSuccess(json -> list.add(NBTTagString.valueOf(json.toString())));
-            return this;
-        }
-
-        public NBTTagList build() {
-            return list;
-        }
     }
 }

@@ -1,15 +1,16 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
-import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
-import com.mojang.serialization.Codec;
-import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-import net.minecraft.nbt.NBTTagString;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.mojang.serialization.Codec;
+
+import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
+import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
+
 public abstract class AbstractListValue<T> extends BaseValue<List<T>> {
+
     private final Codec<T> codec;
 
     protected AbstractListValue(Config parent, String key, List<T> defaultValue, Codec<T> codec) {
@@ -30,12 +31,12 @@ public abstract class AbstractListValue<T> extends BaseValue<List<T>> {
 
     @Override
     protected void addExtraHeaderInfo(List<String> header) {
-        // override this if the list value type doesn't have a toString() method which creates nice human-readable output
-        header.add("Default: [" + defaultValue.stream()
+        // override this if the list value type doesn't have a toString() method which creates nice human-readable
+        // output
+        header.add(
+            "Default: [" + defaultValue.stream()
                 .map(t -> NbtStrings.quoteAndEscape(t.toString()))
-                .collect(Collectors.joining(", "))
-                + "]"
-        );
+                .collect(Collectors.joining(", ")) + "]");
     }
 
     @Override

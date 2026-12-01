@@ -8,10 +8,11 @@ import java.util.function.Function;
 /// Allows platform-independent posting of our own mods' "events", by mapping an event data object (typically a
 /// record) to a `Consumer` or `Function` which handles posting the corresponding native NeoForge/Fabric event.
 public enum NativeEventPosting {
+
     INSTANCE;
 
     private final Map<Class<?>, Consumer<?>> consumers = new ConcurrentHashMap<>();
-    private final Map<TypedEvent<?,?>, Function<?,?>> functions = new ConcurrentHashMap<>();
+    private final Map<TypedEvent<?, ?>, Function<?, ?>> functions = new ConcurrentHashMap<>();
 
     public static NativeEventPosting get() {
         return INSTANCE;
@@ -40,17 +41,19 @@ public enum NativeEventPosting {
     }
 
     public <T> void postEvent(T data) {
-        if (consumers.get(data.getClass()) instanceof Consumer<?> c) {
-            //noinspection unchecked
+        if (consumers.get(data.getClass()) instanceof Consumer<?>c) {
+            // noinspection unchecked
             ((Consumer<T>) c).accept(data);
         } else {
-            throw new IllegalArgumentException("unregistered event: " + data.getClass().getName());
+            throw new IllegalArgumentException(
+                "unregistered event: " + data.getClass()
+                    .getName());
         }
     }
 
     public <T, R> R postEventWithResult(TypedEvent<T, R> event, T data) {
-        if (functions.get(event) instanceof Function<?,?> f) {
-            //noinspection unchecked
+        if (functions.get(event) instanceof Function<?, ?>f) {
+            // noinspection unchecked
             return ((Function<T, R>) f).apply(data);
         } else {
             throw new IllegalArgumentException("unregistered event: " + event);

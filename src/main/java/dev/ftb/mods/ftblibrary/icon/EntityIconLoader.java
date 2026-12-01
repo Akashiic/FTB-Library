@@ -13,7 +13,6 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.entity.Entity;
@@ -50,7 +49,9 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
     public static final Icon<?> HOSTILE = Icon.getIcon("ftblibrary:textures/faces/hostile.png");
 
     private static final Logger LOGGER = LogManager.getLogger("FTB Library entity icons");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting()
+        .disableHtmlEscaping()
+        .create();
     private static final Map<Class<? extends Entity>, Map<ResourceLocation, Icon<?>>> ICON_CACHE = new HashMap<>();
     private static final Map<Class<? extends Entity>, EntityIconSettings> ENTITY_SETTINGS = new HashMap<>();
     private static final Set<Class<? extends Entity>> DYNAMIC_JSON_TEXTURES = new HashSet<>();
@@ -81,7 +82,8 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
         }
         int dot = entityName.indexOf('.');
         if (dot > 0) {
-            return new ResourceLocation(Identifiers.sanitizePath(entityName.substring(0, dot)),
+            return new ResourceLocation(
+                Identifiers.sanitizePath(entityName.substring(0, dot)),
                 Identifiers.sanitizePath(toSnakeCase(entityName.substring(dot + 1))));
         }
         return new ResourceLocation("minecraft", Identifiers.sanitizePath(toSnakeCase(entityName)));
@@ -123,7 +125,8 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
             EntityIconSettings entityIconSettings = null;
 
             if (exists(resourceManager, FTBLibrary.id(basePath + ".invisible"))) {
-                LOGGER.error("Entity {} is using legacy invisible texture, please update it to use the new system!", id);
+                LOGGER
+                    .error("Entity {} is using legacy invisible texture, please update it to use the new system!", id);
                 entityIconSettings = EntityIconSettings.legacy();
             }
 
@@ -154,7 +157,9 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
         ICON_CACHE.clear();
         ENTITY_SETTINGS.clear();
         ENTITY_SETTINGS.putAll(map);
-        FTBLibrary.LOGGER.debug("loaded {} entity face icons ({} using dynamic json textures)", map.size(),
+        FTBLibrary.LOGGER.debug(
+            "loaded {} entity face icons ({} using dynamic json textures)",
+            map.size(),
             DYNAMIC_JSON_TEXTURES.size());
     }
 
@@ -168,8 +173,10 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
 
     @Nullable
     private EntityIconSettings loadEntitySetting(ResourceLocation id, IResourceManager manager, ResourceLocation json) {
-        try (InputStreamReader reader = new InputStreamReader(manager.getResource(json)
-            .getInputStream(), StandardCharsets.UTF_8)) {
+        try (InputStreamReader reader = new InputStreamReader(
+            manager.getResource(json)
+                .getInputStream(),
+            StandardCharsets.UTF_8)) {
             JsonElement jsonElement = GSON.fromJson(reader, JsonElement.class);
             DataResult<EntityIconSettings> settings = EntityIconSettings.CODEC.parse(JsonOps.INSTANCE, jsonElement);
             return settings.getOrThrow();
@@ -207,8 +214,7 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.debug("No texture from the renderer of {}: {}", entity, e.toString());
         }
-        return texture == null ? Optional.empty()
-            : Optional.of(getOrCreateIcon(entity.getClass(), texture, settings));
+        return texture == null ? Optional.empty() : Optional.of(getOrCreateIcon(entity.getClass(), texture, settings));
     }
 
     public static Optional<EntityIconSettings> getSettings(Class<? extends Entity> entityType) {
@@ -218,13 +224,18 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
     private static Icon<?> getOrCreateIcon(Class<? extends Entity> entityType, ResourceLocation texture,
         EntityIconSettings settings) {
         return ICON_CACHE.computeIfAbsent(entityType, i -> new HashMap<>())
-            .computeIfAbsent(texture,
-                t -> new EntityImageIcon(t, settings.mainSlice.orElse(null), settings.children,
+            .computeIfAbsent(
+                texture,
+                t -> new EntityImageIcon(
+                    t,
+                    settings.mainSlice.orElse(null),
+                    settings.children,
                     settings.defaultImageSize.orElse(null)));
     }
 
     public static Icon<?> getIcon(Entity entity) {
-        return getIconCache(entity).orElseGet(() -> entity instanceof IMob ? EntityIconLoader.HOSTILE : EntityIconLoader.NORMAL);
+        return getIconCache(entity)
+            .orElseGet(() -> entity instanceof IMob ? EntityIconLoader.HOSTILE : EntityIconLoader.NORMAL);
     }
 
     @SuppressWarnings("unchecked")
@@ -236,39 +247,57 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
         return entity == null ? EntityIconLoader.NORMAL : getIcon(entity);
     }
 
-    public record EntityIconSettings(
-            boolean useMobTexture,
-            Optional<ResourceLocation> texture,
-            Optional<EntityImageIcon.Slice> mainSlice,
-            List<EntityImageIcon.ChildIconData> children,
-            WidthHeight widthHeight,
-            Optional<WidthHeight> defaultImageSize,
-            double scale,
-            boolean defaultEnabled)
-    {
-        private static final EntityIconSettings OLD_HIDDEN = new EntityIconSettings(
-                false, Optional.empty(), Optional.empty(),
-                List.of(), WidthHeight.DEFAULT, Optional.empty(), 1D, true
-        );
+    public record EntityIconSettings(boolean useMobTexture, Optional<ResourceLocation> texture,
+        Optional<EntityImageIcon.Slice> mainSlice, List<EntityImageIcon.ChildIconData> children,
+        WidthHeight widthHeight, Optional<WidthHeight> defaultImageSize, double scale, boolean defaultEnabled) {
 
-        public static final Codec<EntityIconSettings> CODEC = RecordCodecBuilder.<EntityIconSettings>create(builder -> builder.group(
-                        Codec.BOOL.optionalFieldOf("use_mob_texture", false).forGetter(s -> s.useMobTexture),
-                        Identifiers.CODEC.optionalFieldOf("texture").forGetter(s -> s.texture),
-                        EntityImageIcon.Slice.CODEC.optionalFieldOf("slice").forGetter(entityIconData -> entityIconData.mainSlice),
-                        EntityImageIcon.ChildIconData.CODEC.listOf().optionalFieldOf("children", List.of()).forGetter(entityIconData -> entityIconData.children),
-                        WidthHeight.CODEC.optionalFieldOf("size", WidthHeight.DEFAULT).forGetter(s -> s.widthHeight),
-                        WidthHeight.CODEC.optionalFieldOf("default_image_size").forGetter(s -> s.defaultImageSize),
-                        Codec.DOUBLE.optionalFieldOf("scale", 1D).forGetter(s -> s.scale),
-                        Codec.BOOL.optionalFieldOf("default_enabled", true).forGetter(s -> s.defaultEnabled)
-                ).apply(builder, EntityIconSettings::new)
-        ).validate(settings -> settings.texture().isEmpty() && !settings.useMobTexture ?
-                DataResult.error(() -> "Texture is required if use_mob_texture is false") :
-                DataResult.success(settings)
-        );
+        private static final EntityIconSettings OLD_HIDDEN = new EntityIconSettings(
+            false,
+            Optional.empty(),
+            Optional.empty(),
+            List.of(),
+            WidthHeight.DEFAULT,
+            Optional.empty(),
+            1D,
+            true);
+
+        public static final Codec<EntityIconSettings> CODEC = RecordCodecBuilder
+            .<EntityIconSettings>create(
+                builder -> builder.group(
+                    Codec.BOOL.optionalFieldOf("use_mob_texture", false)
+                        .forGetter(s -> s.useMobTexture),
+                    Identifiers.CODEC.optionalFieldOf("texture")
+                        .forGetter(s -> s.texture),
+                    EntityImageIcon.Slice.CODEC.optionalFieldOf("slice")
+                        .forGetter(entityIconData -> entityIconData.mainSlice),
+                    EntityImageIcon.ChildIconData.CODEC.listOf()
+                        .optionalFieldOf("children", List.of())
+                        .forGetter(entityIconData -> entityIconData.children),
+                    WidthHeight.CODEC.optionalFieldOf("size", WidthHeight.DEFAULT)
+                        .forGetter(s -> s.widthHeight),
+                    WidthHeight.CODEC.optionalFieldOf("default_image_size")
+                        .forGetter(s -> s.defaultImageSize),
+                    Codec.DOUBLE.optionalFieldOf("scale", 1D)
+                        .forGetter(s -> s.scale),
+                    Codec.BOOL.optionalFieldOf("default_enabled", true)
+                        .forGetter(s -> s.defaultEnabled))
+                    .apply(builder, EntityIconSettings::new))
+            .validate(
+                settings -> settings.texture()
+                    .isEmpty() && !settings.useMobTexture
+                        ? DataResult.error(() -> "Texture is required if use_mob_texture is false")
+                        : DataResult.success(settings));
 
         public static EntityIconSettings forImage(ResourceLocation imgLoc) {
-            return new EntityIconSettings(false, Optional.of(imgLoc), Optional.empty(),
-                    List.of(), WidthHeight.DEFAULT, Optional.empty(), 1D, true);
+            return new EntityIconSettings(
+                false,
+                Optional.of(imgLoc),
+                Optional.empty(),
+                List.of(),
+                WidthHeight.DEFAULT,
+                Optional.empty(),
+                1D,
+                true);
         }
 
         public static EntityIconSettings legacy() {
@@ -277,11 +306,15 @@ public class EntityIconLoader implements IResourceManagerReloadListener {
     }
 
     public record WidthHeight(int width, int height) {
+
         public static final WidthHeight DEFAULT = new WidthHeight(16, 16);
 
-        public static final Codec<WidthHeight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.INT.fieldOf("width").forGetter(WidthHeight::width),
-                Codec.INT.fieldOf("height").forGetter(WidthHeight::height)
-        ).apply(instance, WidthHeight::new));
+        public static final Codec<WidthHeight> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                Codec.INT.fieldOf("width")
+                    .forGetter(WidthHeight::width),
+                Codec.INT.fieldOf("height")
+                    .forGetter(WidthHeight::height))
+                .apply(instance, WidthHeight::new));
     }
 }

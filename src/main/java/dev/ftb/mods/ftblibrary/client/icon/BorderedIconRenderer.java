@@ -5,6 +5,7 @@ import dev.ftb.mods.ftblibrary.icon.BorderedIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 public enum BorderedIconRenderer implements IconRenderer<BorderedIcon> {
+
     INSTANCE;
 
     @Override

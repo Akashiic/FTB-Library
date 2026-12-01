@@ -1,14 +1,16 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
-import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.jspecify.annotations.Nullable;
-
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+
 public class EditableInt extends EditableNumber<Integer> {
+
     public EditableInt(int mn, int mx) {
         super(mn, mx);
         scrollIncrement = 1;
@@ -36,8 +38,7 @@ public class EditableInt extends EditableNumber<Integer> {
             if (v >= min && v <= max) {
                 return okValue(callback, v);
             }
-        } catch (Exception ignored) {
-        }
+        } catch (Exception ignored) {}
 
         return false;
     }

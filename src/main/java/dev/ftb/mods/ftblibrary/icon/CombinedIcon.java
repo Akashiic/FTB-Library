@@ -1,16 +1,17 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import dev.ftb.mods.ftblibrary.client.icon.CombinedIconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+
+import dev.ftb.mods.ftblibrary.client.icon.CombinedIconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 
 public class CombinedIcon extends Icon<CombinedIcon> {
+
     public final List<Icon<?>> list;
 
     CombinedIcon(Collection<Icon<?>> icons) {

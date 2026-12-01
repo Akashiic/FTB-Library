@@ -1,12 +1,14 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.jspecify.annotations.Nullable;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
+
 public class IconProperties {
+
     private final Map<String, String> map = new LinkedHashMap<>();
 
     public void set(String key, String value) {
@@ -43,7 +45,8 @@ public class IconProperties {
     }
 
     public boolean getBoolean(String key, boolean def) {
-        return map.containsKey(key) ? map.get(key).equals("1") : def;
+        return map.containsKey(key) ? map.get(key)
+            .equals("1") : def;
     }
 
     @Nullable

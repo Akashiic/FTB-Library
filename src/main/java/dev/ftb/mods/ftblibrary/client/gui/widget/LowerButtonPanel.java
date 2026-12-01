@@ -1,15 +1,16 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+
+import java.util.function.BooleanSupplier;
+
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
-import java.util.function.BooleanSupplier;
-
-import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
-
 public class LowerButtonPanel extends Panel {
+
     private final Button buttonAccept, buttonCancel;
 
     public LowerButtonPanel(Panel parent, Runnable onAccept, Runnable onCancel) {
@@ -20,8 +21,8 @@ public class LowerButtonPanel extends Panel {
         super(parent);
 
         buttonAccept = SimpleTextButton.acceptBuilder(this, mb -> onAccept.run(), hotkeyTooltip("⇧ + Enter"))
-                .enabledWhen(acceptEnabledWhen)
-                .build();
+            .enabledWhen(acceptEnabledWhen)
+            .build();
         buttonCancel = SimpleTextButton.cancel(this, mb -> onCancel.run(), hotkeyTooltip("ESC"));
     }
 

@@ -1,8 +1,8 @@
 package dev.ftb.mods.ftblibrary.util;
 
-import org.jspecify.annotations.NonNull;
-
 import java.util.function.Supplier;
+
+import org.jspecify.annotations.NonNull;
 
 /**
  * Lazy initialization of a given supplier
@@ -10,6 +10,7 @@ import java.util.function.Supplier;
  * @param <T> The type of the value
  */
 public class Lazy<T> implements Supplier<T> {
+
     private final Supplier<T> valueSupplier;
 
     private transient T value;

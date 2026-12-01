@@ -1,5 +1,13 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.Objects;
+import java.util.function.Predicate;
+
+import net.minecraft.util.ChatAllowedCharacters;
+
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.input.Keyboard;
+
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
@@ -14,16 +22,10 @@ import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import net.minecraft.util.ChatAllowedCharacters;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.lwjgl.input.Keyboard;
-
-import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
-import java.util.function.Predicate;
 
 public class TextBox extends Widget implements IFocusableWidget {
+
     /** Horizontal space between the edge of the box and its text, on each side */
     protected static final int PADDING = 4;
 
@@ -206,7 +208,8 @@ public class TextBox extends Widget implements IFocusableWidget {
                 nToInsert = space;
             }
 
-            String newText = (new StringBuilder(text)).replace(selStart, selEnd, filtered).toString();
+            String newText = (new StringBuilder(text)).replace(selStart, selEnd, filtered)
+                .toString();
             boolean prevValid = validText;
             validText = isValid(newText);
             if (!text.equals(newText) && (validText || !strictValidity)) {
@@ -221,13 +224,15 @@ public class TextBox extends Widget implements IFocusableWidget {
     }
 
     private void scrollTo(int pos) {
-        Font font = getGui().getTheme().getFont();
+        Font font = getGui().getTheme()
+            .getFont();
         if (font != null) {
             displayPos = Math.min(displayPos, text.length());
             String string = font.plainSubstrByWidth(text.substring(displayPos), getTextWidth());
             int k = string.length() + displayPos;
             if (pos == displayPos) {
-                displayPos -= font.plainSubstrByWidth(text, getTextWidth(), true).length();
+                displayPos -= font.plainSubstrByWidth(text, getTextWidth(), true)
+                    .length();
             }
 
             if (pos > k) {
@@ -313,7 +318,8 @@ public class TextBox extends Widget implements IFocusableWidget {
                 int from = Math.min(pos, cursorPos);
                 int to = Math.max(pos, cursorPos);
                 if (from != to) {
-                    String newText = new StringBuilder(text).delete(from, to).toString();
+                    String newText = new StringBuilder(text).delete(from, to)
+                        .toString();
                     if (filter.test(newText)) {
                         text = newText;
                         moveCursorTo(from, false);
@@ -334,9 +340,13 @@ public class TextBox extends Widget implements IFocusableWidget {
                     var theme = getGui().getTheme();
                     var s = theme.trimStringToWidth(text.substring(displayPos), getTextWidth());
                     if (isShiftKeyDown()) {
-                        setSelectionPos(theme.trimStringToWidth(s, i).length() + displayPos);
+                        setSelectionPos(
+                            theme.trimStringToWidth(s, i)
+                                .length() + displayPos);
                     } else {
-                        setCursorPos(theme.trimStringToWidth(s, i).length() + displayPos);
+                        setCursorPos(
+                            theme.trimStringToWidth(s, i)
+                                .length() + displayPos);
                         setSelectionPos(getCursorPos());
                     }
                 }
@@ -374,7 +384,8 @@ public class TextBox extends Widget implements IFocusableWidget {
             insertText("");
             return true;
         } else {
-            switch (key.event().key()) {
+            switch (key.event()
+                .key()) {
                 case Keyboard.KEY_ESCAPE -> {
                     setFocused(false);
                     return true;
@@ -444,14 +455,11 @@ public class TextBox extends Widget implements IFocusableWidget {
         return false;
     }
 
-    public void onTextChanged() {
-    }
+    public void onTextChanged() {}
 
-    public void onTabPressed() {
-    }
+    public void onTabPressed() {}
 
-    public void onEnterPressed() {
-    }
+    public void onEnterPressed() {}
 
     public String getFormattedText() {
         return (!isFocused() && text.isEmpty() && !ghostText.isEmpty()) ? (ChatFormatting.ITALIC + ghostText) : text;
@@ -463,7 +471,8 @@ public class TextBox extends Widget implements IFocusableWidget {
         var drawGhostText = !isFocused() && text.isEmpty() && !ghostText.isEmpty();
         var textToDraw = getFormattedText();
 
-        var col = validText ? (textColor.isEmpty() ? theme.getContentColor(WidgetType.NORMAL) : textColor).withAlpha(drawGhostText ? 120 : 255) : Color4I.RED;
+        var col = validText ? (textColor.isEmpty() ? theme.getContentColor(WidgetType.NORMAL) : textColor)
+            .withAlpha(drawGhostText ? 120 : 255) : Color4I.RED;
         var j = cursorPos - displayPos;
         var s = theme.trimStringToWidth(textToDraw.substring(displayPos), getTextWidth());
         var textX = x + PADDING;
@@ -518,7 +527,13 @@ public class TextBox extends Widget implements IFocusableWidget {
 
     public void drawTextBox(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
         if (style != null) {
-            IconHelper.renderIcon(isFocused() ? style.focusedBorder() : isMouseOver() ? style.hoverBorder() : style.border(), graphics, x, y, w, h);
+            IconHelper.renderIcon(
+                isFocused() ? style.focusedBorder() : isMouseOver() ? style.hoverBorder() : style.border(),
+                graphics,
+                x,
+                y,
+                w,
+                h);
             IconHelper.renderIcon(style.fill(), graphics, x + 1, y + 1, w - 2, h - 2);
         } else {
             theme.drawTextBox(graphics, x, y, w, h);
@@ -549,14 +564,18 @@ public class TextBox extends Widget implements IFocusableWidget {
 
     /// Optional custom style for text box edge and background drawing where the default theme isn't suitable.
     ///
-    /// @param border        border colour when the box is neither focused nor hovered
-    /// @param hoverBorder   border colour when the mouse is over the box
+    /// @param border border colour when the box is neither focused nor hovered
+    /// @param hoverBorder border colour when the mouse is over the box
     /// @param focusedBorder border colour when the box has keyboard focus
-    /// @param fill          background colour inside the border
+    /// @param fill background colour inside the border
     public record CustomStyle(Color4I border, Color4I hoverBorder, Color4I focusedBorder, Color4I fill) {
+
         // neutral light-on-dark style
         public static final CustomStyle DARK = new CustomStyle(
-                Color4I.rgb(0x6A6F73), Color4I.rgb(0x9AA2AA), Color4I.rgb(0xC8D0D8), Color4I.rgb(0x0B0C0D));
+            Color4I.rgb(0x6A6F73),
+            Color4I.rgb(0x9AA2AA),
+            Color4I.rgb(0xC8D0D8),
+            Color4I.rgb(0x0B0C0D));
     }
 
 }

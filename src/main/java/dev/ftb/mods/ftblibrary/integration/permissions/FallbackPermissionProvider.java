@@ -3,6 +3,7 @@ package dev.ftb.mods.ftblibrary.integration.permissions;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 public class FallbackPermissionProvider implements PermissionProvider {
+
     @Override
     public int getIntegerPermission(EntityPlayerMP player, String nodeName, int def) {
         return def;

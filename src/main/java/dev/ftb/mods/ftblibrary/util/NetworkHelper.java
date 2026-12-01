@@ -1,27 +1,38 @@
 package dev.ftb.mods.ftblibrary.util;
 
+import java.util.function.Function;
+
 import com.mojang.datafixers.util.Function7;
 import com.mojang.datafixers.util.Function8;
 import com.mojang.datafixers.util.Function9;
-import dev.ftb.mods.ftblibrary.platform.Platform;
-import dev.ftb.mods.ftblibrary.platform.network.NetworkRegistry;
+
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.network.protocol.CustomPacketPayload;
-
-import java.util.function.Function;
+import dev.ftb.mods.ftblibrary.platform.Platform;
+import dev.ftb.mods.ftblibrary.platform.network.NetworkRegistry;
 
 public class NetworkHelper {
-    public static <T extends CustomPacketPayload> void registerC2S(CustomPacketPayload.Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, NetworkRegistry.PacketHandler<T> handler) {
-        Platform.get().networking().registry().clientToServer(type, codec, handler);
+
+    public static <T extends CustomPacketPayload> void registerC2S(CustomPacketPayload.Type<T> type,
+        StreamCodec<? super FriendlyByteBuf, T> codec, NetworkRegistry.PacketHandler<T> handler) {
+        Platform.get()
+            .networking()
+            .registry()
+            .clientToServer(type, codec, handler);
     }
 
-    public static <T extends CustomPacketPayload> void registerS2C(CustomPacketPayload.Type<T> type, StreamCodec<? super FriendlyByteBuf, T> codec, NetworkRegistry.PacketHandler<T> handler) {
-        Platform.get().networking().registry().serverToClient(type, codec, handler);
+    public static <T extends CustomPacketPayload> void registerS2C(CustomPacketPayload.Type<T> type,
+        StreamCodec<? super FriendlyByteBuf, T> codec, NetworkRegistry.PacketHandler<T> handler) {
+        Platform.get()
+            .networking()
+            .registry()
+            .serverToClient(type, codec, handler);
     }
 
     public static <B extends FriendlyByteBuf, V extends Enum<V>> StreamCodec<B, V> enumStreamCodec(Class<V> enumClass) {
         return new StreamCodec<>() {
+
             @Override
             public V decode(B buf) {
                 return buf.readEnum(enumClass);
@@ -39,22 +50,14 @@ public class NetworkHelper {
      */
 
     public static <B, C, T1, T2, T3, T4, T5, T6, T7> StreamCodec<B, C> composite(
-            final StreamCodec<? super B, T1> codec1,
-            final Function<C, T1> getter1,
-            final StreamCodec<? super B, T2> codec2,
-            final Function<C, T2> getter2,
-            final StreamCodec<? super B, T3> codec3,
-            final Function<C, T3> getter3,
-            final StreamCodec<? super B, T4> codec4,
-            final Function<C, T4> getter4,
-            final StreamCodec<? super B, T5> codec5,
-            final Function<C, T5> getter5,
-            final StreamCodec<? super B, T6> codec6,
-            final Function<C, T6> getter6,
-            final StreamCodec<? super B, T7> codec7,
-            final Function<C, T7> getter7,
-            final Function7<T1, T2, T3, T4, T5, T6, T7, C> factory) {
+        final StreamCodec<? super B, T1> codec1, final Function<C, T1> getter1, final StreamCodec<? super B, T2> codec2,
+        final Function<C, T2> getter2, final StreamCodec<? super B, T3> codec3, final Function<C, T3> getter3,
+        final StreamCodec<? super B, T4> codec4, final Function<C, T4> getter4, final StreamCodec<? super B, T5> codec5,
+        final Function<C, T5> getter5, final StreamCodec<? super B, T6> codec6, final Function<C, T6> getter6,
+        final StreamCodec<? super B, T7> codec7, final Function<C, T7> getter7,
+        final Function7<T1, T2, T3, T4, T5, T6, T7, C> factory) {
         return new StreamCodec<>() {
+
             @Override
             public C decode(B buf) {
                 T1 t1 = codec1.decode(buf);
@@ -81,24 +84,14 @@ public class NetworkHelper {
     }
 
     public static <B, C, T1, T2, T3, T4, T5, T6, T7, T8> StreamCodec<B, C> composite(
-            final StreamCodec<? super B, T1> codec1,
-            final Function<C, T1> getter1,
-            final StreamCodec<? super B, T2> codec2,
-            final Function<C, T2> getter2,
-            final StreamCodec<? super B, T3> codec3,
-            final Function<C, T3> getter3,
-            final StreamCodec<? super B, T4> codec4,
-            final Function<C, T4> getter4,
-            final StreamCodec<? super B, T5> codec5,
-            final Function<C, T5> getter5,
-            final StreamCodec<? super B, T6> codec6,
-            final Function<C, T6> getter6,
-            final StreamCodec<? super B, T7> codec7,
-            final Function<C, T7> getter7,
-            final StreamCodec<? super B, T8> codec8,
-            final Function<C, T8> getter8,
-            final Function8<T1, T2, T3, T4, T5, T6, T7, T8, C> factory) {
+        final StreamCodec<? super B, T1> codec1, final Function<C, T1> getter1, final StreamCodec<? super B, T2> codec2,
+        final Function<C, T2> getter2, final StreamCodec<? super B, T3> codec3, final Function<C, T3> getter3,
+        final StreamCodec<? super B, T4> codec4, final Function<C, T4> getter4, final StreamCodec<? super B, T5> codec5,
+        final Function<C, T5> getter5, final StreamCodec<? super B, T6> codec6, final Function<C, T6> getter6,
+        final StreamCodec<? super B, T7> codec7, final Function<C, T7> getter7, final StreamCodec<? super B, T8> codec8,
+        final Function<C, T8> getter8, final Function8<T1, T2, T3, T4, T5, T6, T7, T8, C> factory) {
         return new StreamCodec<>() {
+
             @Override
             public C decode(B buf) {
                 T1 t1 = codec1.decode(buf);
@@ -126,8 +119,16 @@ public class NetworkHelper {
         };
     }
 
-    public static <B, C, T1, T2, T3, T4, T5, T6, T7, T8, T9> StreamCodec<B, C> composite(final StreamCodec<? super B, T1> codec1, final Function<C, T1> getter1, final StreamCodec<? super B, T2> codec2, final Function<C, T2> getter2, final StreamCodec<? super B, T3> codec3, final Function<C, T3> getter3, final StreamCodec<? super B, T4> codec4, final Function<C, T4> getter4, final StreamCodec<? super B, T5> codec5, final Function<C, T5> getter5, final StreamCodec<? super B, T6> codec6, final Function<C, T6> getter6, final StreamCodec<? super B, T7> codec7, final Function<C, T7> getter7, final StreamCodec<? super B, T8> codec8, final Function<C, T8> getter8, final StreamCodec<? super B, T9> codec9, final Function<C, T9> getter9, final Function9<T1, T2, T3, T4, T5, T6, T7, T8, T9, C> factory) {
+    public static <B, C, T1, T2, T3, T4, T5, T6, T7, T8, T9> StreamCodec<B, C> composite(
+        final StreamCodec<? super B, T1> codec1, final Function<C, T1> getter1, final StreamCodec<? super B, T2> codec2,
+        final Function<C, T2> getter2, final StreamCodec<? super B, T3> codec3, final Function<C, T3> getter3,
+        final StreamCodec<? super B, T4> codec4, final Function<C, T4> getter4, final StreamCodec<? super B, T5> codec5,
+        final Function<C, T5> getter5, final StreamCodec<? super B, T6> codec6, final Function<C, T6> getter6,
+        final StreamCodec<? super B, T7> codec7, final Function<C, T7> getter7, final StreamCodec<? super B, T8> codec8,
+        final Function<C, T8> getter8, final StreamCodec<? super B, T9> codec9, final Function<C, T9> getter9,
+        final Function9<T1, T2, T3, T4, T5, T6, T7, T8, T9, C> factory) {
         return new StreamCodec<>() {
+
             public C decode(B buf) {
                 T1 t1 = codec1.decode(buf);
                 T2 t2 = codec2.decode(buf);

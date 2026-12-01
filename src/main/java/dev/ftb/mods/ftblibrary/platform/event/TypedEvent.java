@@ -11,7 +11,7 @@ package dev.ftb.mods.ftblibrary.platform.event;
 /// @param dataClass class for the data object that the event holds
 /// @param <T> data object type
 /// @param <R> the type of the result that listeners of the event will return
-public record TypedEvent<T, R>(Class<T> dataClass) {
+public record TypedEvent<T, R> (Class<T> dataClass) {
 
     public static <T, R> TypedEvent<T, R> of(Class<T> dataClass) {
         return new TypedEvent<>(dataClass);

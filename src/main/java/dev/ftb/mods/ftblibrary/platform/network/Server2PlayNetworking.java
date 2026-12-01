@@ -23,7 +23,8 @@ public class Server2PlayNetworking {
 
     @SuppressWarnings("unchecked")
     public static void sendToAllPlayers(MinecraftServer server, CustomPacketPayload payload) {
-        for (EntityPlayerMP player : List.copyOf((List<EntityPlayerMP>) server.getConfigurationManager().playerEntityList)) {
+        for (EntityPlayerMP player : List
+            .copyOf((List<EntityPlayerMP>) server.getConfigurationManager().playerEntityList)) {
             send(player, payload);
         }
     }

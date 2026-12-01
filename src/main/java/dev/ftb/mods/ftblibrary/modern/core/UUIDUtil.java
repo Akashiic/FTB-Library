@@ -7,20 +7,18 @@ import java.util.stream.IntStream;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 
-import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import io.netty.buffer.ByteBuf;
 
 /** The modern {@code UUIDUtil} (MC 26.1) codecs: four ints in data, two longs on the network. */
 public final class UUIDUtil {
 
-    public static final Codec<UUID> CODEC = Codec.INT_STREAM.comapFlatMap(
-        stream -> {
-            int[] ints = stream.toArray();
-            return ints.length == 4 ? DataResult.success(uuidFromIntArray(ints))
-                : DataResult.error(() -> "Expected 4 ints for a UUID, got " + Arrays.toString(ints));
-        },
-        uuid -> IntStream.of(uuidToIntArray(uuid)));
+    public static final Codec<UUID> CODEC = Codec.INT_STREAM.comapFlatMap(stream -> {
+        int[] ints = stream.toArray();
+        return ints.length == 4 ? DataResult.success(uuidFromIntArray(ints))
+            : DataResult.error(() -> "Expected 4 ints for a UUID, got " + Arrays.toString(ints));
+    }, uuid -> IntStream.of(uuidToIntArray(uuid)));
     public static final Codec<UUID> STRING_CODEC = Codec.STRING.comapFlatMap(s -> {
         try {
             return DataResult.success(UUID.fromString(s));

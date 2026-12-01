@@ -1,29 +1,33 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.Optional;
+import java.util.function.Consumer;
 
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.FormattedText;
-
-import java.util.Optional;
-import java.util.function.Consumer;
-
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public abstract class SimpleTextButton extends Button {
+
     public SimpleTextButton(Panel panel, Component txt, Icon<?> icon) {
         super(panel, txt, icon);
-        setWidth(panel.getGui().getTheme().getStringWidth(txt) + (hasIcon() ? 28 : 8));
+        setWidth(
+            panel.getGui()
+                .getTheme()
+                .getStringWidth(txt) + (hasIcon() ? 28 : 8));
         setHeight(20);
     }
 
-    public static SimpleTextButton create(Panel panel, Component txt, Icon<?> icon, Consumer<MouseButton> callback, Component... tooltip) {
+    public static SimpleTextButton create(Panel panel, Component txt, Icon<?> icon, Consumer<MouseButton> callback,
+        Component... tooltip) {
         return new SimpleTextButton(panel, txt, icon) {
+
             @Override
             public void onClicked(MouseButton button) {
                 callback.accept(button);
@@ -50,22 +54,24 @@ public abstract class SimpleTextButton extends Button {
 
     public static Button.Builder acceptBuilder(Panel panel, Consumer<MouseButton> callback, Component... tooltip) {
         return Button.builder(panel, callback)
-                .withLabel(Component.translatable("gui.accept"))
-                .withIcon(Icons.ACCEPT)
-                .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
+            .withLabel(Component.translatable("gui.accept"))
+            .withIcon(Icons.ACCEPT)
+            .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
     }
 
     public static Button.Builder cancelBuilder(Panel panel, Consumer<MouseButton> callback, Component... tooltip) {
         return Button.builder(panel, callback)
-                .withLabel(Component.translatable("gui.cancel"))
-                .withIcon(Icons.CANCEL)
-                .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
+            .withLabel(Component.translatable("gui.cancel"))
+            .withIcon(Icons.CANCEL)
+            .withExtraTooltipLines(tooltipList -> tooltipList.addAll(tooltip));
     }
 
     @Override
     public SimpleTextButton setTitle(Component txt) {
         super.setTitle(txt);
-        setWidth(getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8));
+        setWidth(
+            getGui().getTheme()
+                .getStringWidth(getTitle()) + (hasIcon() ? 28 : 8));
         return this;
     }
 
@@ -84,7 +90,8 @@ public abstract class SimpleTextButton extends Button {
 
     @Override
     public void addMouseOverText(TooltipList list) {
-        if (getGui().getTheme().getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width) {
+        if (getGui().getTheme()
+            .getStringWidth(getTitle()) + (hasIcon() ? 28 : 8) > width) {
             list.add(getTitle());
         }
     }

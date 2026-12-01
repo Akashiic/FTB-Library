@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
 public abstract class ModalPanel extends Panel {
+
     int extraZlevel = 1;
 
     public ModalPanel(Panel panel) {

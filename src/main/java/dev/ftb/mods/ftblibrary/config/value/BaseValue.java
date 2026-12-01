@@ -1,17 +1,18 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import dev.ftb.mods.ftblibrary.json5.Json5Util;
 import dev.ftb.mods.ftblibrary.util.Lambdas;
-import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.BooleanSupplier;
 
 /**
  * Top-level class for all config values
@@ -19,6 +20,7 @@ import java.util.function.BooleanSupplier;
  * @param <T> the value's type
  */
 public abstract class BaseValue<T> implements Comparable<BaseValue<T>> {
+
     @Nullable
     protected final Config parent;
     protected final String key;
@@ -73,29 +75,28 @@ public abstract class BaseValue<T> implements Comparable<BaseValue<T>> {
     /**
      * Add a standard top-level comment. Useful for the majority of configs.
      *
-     * @param modName the mod's display name
-     * @param key the config key which was passed to {@link Config#create(String)}
-     * @param forClient true if this is a client config, false if server config
+     * @param modName    the mod's display name
+     * @param key        the config key which was passed to {@link Config#create(String)}
+     * @param forClient  true if this is a client config, false if server config
      * @param extraLines any extra text you may wish to add
      * @return the value itself, for fluency
      */
-    public <E extends BaseValue<T>> E standardTopLevelComment(String modName, String key, boolean forClient, String... extraLines) {
+    public <E extends BaseValue<T>> E standardTopLevelComment(String modName, String key, boolean forClient,
+        String... extraLines) {
         String filename = key + Json5Util.FILE_EXT;
-        List<String> txt = forClient ?
-                List.of(
-                        "Client-specific configuration for " + modName,
-                        "Modpack defaults should be defined in <instance>/config/" + filename,
-                        "  (may be overwritten on modpack update)",
-                        "Players may locally override this by copying into <instance>/local/" + filename,
-                        "  (will NOT be overwritten on modpack update)"
-                ) :
-                List.of(
-                        "Server-specific configuration for " + modName,
-                        "Modpack defaults should be defined in <instance>/config/" + filename,
-                        "  (may be overwritten on modpack update)",
-                        "Server admins may locally override this by copying into <instance>/world/serverconfig/" + filename,
-                        "  (will NOT be overwritten on modpack update)"
-                );
+        List<String> txt = forClient
+            ? List.of(
+                "Client-specific configuration for " + modName,
+                "Modpack defaults should be defined in <instance>/config/" + filename,
+                "  (may be overwritten on modpack update)",
+                "Players may locally override this by copying into <instance>/local/" + filename,
+                "  (will NOT be overwritten on modpack update)")
+            : List.of(
+                "Server-specific configuration for " + modName,
+                "Modpack defaults should be defined in <instance>/config/" + filename,
+                "  (may be overwritten on modpack update)",
+                "Server admins may locally override this by copying into <instance>/world/serverconfig/" + filename,
+                "  (will NOT be overwritten on modpack update)");
 
         comment.addAll(txt);
         comment.addAll(Arrays.asList(extraLines));
@@ -149,7 +150,7 @@ public abstract class BaseValue<T> implements Comparable<BaseValue<T>> {
     }
 
     protected <E extends BaseValue<T>> E self() {
-        //noinspection unchecked
+        // noinspection unchecked
         return (E) this;
     }
 
@@ -196,8 +197,7 @@ public abstract class BaseValue<T> implements Comparable<BaseValue<T>> {
      *
      * @param header the header list to add lines to
      */
-    protected void addExtraHeaderInfo(List<String> header) {
-    }
+    protected void addExtraHeaderInfo(List<String> header) {}
 
     public void readUntrusted(ConfigSerializer serializer) {
         if (!fileOnly) {

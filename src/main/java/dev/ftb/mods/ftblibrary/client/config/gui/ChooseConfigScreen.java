@@ -2,16 +2,21 @@ package dev.ftb.mods.ftblibrary.client.config.gui;
 
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.client.gui.widget.*;
+import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleTextButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.config.manager.ConfigManagerClient;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.net.EditConfigChoicePacket;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.CommonComponents;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.net.EditConfigChoicePacket;
 
 public class ChooseConfigScreen extends BaseScreen {
+
     private static final int BTN_HEIGHT = 22;
     private final EditConfigChoicePacket message;
 
@@ -25,20 +30,32 @@ public class ChooseConfigScreen extends BaseScreen {
 
     @Override
     public void addWidgets() {
-        add(new TextField(this).setText(message.title()).addFlags(Theme.CENTERED | Theme.SHADOW));
+        add(
+            new TextField(this).setText(message.title())
+                .addFlags(Theme.CENTERED | Theme.SHADOW));
 
-        add(new TextButton(this, Component.translatable("ftblibrary.client_settings"), Icons.PLAYER,
+        add(
+            new TextButton(
+                this,
+                Component.translatable("ftblibrary.client_settings"),
+                Icons.PLAYER,
                 (widget, button) -> ConfigManagerClient.editConfig(message.clientConfig())));
-        add(new TextButton(this, Component.translatable("ftblibrary.server_settings"), Icons.GLOBE,
+        add(
+            new TextButton(
+                this,
+                Component.translatable("ftblibrary.server_settings"),
+                Icons.GLOBE,
                 (widget, button) -> ConfigManagerClient.editConfig(message.serverConfig())));
-        add(new TextButton(this, CommonComponents.GUI_BACK, Icons.BACK,
-                (widget, button) -> closeGui()));
+        add(new TextButton(this, CommonComponents.GUI_BACK, Icons.BACK, (widget, button) -> closeGui()));
     }
 
     @Override
     public void alignWidgets() {
         int ySize = BTN_HEIGHT * 3 + 10;
-        int xSize = 50 + widgets.stream().map(w -> getTheme().getStringWidth(w.getTitle())).max(Integer::compare).orElse(100);
+        int xSize = 50 + widgets.stream()
+            .map(w -> getTheme().getStringWidth(w.getTitle()))
+            .max(Integer::compare)
+            .orElse(100);
         int yPos = (getWindow().getGuiScaledHeight() - ySize) / 2;
         for (Widget w : widgets) {
             w.setPosAndSize((getWindow().getGuiScaledWidth() - xSize) / 2, yPos, xSize, BTN_HEIGHT);
@@ -52,11 +69,12 @@ public class ChooseConfigScreen extends BaseScreen {
     }
 
     @Override
-    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     private static class TextButton extends SimpleTextButton {
+
         public interface Callback {
+
             void onClicked(TextButton widget, MouseButton button);
         }
 

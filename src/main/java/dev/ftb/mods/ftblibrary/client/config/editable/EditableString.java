@@ -1,16 +1,18 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
-import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
-import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.Nullable;
+
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.icon.Color4I;
+import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
+
 public class EditableString extends EditableStringifiedConfig<String> {
+
     public static final Color4I COLOR_HI = Color4I.rgb(0xFFAA49);
     public static final Color4I COLOR_LO = Color4I.rgb(0x805524);
 
@@ -35,7 +37,8 @@ public class EditableString extends EditableStringifiedConfig<String> {
 
     @Override
     public boolean parse(@Nullable Consumer<String> callback, String string) {
-        return (pattern == null || pattern.matcher(string).matches()) && okValue(callback, string);
+        return (pattern == null || pattern.matcher(string)
+            .matches()) && okValue(callback, string);
     }
 
     @Override
@@ -46,8 +49,13 @@ public class EditableString extends EditableStringifiedConfig<String> {
     @Override
     public void addInfo(TooltipList list, Theme theme) {
         if (!value.equals(defaultValue)) {
-            list.add(Component.translatable("config.group.value").append(": ").withStyle(ChatFormatting.AQUA)
-                    .append(Component.literal("\"" + value + "\"").withStyle(ChatFormatting.WHITE)));
+            list.add(
+                Component.translatable("config.group.value")
+                    .append(": ")
+                    .withStyle(ChatFormatting.AQUA)
+                    .append(
+                        Component.literal("\"" + value + "\"")
+                            .withStyle(ChatFormatting.WHITE)));
         }
 
         super.addInfo(list, theme);

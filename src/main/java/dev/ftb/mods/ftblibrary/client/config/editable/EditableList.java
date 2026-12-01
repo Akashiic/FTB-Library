@@ -1,20 +1,21 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.gui.EditConfigListScreen;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
-
-import java.util.ArrayList;
-import java.util.List;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class EditableList<E, CV extends EditableConfigValue<E>> extends EditableConfigValue<List<E>> {
+
     public static final Component EMPTY_LIST = Component.literal("[]");
     public static final Component NON_EMPTY_LIST = Component.literal("[...]");
 
@@ -55,7 +56,9 @@ public class EditableList<E, CV extends EditableConfigValue<E>> extends Editable
             for (int i = 0; i < value.size(); i++) {
                 if (i >= 10) {
                     // prevent big lists producing giant unwieldy tooltips
-                    l.add(Component.literal("... " + (value.size() - i) + " more ...").withStyle(col, ChatFormatting.ITALIC));
+                    l.add(
+                        Component.literal("... " + (value.size() - i) + " more ...")
+                            .withStyle(col, ChatFormatting.ITALIC));
                     break;
                 }
                 var element = value.get(i);
@@ -86,9 +89,10 @@ public class EditableList<E, CV extends EditableConfigValue<E>> extends Editable
     }
 
     private Component formatListSize(List<E> v) {
-        MutableComponent main = v.size() == 1 ?
-                Component.translatable("ftblibrary.gui.listSize1") :
-                Component.translatable("ftblibrary.gui.listSize", v.size());
-        return Component.literal("[ ").append(main.withStyle(ChatFormatting.ITALIC)).append(" ]");
+        MutableComponent main = v.size() == 1 ? Component.translatable("ftblibrary.gui.listSize1")
+            : Component.translatable("ftblibrary.gui.listSize", v.size());
+        return Component.literal("[ ")
+            .append(main.withStyle(ChatFormatting.ITALIC))
+            .append(" ]");
     }
 }

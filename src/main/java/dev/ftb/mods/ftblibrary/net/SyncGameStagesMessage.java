@@ -1,28 +1,30 @@
 package dev.ftb.mods.ftblibrary.net;
 
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
-import dev.ftb.mods.ftblibrary.util.NetworkHelper;
-import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
-import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;
-import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
-import dev.ftb.mods.ftblibrary.modern.network.protocol.CustomPacketPayload;
-import net.minecraft.entity.player.EntityPlayer;
-
-import dev.ftb.mods.ftblibrary.util.PlayerTags;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.entity.player.EntityPlayer;
+
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;
+import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
+import dev.ftb.mods.ftblibrary.modern.network.protocol.CustomPacketPayload;
+import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
+import dev.ftb.mods.ftblibrary.util.NetworkHelper;
+import dev.ftb.mods.ftblibrary.util.PlayerTags;
+
 public record SyncGameStagesMessage(Collection<String> stages, Operation op) implements CustomPacketPayload {
+
     public static final Type<SyncGameStagesMessage> TYPE = new Type<>(FTBLibrary.id("sync_game_stage"));
     public static final StreamCodec<FriendlyByteBuf, SyncGameStagesMessage> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.collection(ArrayList::new)), SyncGameStagesMessage::stages,
-            NetworkHelper.enumStreamCodec(Operation.class), SyncGameStagesMessage::op,
-            SyncGameStagesMessage::new
-    );
+        ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.collection(ArrayList::new)),
+        SyncGameStagesMessage::stages,
+        NetworkHelper.enumStreamCodec(Operation.class),
+        SyncGameStagesMessage::op,
+        SyncGameStagesMessage::new);
 
     public SyncGameStagesMessage(Collection<String> stages, Operation op) {
         this.stages = Set.copyOf(stages);

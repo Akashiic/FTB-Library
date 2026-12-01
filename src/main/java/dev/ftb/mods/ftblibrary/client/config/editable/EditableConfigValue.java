@@ -1,6 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import java.util.Objects;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+import net.minecraft.client.resources.I18n;
 import net.minecraft.util.StatCollector;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
@@ -10,15 +18,9 @@ import dev.ftb.mods.ftblibrary.config.value.BaseValue;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
-import net.minecraft.client.resources.I18n;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 /**
  * Base class for all editable configs. This is the "glue" between config objects as loaded from disk (see
@@ -27,6 +29,7 @@ import java.util.function.Consumer;
  * @param <T> the type of object being edited
  */
 public abstract class EditableConfigValue<T> implements Comparable<EditableConfigValue<T>> {
+
     // these 5 fields are always init'd in the init() method, which is called from EditableConfigGroup#add
     @SuppressWarnings("NotNullFieldNotInitialized")
     public String id;
@@ -45,26 +48,32 @@ public abstract class EditableConfigValue<T> implements Comparable<EditableConfi
     private BooleanSupplier canEdit = () -> true;
 
     protected static Component info(String key) {
-        return Component.literal(key + ":").withStyle(ChatFormatting.AQUA);
+        return Component.literal(key + ":")
+            .withStyle(ChatFormatting.AQUA);
     }
 
     public static Component info(String key, Object value) {
         var title = value instanceof Component c ? c : Component.literal(String.valueOf(value));
-        return Component.empty().append((Component.literal(key + ": ").withStyle(ChatFormatting.AQUA))).append(title);
+        return Component.empty()
+            .append(
+                (Component.literal(key + ": ")
+                    .withStyle(ChatFormatting.AQUA)))
+            .append(title);
     }
 
     /**
      * Initialise this config value; called when it's added to a config group with
      * {@link EditableConfigGroup#add(String, EditableConfigValue, Object, Consumer, Object)}
      *
-     * @param group the group being added to
-     * @param id a unique id for this value
-     * @param value the initial value from the underlying config
-     * @param setter a consumer to be called to apply changes back to the underlying config
+     * @param group        the group being added to
+     * @param id           a unique id for this value
+     * @param value        the initial value from the underlying config
+     * @param setter       a consumer to be called to apply changes back to the underlying config
      * @param defaultValue the default value
      * @return the initialised config value
      */
-    public EditableConfigValue<T> init(EditableConfigGroup group, String id, T value, Consumer<T> setter, T defaultValue) {
+    public EditableConfigValue<T> init(EditableConfigGroup group, String id, T value, Consumer<T> setter,
+        T defaultValue) {
         this.group = group;
         this.id = id;
         this.value = copy(value);
@@ -89,6 +98,7 @@ public abstract class EditableConfigValue<T> implements Comparable<EditableConfi
 
     /**
      * Unconditionally set a new value. See also {@link #updateValue(Object)}
+     * 
      * @param newValue the new value
      */
     public void setValue(T newValue) {
@@ -120,6 +130,7 @@ public abstract class EditableConfigValue<T> implements Comparable<EditableConfi
     /**
      * Set the default value for this editable. This is required if the value is some kind of container object, e.g.
      * a list or a map.
+     * 
      * @param defaultValue the new default value
      */
     public void setDefaultValue(T defaultValue) {
@@ -184,9 +195,9 @@ public abstract class EditableConfigValue<T> implements Comparable<EditableConfi
      * means of editing the value, which accepts the {@code callback} object that is passed.
      *
      * @param clickedWidget the widget that was clicked to trigger this method;
-     *                         may be useful to help position the edit controls you display
-     * @param button the mouse button that triggered this
-     * @param callback called when the editing GUI is either accepted or cancelled
+     *                      may be useful to help position the edit controls you display
+     * @param button        the mouse button that triggered this
+     * @param callback      called when the editing GUI is either accepted or cancelled
      */
     public abstract void onClicked(Widget clickedWidget, MouseButton button, ConfigCallback callback);
 

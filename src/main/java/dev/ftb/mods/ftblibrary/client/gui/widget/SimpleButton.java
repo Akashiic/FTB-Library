@@ -1,16 +1,18 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class SimpleButton extends Button {
+
     @Nullable
     private Callback consumer;
     private final List<Component> tooltip;
@@ -41,8 +43,7 @@ public class SimpleButton extends Button {
     }
 
     @Override
-    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     @Override
     public void onClicked(MouseButton button) {
@@ -53,6 +54,7 @@ public class SimpleButton extends Button {
     }
 
     public interface Callback {
+
         void onClicked(SimpleButton widget, MouseButton button);
     }
 }

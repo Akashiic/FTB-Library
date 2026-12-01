@@ -1,16 +1,16 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
-import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
-import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
-import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
-import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import net.minecraft.nbt.NBTTagString;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
+import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
+import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+
 public class EnumValue<T> extends BaseValue<T> {
+
     private final NameMap<T> nameMap;
 
     EnumValue(Config parent, String key, NameMap<T> nameMap) {
@@ -39,7 +39,10 @@ public class EnumValue<T> extends BaseValue<T> {
     @Override
     protected void addExtraHeaderInfo(List<String> header) {
         header.add("Default: \"" + nameMap.getName(defaultValue) + "\"");
-        header.add("Valid values: " + nameMap.keys.stream().map(NbtStrings::quoteAndEscape).collect(Collectors.joining(", ")));
+        header.add(
+            "Valid values: " + nameMap.keys.stream()
+                .map(NbtStrings::quoteAndEscape)
+                .collect(Collectors.joining(", ")));
     }
 
     @Override

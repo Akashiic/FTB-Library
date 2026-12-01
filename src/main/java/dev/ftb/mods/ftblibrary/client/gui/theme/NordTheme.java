@@ -1,5 +1,9 @@
 package dev.ftb.mods.ftblibrary.client.gui.theme;
 
+import static dev.ftb.mods.ftblibrary.FTBLibrary.id;
+
+import net.minecraft.util.ResourceLocation;
+
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
@@ -7,11 +11,9 @@ import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.PartIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.util.ResourceLocation;
-
-import static dev.ftb.mods.ftblibrary.FTBLibrary.id;
 
 public class NordTheme extends Theme {
+
     public static final Theme THEME = new NordTheme();
 
     private static final ResourceLocation BUTTON_TEX = id("textures/gui/nord_button.png");
@@ -19,12 +21,14 @@ public class NordTheme extends Theme {
     private static final ResourceLocation BUTTON_TEX_DISABLED = id("textures/gui/nord_button_disabled.png");
 
     private static final Icon<?> BUTTON = PartIcon.wholeTexture(BUTTON_TEX.toString(), 200, 20, 4);
-    private static final Icon<?> BUTTON_MOUSE_OVER = PartIcon.wholeTexture(BUTTON_TEX_MOUSE_OVER.toString(), 200, 20, 4);
+    private static final Icon<?> BUTTON_MOUSE_OVER = PartIcon
+        .wholeTexture(BUTTON_TEX_MOUSE_OVER.toString(), 200, 20, 4);
     private static final Icon<?> BUTTON_DISABLED = PartIcon.wholeTexture(BUTTON_TEX_DISABLED.toString(), 200, 20, 4);
 
     @Override
     public Color4I getContentColor(WidgetType type) {
-        return type == WidgetType.MOUSE_OVER ? NordColors.YELLOW : type == WidgetType.DISABLED ? NordColors.POLAR_NIGHT_3 : NordColors.SNOW_STORM_0;
+        return type == WidgetType.MOUSE_OVER ? NordColors.YELLOW
+            : type == WidgetType.DISABLED ? NordColors.POLAR_NIGHT_3 : NordColors.SNOW_STORM_0;
     }
 
     @Override
@@ -51,7 +55,8 @@ public class NordTheme extends Theme {
 
     @Override
     public void drawButton(GuiGraphics graphics, int x, int y, int w, int h, WidgetType type) {
-        Icon<?> icon = type == WidgetType.MOUSE_OVER ? BUTTON_MOUSE_OVER : type == WidgetType.DISABLED ? BUTTON_DISABLED : BUTTON;
+        Icon<?> icon = type == WidgetType.MOUSE_OVER ? BUTTON_MOUSE_OVER
+            : type == WidgetType.DISABLED ? BUTTON_DISABLED : BUTTON;
         IconHelper.renderIcon(icon, graphics, x, y, w, h);
     }
 

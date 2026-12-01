@@ -42,7 +42,7 @@ public final class ForgeNetworking implements Networking, NetworkRegistry {
     private final Map<String, Registration<?>> serverToClient = new ConcurrentHashMap<>();
     private final Map<String, Registration<?>> clientToServer = new ConcurrentHashMap<>();
 
-    private record Registration<T extends CustomPacketPayload>(CustomPacketPayload.Type<T> type,
+    private record Registration<T extends CustomPacketPayload> (CustomPacketPayload.Type<T> type,
         StreamCodec<? super FriendlyByteBuf, T> codec, PacketHandler<T> handler) {}
 
     @Override
@@ -53,19 +53,27 @@ public final class ForgeNetworking implements Networking, NetworkRegistry {
     @Override
     public <T extends CustomPacketPayload> void serverToClient(CustomPacketPayload.Type<T> type,
         StreamCodec<? super FriendlyByteBuf, T> codec, PacketHandler<T> handler) {
-        serverToClient.put(type.id().toString(), new Registration<>(type, codec, handler));
+        serverToClient.put(
+            type.id()
+                .toString(),
+            new Registration<>(type, codec, handler));
         channel(type);
     }
 
     @Override
     public <T extends CustomPacketPayload> void clientToServer(CustomPacketPayload.Type<T> type,
         StreamCodec<? super FriendlyByteBuf, T> codec, PacketHandler<T> handler) {
-        clientToServer.put(type.id().toString(), new Registration<>(type, codec, handler));
+        clientToServer.put(
+            type.id()
+                .toString(),
+            new Registration<>(type, codec, handler));
         channel(type);
     }
 
     private FMLEventChannel channel(CustomPacketPayload.Type<?> type) {
-        return channel(type.id().getResourceDomain());
+        return channel(
+            type.id()
+                .getResourceDomain());
     }
 
     private FMLEventChannel channel(String namespace) {
@@ -81,15 +89,22 @@ public final class ForgeNetworking implements Networking, NetworkRegistry {
 
     @SuppressWarnings("unchecked")
     private <T extends CustomPacketPayload> FMLProxyPacket encode(T payload, Map<String, Registration<?>> table) {
-        String id = payload.type().id().toString();
+        String id = payload.type()
+            .id()
+            .toString();
         Registration<T> registration = (Registration<T>) table.get(id);
         if (registration == null) {
             throw new IllegalStateException("Unregistered payload type " + id);
         }
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         buf.writeUtf(id);
-        registration.codec().encode(buf, payload);
-        return new FMLProxyPacket(buf, payload.type().id().getResourceDomain());
+        registration.codec()
+            .encode(buf, payload);
+        return new FMLProxyPacket(
+            buf,
+            payload.type()
+                .id()
+                .getResourceDomain());
     }
 
     @Override
@@ -101,9 +116,17 @@ public final class ForgeNetworking implements Networking, NetworkRegistry {
     @Override
     public void sendToServer(CustomPacketPayload payload) {
         FMLProxyPacket packet = encode(payload, clientToServer);
-        if (packet.payload().readableBytes() > MAX_CLIENT_TO_SERVER) {
-            throw new IllegalStateException("Payload " + payload.type().id() + " is "
-                + packet.payload().readableBytes() + " bytes; 1.7.10 allows " + MAX_CLIENT_TO_SERVER + " to the server");
+        if (packet.payload()
+            .readableBytes() > MAX_CLIENT_TO_SERVER) {
+            throw new IllegalStateException(
+                "Payload " + payload.type()
+                    .id()
+                    + " is "
+                    + packet.payload()
+                        .readableBytes()
+                    + " bytes; 1.7.10 allows "
+                    + MAX_CLIENT_TO_SERVER
+                    + " to the server");
         }
         channel(payload.type()).sendToServer(packet);
     }
@@ -118,10 +141,12 @@ public final class ForgeNetworking implements Networking, NetworkRegistry {
             LOGGER.warn("Ignoring unknown payload {} on channel {}", id, packet.channel());
             return null;
         }
-        T payload = registration.codec().decode(buf);
+        T payload = registration.codec()
+            .decode(buf);
         return () -> {
             try {
-                registration.handler().handle(payload, context);
+                registration.handler()
+                    .handle(payload, context);
             } catch (RuntimeException e) {
                 LOGGER.error("Error handling payload {}", id, e);
             }

@@ -1,6 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
+import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.lwjgl.input.Keyboard;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
@@ -11,20 +19,14 @@ import dev.ftb.mods.ftblibrary.client.gui.widget.TextField;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.Lazy;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
+import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.lwjgl.input.Keyboard;
-
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import static dev.ftb.mods.ftblibrary.util.TextComponentUtils.hotkeyTooltip;
+import dev.ftb.mods.ftblibrary.util.Lazy;
 
 public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButtonListScreen {
+
     private final Lazy<List<GroupData<G, E>>> groupData;
     private final Set<G> collapsed = new HashSet<>();
 
@@ -40,10 +42,16 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
 
         rebuildGroupData();
 
-        buttonExpandAll = new SimpleButton(topPanel, List.of(Component.translatable("gui.expand_all"), hotkeyTooltip("="), hotkeyTooltip("+")), Icons.EXPAND,
-                (widget, button) -> toggleAll(false));
-        buttonCollapseAll = new SimpleButton(topPanel, List.of(Component.translatable("gui.collapse_all"), hotkeyTooltip("-")), Icons.COLLAPSE,
-                (widget, button) -> toggleAll(true));
+        buttonExpandAll = new SimpleButton(
+            topPanel,
+            List.of(Component.translatable("gui.expand_all"), hotkeyTooltip("="), hotkeyTooltip("+")),
+            Icons.EXPAND,
+            (widget, button) -> toggleAll(false));
+        buttonCollapseAll = new SimpleButton(
+            topPanel,
+            List.of(Component.translatable("gui.collapse_all"), hotkeyTooltip("-")),
+            Icons.COLLAPSE,
+            (widget, button) -> toggleAll(true));
     }
 
     protected abstract List<GroupData<G, E>> buildGroupData();
@@ -51,10 +59,11 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
     protected final void rebuildGroupData() {
         groupData.invalidate();
         collapsed.clear();
-        groupData.get().stream()
-                .filter(GroupData::defaultedCollapsed)
-                .map(GroupData::group)
-                .forEach(collapsed::add);
+        groupData.get()
+            .stream()
+            .filter(GroupData::defaultedCollapsed)
+            .map(GroupData::group)
+            .forEach(collapsed::add);
     }
 
     protected final List<GroupData<G, E>> getGroupData() {
@@ -68,23 +77,24 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
     protected abstract RowPanel createRowPanel(Panel panel, E value);
 
     private void toggleAll(boolean collapsed) {
-        boolean allOpen = this.groupData.get().stream().noneMatch(g -> isCollapsed(g.group));
+        boolean allOpen = this.groupData.get()
+            .stream()
+            .noneMatch(g -> isCollapsed(g.group));
         // Don't try and re-render if everything is already open
         if (allOpen && !collapsed) {
             return;
         }
-        this.groupData.get().forEach(group -> setCollapsed(group.group(), collapsed));
+        this.groupData.get()
+            .forEach(group -> setCollapsed(group.group(), collapsed));
         scrollBar.setValue(0);
         getGui().refreshWidgets();
     }
 
     @Override
-    protected void doCancel() {
-    }
+    protected void doCancel() {}
 
     @Override
-    protected void doAccept() {
-    }
+    protected void doAccept() {}
 
     @Override
     public boolean onInit() {
@@ -138,10 +148,10 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
         }
     }
 
-    public record GroupData<G, E>(G group, boolean defaultedCollapsed, Component groupName, List<E> values) {
-    }
+    public record GroupData<G, E> (G group, boolean defaultedCollapsed, Component groupName, List<E> values) {}
 
     protected class CustomTopPanel extends TopPanel {
+
         private final TextField titleLabel = new TextField(this);
 
         @Override
@@ -150,7 +160,8 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
             titleLabel.addFlags(Theme.CENTERED_V);
             add(titleLabel);
 
-            if (groupData.get().size() > 1) {
+            if (groupData.get()
+                .size() > 1) {
                 add(buttonExpandAll);
                 add(buttonCollapseAll);
             }
@@ -159,7 +170,8 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
         @Override
         public void alignWidgets() {
             titleLabel.setPosAndSize(4, 0, titleLabel.width, height);
-            if (groupData.get().size() > 1) {
+            if (groupData.get()
+                .size() > 1) {
                 buttonExpandAll.setPos(width - 18, 2);
                 buttonCollapseAll.setPos(width - 38, 2);
             }
@@ -167,6 +179,7 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
     }
 
     protected class GroupButton extends Button {
+
         protected final G group;
         private final Component titleText;
         private final List<RowPanel> rowPanels;
@@ -201,7 +214,10 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
         public void setCollapsed(boolean collapsed) {
             AbstractGroupedButtonListScreen.this.setCollapsed(group, collapsed);
             boolean isCollapsed = isCollapsed();
-            setTitle(Component.literal(isCollapsed ? "▶ " : "▼ ").withStyle(isCollapsed ? ChatFormatting.RED : ChatFormatting.GREEN).append(titleText));
+            setTitle(
+                Component.literal(isCollapsed ? "▶ " : "▼ ")
+                    .withStyle(isCollapsed ? ChatFormatting.RED : ChatFormatting.GREEN)
+                    .append(titleText));
         }
 
         @Override
@@ -215,6 +231,7 @@ public abstract class AbstractGroupedButtonListScreen<G, E> extends AbstractButt
     }
 
     protected abstract class RowPanel extends Panel {
+
         protected final E value;
 
         public RowPanel(Panel panel, E value) {

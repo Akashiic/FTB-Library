@@ -1,18 +1,19 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
-import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
-import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
+import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
+import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class CheckBoxList extends Button {
+
     private final boolean radioButtonBehaviour;
     private final List<CheckBoxEntry> entries;
+
     public CheckBoxList(BaseScreen gui, boolean radioButtonBehaviour) {
         super(gui);
         setSize(10, 2);
@@ -25,8 +26,7 @@ public class CheckBoxList extends Button {
     }
 
     @Override
-    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     public void drawCheckboxBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
         theme.drawCheckboxBackground(graphics, x, y, w, h, radioButtonBehaviour);
@@ -38,7 +38,11 @@ public class CheckBoxList extends Button {
 
     public void addBox(CheckBoxEntry checkBox) {
         entries.add(checkBox);
-        setWidth(Math.max(width, getGui().getTheme().getStringWidth(checkBox.name)));
+        setWidth(
+            Math.max(
+                width,
+                getGui().getTheme()
+                    .getStringWidth(checkBox.name)));
         setHeight(height + 11);
     }
 
@@ -59,13 +63,13 @@ public class CheckBoxList extends Button {
         var i = y / 11;
 
         if (i >= 0 && i < entries.size()) {
-            entries.get(i).onClicked(button, i);
+            entries.get(i)
+                .onClicked(button, i);
         }
     }
 
     @Override
-    public void addMouseOverText(TooltipList list) {
-    }
+    public void addMouseOverText(TooltipList list) {}
 
     @Override
     public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
@@ -81,6 +85,7 @@ public class CheckBoxList extends Button {
     }
 
     public static class CheckBoxEntry {
+
         private final String name;
         private final CheckBoxList checkBoxList;
         private int index = 0;
@@ -95,8 +100,7 @@ public class CheckBoxList extends Button {
             checkBoxList.playClickSound();
         }
 
-        public void addMouseOverText(List<String> list) {
-        }
+        public void addMouseOverText(List<String> list) {}
 
         public CheckBoxEntry select(int index) {
             if (checkBoxList.radioButtonBehaviour) {
@@ -128,7 +132,6 @@ public class CheckBoxList extends Button {
             return index;
         }
 
-        public void onValueChanged() {
-        }
+        public void onValueChanged() {}
     }
 }

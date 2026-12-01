@@ -1,12 +1,13 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import java.util.List;
+
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 
-import java.util.List;
-
 public class BooleanValue extends BaseValue<Boolean> {
+
     BooleanValue(Config parent, String key, boolean defaultValue) {
         super(parent, key, defaultValue);
     }

@@ -30,13 +30,14 @@ public final class ResourceKey<T> {
 
     @SuppressWarnings("unchecked")
     public static <T> ResourceKey<T> create(ResourceKey<? extends Registry<T>> registry, ResourceLocation id) {
-        return (ResourceKey<T>) VALUES.computeIfAbsent(registry.identifier + " / " + id,
-            k -> new ResourceKey<>(registry.identifier, id));
+        return (ResourceKey<T>) VALUES
+            .computeIfAbsent(registry.identifier + " / " + id, k -> new ResourceKey<>(registry.identifier, id));
     }
 
     @SuppressWarnings("unchecked")
     public static <T> ResourceKey<Registry<T>> createRegistryKey(ResourceLocation id) {
-        return (ResourceKey<Registry<T>>) VALUES.computeIfAbsent("minecraft:root / " + id,
+        return (ResourceKey<Registry<T>>) VALUES.computeIfAbsent(
+            "minecraft:root / " + id,
             k -> new ResourceKey<>(new ResourceLocation("minecraft", "root"), id));
     }
 
@@ -67,7 +68,7 @@ public final class ResourceKey<T> {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof ResourceKey<?> other && registryName.equals(other.registryName)
+        return this == o || (o instanceof ResourceKey<?>other && registryName.equals(other.registryName)
             && identifier.equals(other.identifier));
     }
 
@@ -82,5 +83,6 @@ public final class ResourceKey<T> {
     }
 
     /** Type tag for registry keys, as modern {@code Registry<T>}; 1.7.10 has no such registries. */
-    public interface Registry<T> {}
+    public interface Registry<T> {
+    }
 }

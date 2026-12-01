@@ -6,6 +6,7 @@ import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 public enum EntityImageIconRenderer implements IconRenderer<EntityImageIcon> {
+
     INSTANCE;
 
     @Override
@@ -24,14 +25,24 @@ public enum EntityImageIconRenderer implements IconRenderer<EntityImageIcon> {
 
         IconHelper.renderIcon(colorize(icon, icon.getMainIcon()), graphics, 0, 0, (int) drawWidth, (int) drawHeight);
 
-        icon.children().forEach(pair -> {
-            Icon<?> subIcon = colorize(icon, pair.getLeft());
-            EntityImageIcon.ChildIconData child = pair.getRight();
-            pose.pushMatrix();
-            child.offset().ifPresent(offset -> pose.translate(offset.x(), offset.y()));
-            IconHelper.renderIcon(subIcon, graphics, 0, 0, child.slice().width(), child.slice().height());
-            pose.popMatrix();
-        });
+        icon.children()
+            .forEach(pair -> {
+                Icon<?> subIcon = colorize(icon, pair.getLeft());
+                EntityImageIcon.ChildIconData child = pair.getRight();
+                pose.pushMatrix();
+                child.offset()
+                    .ifPresent(offset -> pose.translate(offset.x(), offset.y()));
+                IconHelper.renderIcon(
+                    subIcon,
+                    graphics,
+                    0,
+                    0,
+                    child.slice()
+                        .width(),
+                    child.slice()
+                        .height());
+                pose.popMatrix();
+            });
 
         pose.popMatrix();
     }

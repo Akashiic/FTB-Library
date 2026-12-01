@@ -3,6 +3,7 @@ package dev.ftb.mods.ftblibrary.client.gui;
 import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
 
 public interface IScreenWrapper extends IOpenableScreen {
+
     BaseScreen getGui();
 
     @Override

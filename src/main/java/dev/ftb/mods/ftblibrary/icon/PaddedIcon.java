@@ -2,10 +2,12 @@ package dev.ftb.mods.ftblibrary.icon;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.PaddedIconRenderer;
 
 public class PaddedIcon extends IconWithParent<PaddedIcon> {
+
     private final int padding;
 
     public PaddedIcon(Icon<?> parent, int padding) {

@@ -3,11 +3,12 @@ package dev.ftb.mods.ftblibrary.client.gui.widget;
 import dev.ftb.mods.ftblibrary.client.gui.WidgetType;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class ContextButton extends Button {
+
     public final ContextMenuItem item;
     private final boolean hasIcons;
 
@@ -15,7 +16,11 @@ public class ContextButton extends Button {
         super(panel, item.getTitle(), item.getIcon());
         this.hasIcons = hasIcons;
         this.item = item;
-        setSize(panel.getGui().getTheme().getStringWidth(item.getTitle()) + (hasIcons ? 14 : 4), 12);
+        setSize(
+            panel.getGui()
+                .getTheme()
+                .getStringWidth(item.getTitle()) + (hasIcons ? 14 : 4),
+            12);
     }
 
     @Override
@@ -26,7 +31,7 @@ public class ContextButton extends Button {
     @Override
     public WidgetType getWidgetType() {
         if (!item.isClickable()) {
-            return WidgetType.NORMAL;  // no hovered highlighting
+            return WidgetType.NORMAL; // no hovered highlighting
         }
 
         return item.isEnabled() ? super.getWidgetType() : WidgetType.DISABLED;
@@ -53,10 +58,15 @@ public class ContextButton extends Button {
             playClickSound();
         }
 
-        if (item.getYesNoText().getString().isEmpty()) {
+        if (item.getYesNoText()
+            .getString()
+            .isEmpty()) {
             item.onClicked(ContextButton.this, parent, button);
         } else {
-            getGui().openYesNo(item.getYesNoText(), Component.literal(""), () -> item.onClicked(ContextButton.this, parent, button));
+            getGui().openYesNo(
+                item.getYesNoText(),
+                Component.literal(""),
+                () -> item.onClicked(ContextButton.this, parent, button));
         }
     }
 

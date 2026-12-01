@@ -1,20 +1,22 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.List;
+import java.util.function.Consumer;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.function.Consumer;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class ContextMenuItem implements Comparable<ContextMenuItem> {
-    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), b -> {
-    }) {
+
+    public static final ContextMenuItem SEPARATOR = new ContextMenuItem(Component.empty(), Icon.empty(), b -> {}) {
+
         @Override
         public Widget createWidget(ContextMenu panel) {
             return new ContextMenu.CSeparator(panel);
@@ -42,11 +44,14 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
     public static ContextMenuItem subMenu(Component title, Icon<?> icon, List<ContextMenuItem> subItems) {
         return new ContextMenuItem(title, icon, button -> {
             ContextMenu subMenu = new ContextMenu(button.getParent(), subItems);
-            button.getGui().openContextMenu(subMenu);
+            button.getGui()
+                .openContextMenu(subMenu);
             // work out the position in absolute screen coordinates (flipping to the left, and sliding up, if it
             // wouldn't fit), then convert to the coordinates the submenu uses, which are relative to its parent
-            int screenW = button.getWindow().getGuiScaledWidth();
-            int screenH = button.getWindow().getGuiScaledHeight();
+            int screenW = button.getWindow()
+                .getGuiScaledWidth();
+            int screenH = button.getWindow()
+                .getGuiScaledHeight();
             int absX = button.getX() + button.width;
             if (absX + subMenu.width > screenW) {
                 absX = button.getX() - subMenu.width;
@@ -63,8 +68,7 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
         return SEPARATOR;
     }
 
-    public void addMouseOverText(TooltipList list) {
-    }
+    public void addMouseOverText(TooltipList list) {}
 
     public void drawIcon(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
         IconHelper.renderIcon(getIcon(), graphics, x, y, w, h);
@@ -111,12 +115,16 @@ public class ContextMenuItem implements Comparable<ContextMenuItem> {
 
     @Override
     public int compareTo(ContextMenuItem o) {
-        return getTitle().getString().compareToIgnoreCase(o.getTitle().getString());
+        return getTitle().getString()
+            .compareToIgnoreCase(
+                o.getTitle()
+                    .getString());
     }
 
     public void onClicked(Button button, Panel panel, MouseButton mouseButton) {
         if (closeMenu) {
-            panel.getGui().closeContextMenu();
+            panel.getGui()
+                .closeContextMenu();
         }
 
         if (callback != null) {

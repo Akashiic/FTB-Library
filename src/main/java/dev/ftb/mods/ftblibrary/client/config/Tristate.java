@@ -1,24 +1,32 @@
 package dev.ftb.mods.ftblibrary.client.config;
 
+import net.minecraft.nbt.NBTTagCompound;
+
 import de.marhali.json5.Json5Object;
 import de.marhali.json5.Json5Primitive;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import net.minecraft.nbt.NBTTagCompound;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.world.InteractionResult;
+import dev.ftb.mods.ftblibrary.util.NameMap;
 
 public enum Tristate {
-    FALSE("false", "false", InteractionResult.FAIL, Color4I.rgb(0xD52834), Color4I.rgb(0x991A24),1, Icons.CANCEL),
-    TRUE("true", "true", InteractionResult.SUCCESS, Color4I.rgb(0x33AA33), Color4I.rgb(0x158015),0, Icons.ACCEPT),
-    DEFAULT("default", "Default", InteractionResult.PASS, Color4I.rgb(0x0094FF), Color4I.rgb(0x0065A0), 2, Icons.REMOVE_GRAY);
+
+    FALSE("false", "false", InteractionResult.FAIL, Color4I.rgb(0xD52834), Color4I.rgb(0x991A24), 1, Icons.CANCEL),
+    TRUE("true", "true", InteractionResult.SUCCESS, Color4I.rgb(0x33AA33), Color4I.rgb(0x158015), 0, Icons.ACCEPT),
+    DEFAULT("default", "Default", InteractionResult.PASS, Color4I.rgb(0x0094FF), Color4I.rgb(0x0065A0), 2,
+        Icons.REMOVE_GRAY);
 
     public static final Tristate[] VALUES = values();
-    public static final NameMap<Tristate> NAME_MAP = NameMap.of(DEFAULT, VALUES).id(v -> v.name).name(v -> Component.literal(v.displayName)).color(v -> v.colorHi).icon(v -> v.icon).create();
+    public static final NameMap<Tristate> NAME_MAP = NameMap.of(DEFAULT, VALUES)
+        .id(v -> v.name)
+        .name(v -> Component.literal(v.displayName))
+        .color(v -> v.colorHi)
+        .icon(v -> v.icon)
+        .create();
     public final String name;
     public final String displayName;
     public final InteractionResult result;
@@ -27,7 +35,8 @@ public enum Tristate {
     public final Icon<?> icon;
     private final int opposite;
 
-    Tristate(String name, String displayName, InteractionResult result, Color4I colorHi, Color4I colorLo, int opposite, Icon<?> icon) {
+    Tristate(String name, String displayName, InteractionResult result, Color4I colorHi, Color4I colorLo, int opposite,
+        Icon<?> icon) {
         this.name = name;
         this.displayName = displayName;
         this.result = result;
@@ -38,9 +47,8 @@ public enum Tristate {
     }
 
     public static Tristate read(Json5Object json, String key) {
-        return json.get(key) instanceof Json5Primitive p && p.isBoolean() ?
-                Tristate.ofBoolean(p.getAsBoolean()) :
-                DEFAULT;
+        return json.get(key) instanceof Json5Primitive p && p.isBoolean() ? Tristate.ofBoolean(p.getAsBoolean())
+            : DEFAULT;
     }
 
     public static Tristate read(NBTTagCompound nbt, String key) {

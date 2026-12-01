@@ -1,10 +1,11 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import dev.ftb.mods.ftblibrary.modern.util.Mth;
-
 import java.util.function.Predicate;
 
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
+
 public class IntTextBox extends TextBox {
+
     // note: empty text and text with only '-' need to be allowed so numbers can be typed (treat as 0)
     private static final Predicate<String> IS_NUMBER = s -> s.matches("^-?[0-9]*$");
 

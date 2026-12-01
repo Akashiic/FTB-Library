@@ -1,8 +1,13 @@
 package dev.ftb.mods.ftblibrary.math;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
 
 public class Bits {
+
     private static final int MAX_BYTE = 0xFF;
     private static final int MAX_SHORT = 0xFFFF;
     private static final long MAX_INT = 0xFFFFFFFFL;
@@ -33,7 +38,7 @@ public class Bits {
         }
     }
 
-    //Int
+    // Int
     public static long intsToLong(int a, int b) {
         return (((long) a) << 32) | (b & MAX_INT);
     }
@@ -46,7 +51,7 @@ public class Bits {
         return (int) l;
     }
 
-    //Short
+    // Short
     public static int shortsToInt(int a, int b) {
         return ((short) a << 16) | ((short) b & MAX_SHORT);
     }
@@ -59,7 +64,7 @@ public class Bits {
         return (short) (i & MAX_SHORT);
     }
 
-    //Byte
+    // Byte
     public static short bytesToShort(int a, int b) {
         return (short) (((a & MAX_BYTE) << 8) | (b & MAX_BYTE));
     }
@@ -89,7 +94,13 @@ public class Bits {
     }
 
     public static long toLong(byte[] b, int off) {
-        return (((long) b[off] << 56) + ((long) (b[off + 1] & MAX_BYTE) << 48) + ((long) (b[off + 2] & MAX_BYTE) << 40) + ((long) (b[off + 3] & MAX_BYTE) << 32) + ((long) (b[off + 4] & MAX_BYTE) << 24) + ((b[off + 5] & MAX_BYTE) << 16) + ((b[off + 6] & MAX_BYTE) << 8) + ((b[off + 7] & MAX_BYTE)));
+        return (((long) b[off] << 56) + ((long) (b[off + 1] & MAX_BYTE) << 48)
+            + ((long) (b[off + 2] & MAX_BYTE) << 40)
+            + ((long) (b[off + 3] & MAX_BYTE) << 32)
+            + ((long) (b[off + 4] & MAX_BYTE) << 24)
+            + ((b[off + 5] & MAX_BYTE) << 16)
+            + ((b[off + 6] & MAX_BYTE) << 8)
+            + ((b[off + 7] & MAX_BYTE)));
     }
 
     public static UUID toUUID(byte[] b, int off) {

@@ -1,13 +1,14 @@
 package dev.ftb.mods.ftblibrary.util;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class TooltipList {
+
     private final List<Component> lines = new ArrayList<>();
     public int backgroundColor = 0xC0100010;
     public int borderColorStart = 0x505000FF;
@@ -47,15 +48,21 @@ public class TooltipList {
     }
 
     public void styledString(String text, Style style) {
-        add(Component.literal(text).withStyle(style));
+        add(
+            Component.literal(text)
+                .withStyle(style));
     }
 
     public void styledString(String text, ChatFormatting color) {
-        add(Component.literal(text).withStyle(color));
+        add(
+            Component.literal(text)
+                .withStyle(color));
     }
 
     public void styledTranslate(String key, Style style, Object... objects) {
-        add(Component.translatable(key, objects).withStyle(style));
+        add(
+            Component.translatable(key, objects)
+                .withStyle(style));
     }
 
     public void string(String text) {

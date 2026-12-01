@@ -12,7 +12,8 @@ public record KeyMappingConfig(String id, KeyMapping.Category category, int code
 
     public String translationKey() {
         return "key." + category.id()
-            .getResourceDomain() + "."
+            .getResourceDomain()
+            + "."
             + category.id()
                 .getResourcePath()
             + "."

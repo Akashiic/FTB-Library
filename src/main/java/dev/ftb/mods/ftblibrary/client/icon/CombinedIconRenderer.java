@@ -4,6 +4,7 @@ import dev.ftb.mods.ftblibrary.icon.CombinedIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 public enum CombinedIconRenderer implements IconRenderer<CombinedIcon> {
+
     INSTANCE;
 
     @Override

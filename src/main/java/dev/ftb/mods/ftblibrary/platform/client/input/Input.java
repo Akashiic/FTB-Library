@@ -10,7 +10,7 @@ public interface Input {
 
     KeyMapping createKeyMapping(KeyMappingConfig config);
 
-    Component getKeyMappingDisplayName(KeyMapping keyMapping);
+    Component getKeyMappingDisplayName(net.minecraft.client.settings.KeyBinding keyMapping);
 
     /** 1.7.10 key bindings have no modifiers: a match is the same key code. */
     boolean matches(KeyMapping mapping, int keyCode);

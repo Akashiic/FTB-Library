@@ -4,11 +4,11 @@ import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public class LoadingScreen extends BaseScreen {
+
     private boolean startedLoading = false;
     private boolean isLoading = true;
     private Component[] title;
@@ -22,12 +22,11 @@ public class LoadingScreen extends BaseScreen {
 
     public LoadingScreen(Component t) {
         setSize(128, 128);
-        title = new Component[]{t};
+        title = new Component[] { t };
     }
 
     @Override
-    public void addWidgets() {
-    }
+    public void addWidgets() {}
 
     @Override
     public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
@@ -99,13 +98,11 @@ public class LoadingScreen extends BaseScreen {
         isLoading = false;
     }
 
-    public void startLoading() {
-    }
+    public void startLoading() {}
 
     public synchronized boolean isLoading() {
         return isLoading;
     }
 
-    public void finishLoading() {
-    }
+    public void finishLoading() {}
 }

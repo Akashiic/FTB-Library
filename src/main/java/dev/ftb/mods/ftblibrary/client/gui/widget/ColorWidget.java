@@ -1,13 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import org.jspecify.annotations.Nullable;
-
 
 public class ColorWidget extends Widget {
+
     public final Color4I color;
     public Color4I mouseOverColor;
 
@@ -19,6 +20,7 @@ public class ColorWidget extends Widget {
 
     @Override
     public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-        IconHelper.renderIcon(((mouseOverColor != null && isMouseOver()) ? mouseOverColor : color), graphics, x, y, w, h);
+        IconHelper
+            .renderIcon(((mouseOverColor != null && isMouseOver()) ? mouseOverColor : color), graphics, x, y, w, h);
     }
 }

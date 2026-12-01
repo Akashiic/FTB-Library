@@ -1,5 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.MismatchingParentPanelException;
@@ -10,21 +19,14 @@ import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public abstract class Panel extends Widget {
+
     protected final List<Widget> widgets;
 
     private double scrollX = 0, scrollY = 0;
@@ -118,8 +120,10 @@ public abstract class Panel extends Widget {
     public final int align(WidgetLayout layout) {
         contentWidth = contentHeight = -1;
         int res = layout.align(this);
-        contentHeightExtra = layout.getLayoutPadding().vertical();
-        contentWidthExtra = layout.getLayoutPadding().horizontal();
+        contentHeightExtra = layout.getLayoutPadding()
+            .vertical();
+        contentWidthExtra = layout.getLayoutPadding()
+            .horizontal();
         return res;
     }
 
@@ -215,22 +219,27 @@ public abstract class Panel extends Widget {
         }
 
         doWithScrollOffset(() -> {
-            var byLayer = widgets.stream().filter(Widget::shouldDraw)
-                    .collect(Collectors.groupingBy(Widget::getDrawLayer, () -> new EnumMap<>(DrawLayer.class), Collectors.toList()));
+            var byLayer = widgets.stream()
+                .filter(Widget::shouldDraw)
+                .collect(
+                    Collectors
+                        .groupingBy(Widget::getDrawLayer, () -> new EnumMap<>(DrawLayer.class), Collectors.toList()));
 
-            byLayer.getOrDefault(DrawLayer.BACKGROUND, List.of()).forEach(widget -> {
-                if (widget.shouldRenderInLayer(DrawLayer.BACKGROUND, x, y, w, h)) {
-                    drawWidget(graphics, theme, widget, x + offsetX, y + offsetY, w, h);
-                }
-            });
+            byLayer.getOrDefault(DrawLayer.BACKGROUND, List.of())
+                .forEach(widget -> {
+                    if (widget.shouldRenderInLayer(DrawLayer.BACKGROUND, x, y, w, h)) {
+                        drawWidget(graphics, theme, widget, x + offsetX, y + offsetY, w, h);
+                    }
+                });
 
             drawOffsetBackground(graphics, theme, x + offsetX, y + offsetY, w, h);
 
-            byLayer.getOrDefault(DrawLayer.FOREGROUND, List.of()).forEach(widget -> {
-                if (widget.shouldRenderInLayer(DrawLayer.FOREGROUND, x, y, w, h)) {
-                    drawWidget(graphics, theme, widget, x + offsetX, y + offsetY, w, h);
-                }
-            });
+            byLayer.getOrDefault(DrawLayer.FOREGROUND, List.of())
+                .forEach(widget -> {
+                    if (widget.shouldRenderInLayer(DrawLayer.FOREGROUND, x, y, w, h)) {
+                        drawWidget(graphics, theme, widget, x + offsetX, y + offsetY, w, h);
+                    }
+                });
         });
 
         if (renderInside) {
@@ -238,11 +247,9 @@ public abstract class Panel extends Widget {
         }
     }
 
-    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
-    public void drawOffsetBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void drawOffsetBackground(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     public void drawWidget(GuiGraphics graphics, Theme theme, Widget widget, int x, int y, int w, int h) {
         var wx = widget.getX();
@@ -288,7 +295,9 @@ public abstract class Panel extends Widget {
                         widget.addMouseOverText(list);
 
                         if (Theme.renderDebugBoxes) {
-                            list.styledString(widget + "#" + (i + 1) + ": " + widget.width + "x" + widget.height, ChatFormatting.DARK_GRAY);
+                            list.styledString(
+                                widget + "#" + (i + 1) + ": " + widget.width + "x" + widget.height,
+                                ChatFormatting.DARK_GRAY);
                         }
                     }
                 }
@@ -393,7 +402,8 @@ public abstract class Panel extends Widget {
             return false;
         }
 
-        // If the user is pressing shift, we'll always attempt to scroll horizontally, otherwise we'll just blindly apply both directions
+        // If the user is pressing shift, we'll always attempt to scroll horizontally, otherwise we'll just blindly
+        // apply both directions
         if (isShiftKeyDown()) {
             var scrollAmount = -getScrollStep() * directionlessDelta;
             return movePanelScroll(scrollAmount, 0);

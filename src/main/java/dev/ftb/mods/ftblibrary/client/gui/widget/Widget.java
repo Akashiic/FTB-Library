@@ -1,6 +1,14 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-import dev.ftb.mods.ftblibrary.modern.client.Window;
+import java.util.Optional;
+
+import net.minecraft.client.gui.GuiScreen;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
 import dev.ftb.mods.ftblibrary.client.gui.CursorType;
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.client.gui.IScreenWrapper;
@@ -9,22 +17,16 @@ import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.util.PositionedIngredient;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
-import net.minecraft.client.Minecraft;
+import dev.ftb.mods.ftblibrary.modern.client.Window;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.PlainTextContents;
 import dev.ftb.mods.ftblibrary.modern.sounds.SoundEvents;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-import net.minecraft.client.gui.GuiScreen;
-
-import java.util.Optional;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class Widget implements IScreenWrapper, Comparable<Widget> {
+
     protected final Panel parent;
 
     public int posX, posY, width, height;
@@ -184,8 +186,7 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         return isEnabled() && isMouseOver();
     }
 
-    public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {
-    }
+    public void draw(GuiGraphics graphics, Theme theme, int x, int y, int w, int h) {}
 
     public boolean mousePressed(MouseButton button) {
         return false;
@@ -195,8 +196,7 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         return false;
     }
 
-    public void mouseReleased(MouseButton button) {
-    }
+    public void mouseReleased(MouseButton button) {}
 
     /**
      * @deprecated use {@link #mouseScrolled(double, double, double, double)} instead
@@ -273,13 +273,11 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
     }
 
     final boolean shouldRenderInLayer(DrawLayer layer, int x, int y, int w, int h) {
-        return getDrawLayer() == layer
-                && shouldDraw()
-                && (!parent.getOnlyRenderWidgetsInside() || collidesWith(x, y, w, h));
+        return getDrawLayer() == layer && shouldDraw()
+            && (!parent.getOnlyRenderWidgetsInside() || collidesWith(x, y, w, h));
     }
 
-    public void onClosed() {
-    }
+    public void onClosed() {}
 
     public Optional<PositionedIngredient> getIngredientUnderMouse() {
         return Optional.empty();
@@ -289,17 +287,16 @@ public class Widget implements IScreenWrapper, Comparable<Widget> {
         return false;
     }
 
-    public void acceptGhostIngredient(Object ingredient) {
-    }
+    public void acceptGhostIngredient(Object ingredient) {}
 
-    public void tick() {
-    }
+    public void tick() {}
 
     public String toString() {
         var s = getClass().getSimpleName();
 
         if (s.isEmpty()) {
-            s = getClass().getSuperclass().getSimpleName();
+            s = getClass().getSuperclass()
+                .getSimpleName();
         }
 
         return s;

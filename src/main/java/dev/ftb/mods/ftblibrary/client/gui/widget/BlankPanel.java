@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-
 public class BlankPanel extends Panel {
+
     private final String id;
 
     public BlankPanel(Panel panel) {
@@ -14,16 +14,13 @@ public class BlankPanel extends Panel {
     }
 
     @Override
-    public void clearWidgets() {
-    }
+    public void clearWidgets() {}
 
     @Override
-    public void addWidgets() {
-    }
+    public void addWidgets() {}
 
     @Override
-    public void alignWidgets() {
-    }
+    public void alignWidgets() {}
 
     @Override
     public String toString() {

@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.util;
 
 public class TimeUtils {
+
     public static String getTimeString(long millis) {
         var neg = false;
         if (millis < 0L) {
@@ -42,7 +43,7 @@ public class TimeUtils {
                 sb.append('0');
             }
             sb.append(h);
-            //sb.append("h ");
+            // sb.append("h ");
             sb.append(':');
         }
 
@@ -50,13 +51,13 @@ public class TimeUtils {
             sb.append('0');
         }
         sb.append(m);
-        //sb.append("m ");
+        // sb.append("m ");
         sb.append(':');
         if (s < 10) {
             sb.append('0');
         }
         sb.append(s);
-        //sb.append('s');
+        // sb.append('s');
 
         return sb.toString();
     }

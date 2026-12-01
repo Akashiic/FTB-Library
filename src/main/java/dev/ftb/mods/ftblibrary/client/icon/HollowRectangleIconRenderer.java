@@ -5,6 +5,7 @@ import dev.ftb.mods.ftblibrary.icon.HollowRectangleIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 public enum HollowRectangleIconRenderer implements IconRenderer<HollowRectangleIcon> {
+
     INSTANCE;
 
     @Override

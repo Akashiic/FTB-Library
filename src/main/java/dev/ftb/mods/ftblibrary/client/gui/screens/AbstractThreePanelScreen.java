@@ -1,18 +1,25 @@
 package dev.ftb.mods.ftblibrary.client.gui.screens;
 
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import com.mojang.datafixers.util.Pair;
+
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.theme.Theme;
 import dev.ftb.mods.ftblibrary.client.gui.theme.ThemeManager;
-import dev.ftb.mods.ftblibrary.client.gui.widget.*;
+import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
+import dev.ftb.mods.ftblibrary.client.gui.widget.LowerButtonPanel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.PanelScrollBar;
+import dev.ftb.mods.ftblibrary.client.gui.widget.ScrollBar;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleButton;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icons;
+import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScreen {
+
     public static final Pair<Integer, Integer> NO_INSET = Pair.of(0, 0);
     protected static final int BOTTOM_PANEL_H = 25;
     private static final int SCROLLBAR_WIDTH = 12;
@@ -55,8 +62,11 @@ public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScre
         var inset = mainPanelInset();
         int bottomPanelHeight = showBottomPanel ? getBottomPanelHeight() + inset.getSecond() : 0;
 
-        mainPanel.setPosAndSize(inset.getFirst(), topPanelHeight + inset.getSecond(),
-                width - inset.getFirst() * 2, height - topPanelHeight - inset.getSecond() * 2 - bottomPanelHeight);
+        mainPanel.setPosAndSize(
+            inset.getFirst(),
+            topPanelHeight + inset.getSecond(),
+            width - inset.getFirst() * 2,
+            height - topPanelHeight - inset.getSecond() * 2 - bottomPanelHeight);
         mainPanel.alignWidgets();
 
         if (showBottomPanel) {
@@ -65,7 +75,11 @@ public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScre
         }
 
         if (showScrollBar) {
-            scrollBar.setPosAndSize(mainPanel.getPosX() + mainPanel.getWidth() - getScrollbarWidth(), mainPanel.getPosY(), getScrollbarWidth(), mainPanel.getHeight());
+            scrollBar.setPosAndSize(
+                mainPanel.getPosX() + mainPanel.getWidth() - getScrollbarWidth(),
+                mainPanel.getPosY(),
+                getScrollbarWidth(),
+                mainPanel.getHeight());
         }
     }
 
@@ -80,7 +94,8 @@ public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScre
         super.tick();
 
         int prevWidth = mainPanel.width;
-        int newWidth = (showScrollBar && scrollBar.shouldDraw() ? getGui().width - getScrollbarWidth() - 2 : getGui().width) - mainPanelInset().getFirst() * 2;
+        int newWidth = (showScrollBar && scrollBar.shouldDraw() ? getGui().width - getScrollbarWidth() - 2
+            : getGui().width) - mainPanelInset().getFirst() * 2;
         if (prevWidth != newWidth) {
             mainPanel.setWidth(newWidth);
             mainPanel.alignWidgets();
@@ -91,12 +106,14 @@ public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScre
     public boolean keyPressed(Key event) {
         if (super.keyPressed(event)) {
             return true;
-        } else if ((event.is(InputConstants.KEY_RETURN) || event.is(InputConstants.KEY_NUMPADENTER)) && event.modifiers().shift()) {
-            this.doAccept();
-            return true;
-        } else {
-            return false;
-        }
+        } else
+            if ((event.is(InputConstants.KEY_RETURN) || event.is(InputConstants.KEY_NUMPADENTER)) && event.modifiers()
+                .shift()) {
+                    this.doAccept();
+                    return true;
+                } else {
+                    return false;
+                }
     }
 
     protected abstract void doCancel();
@@ -144,12 +161,17 @@ public abstract class AbstractThreePanelScreen<T extends Panel> extends BaseScre
     }
 
     protected class TopPanel extends Panel {
+
         private final SimpleButton closeButton;
 
         public TopPanel() {
             super(AbstractThreePanelScreen.this);
 
-            closeButton = new SimpleButton(this, Component.translatable("gui.close"), Icons.CANCEL, (btn, mb) -> doCancel());
+            closeButton = new SimpleButton(
+                this,
+                Component.translatable("gui.close"),
+                Icons.CANCEL,
+                (btn, mb) -> doCancel());
         }
 
         @Override

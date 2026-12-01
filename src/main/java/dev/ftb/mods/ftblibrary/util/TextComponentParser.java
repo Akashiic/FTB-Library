@@ -1,48 +1,49 @@
 package dev.ftb.mods.ftblibrary.util;
 
-import dev.ftb.mods.ftblibrary.util.text.RainbowTextColor;
-import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
+import java.util.function.Function;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
+import dev.ftb.mods.ftblibrary.modern.network.chat.PlainTextContents;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
 import dev.ftb.mods.ftblibrary.modern.network.chat.TextColor;
-import dev.ftb.mods.ftblibrary.modern.network.chat.PlainTextContents;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.jspecify.annotations.Nullable;
-
-import java.util.function.Function;
-
+import dev.ftb.mods.ftblibrary.util.text.RainbowTextColor;
+import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
 
 public class TextComponentParser {
-    public static final Char2ObjectOpenHashMap<ChatFormatting> CODE_TO_FORMATTING = Util.make(new Char2ObjectOpenHashMap<>(), map -> {
-        map.put('0', ChatFormatting.BLACK);
-        map.put('1', ChatFormatting.DARK_BLUE);
-        map.put('2', ChatFormatting.DARK_GREEN);
-        map.put('3', ChatFormatting.DARK_AQUA);
-        map.put('4', ChatFormatting.DARK_RED);
-        map.put('5', ChatFormatting.DARK_PURPLE);
-        map.put('6', ChatFormatting.GOLD);
-        map.put('7', ChatFormatting.GRAY);
-        map.put('8', ChatFormatting.DARK_GRAY);
-        map.put('9', ChatFormatting.BLUE);
-        map.put('a', ChatFormatting.GREEN);
-        map.put('b', ChatFormatting.AQUA);
-        map.put('c', ChatFormatting.RED);
-        map.put('d', ChatFormatting.LIGHT_PURPLE);
-        map.put('e', ChatFormatting.YELLOW);
-        map.put('f', ChatFormatting.WHITE);
-        map.put('k', ChatFormatting.OBFUSCATED);
-        map.put('l', ChatFormatting.BOLD);
-        map.put('m', ChatFormatting.STRIKETHROUGH);
-        map.put('n', ChatFormatting.UNDERLINE);
-        map.put('o', ChatFormatting.ITALIC);
-        map.put('r', ChatFormatting.RESET);
-    });
 
-    public static final Char2ObjectOpenHashMap<TextColor> SPECIAL_COLOR_CODES = Util.make(new Char2ObjectOpenHashMap<>(), map -> {
-        map.put('z', RainbowTextColor.INSTANCE);
-    });
+    public static final Char2ObjectOpenHashMap<ChatFormatting> CODE_TO_FORMATTING = Util
+        .make(new Char2ObjectOpenHashMap<>(), map -> {
+            map.put('0', ChatFormatting.BLACK);
+            map.put('1', ChatFormatting.DARK_BLUE);
+            map.put('2', ChatFormatting.DARK_GREEN);
+            map.put('3', ChatFormatting.DARK_AQUA);
+            map.put('4', ChatFormatting.DARK_RED);
+            map.put('5', ChatFormatting.DARK_PURPLE);
+            map.put('6', ChatFormatting.GOLD);
+            map.put('7', ChatFormatting.GRAY);
+            map.put('8', ChatFormatting.DARK_GRAY);
+            map.put('9', ChatFormatting.BLUE);
+            map.put('a', ChatFormatting.GREEN);
+            map.put('b', ChatFormatting.AQUA);
+            map.put('c', ChatFormatting.RED);
+            map.put('d', ChatFormatting.LIGHT_PURPLE);
+            map.put('e', ChatFormatting.YELLOW);
+            map.put('f', ChatFormatting.WHITE);
+            map.put('k', ChatFormatting.OBFUSCATED);
+            map.put('l', ChatFormatting.BOLD);
+            map.put('m', ChatFormatting.STRIKETHROUGH);
+            map.put('n', ChatFormatting.UNDERLINE);
+            map.put('o', ChatFormatting.ITALIC);
+            map.put('r', ChatFormatting.RESET);
+        });
+
+    public static final Char2ObjectOpenHashMap<TextColor> SPECIAL_COLOR_CODES = Util
+        .make(new Char2ObjectOpenHashMap<>(), map -> { map.put('z', RainbowTextColor.INSTANCE); });
 
     private final String text;
     private final Function<String, Component> substitutes;
@@ -62,8 +63,12 @@ public class TextComponentParser {
             return c;
         }
 
-        while (c.getContents() == PlainTextContents.EMPTY && c.getStyle().equals(Style.EMPTY) && c.getSiblings().size() == 1) {
-            c = c.getSiblings().get(0);
+        while (c.getContents() == PlainTextContents.EMPTY && c.getStyle()
+            .equals(Style.EMPTY)
+            && c.getSiblings()
+                .size() == 1) {
+            c = c.getSiblings()
+                .get(0);
         }
 
         return c;
@@ -73,9 +78,11 @@ public class TextComponentParser {
         try {
             return new TextComponentParser(text, substitutes).parse();
         } catch (BadFormatException ex) {
-            return Component.literal(ex.getMessage()).withStyle(ChatFormatting.RED);
+            return Component.literal(ex.getMessage())
+                .withStyle(ChatFormatting.RED);
         } catch (Exception ex) {
-            return Component.literal(ex.toString()).withStyle(ChatFormatting.RED);
+            return Component.literal(ex.toString())
+                .withStyle(ChatFormatting.RED);
         }
     }
 
@@ -84,7 +91,8 @@ public class TextComponentParser {
             return Component.empty();
         }
 
-        var c = text.replaceAll("\\\\n", "\n").toCharArray();
+        var c = text.replaceAll("\\\\n", "\n")
+            .toCharArray();
         var hasSpecialCodes = false;
 
         for (var c1 : c) {
@@ -132,10 +140,14 @@ public class TextComponentParser {
                         rrggbb[0] = '#';
                         System.arraycopy(c, i + 1, rrggbb, 1, 6);
                         i += 6;
-                        style = style.withColor(TextColor.parseColor(new String(rrggbb)).result().orElse(TextColor.fromRgb(0xFFFFFF)));
+                        style = style.withColor(
+                            TextColor.parseColor(new String(rrggbb))
+                                .result()
+                                .orElse(TextColor.fromRgb(0xFFFFFF)));
                     } else {
                         if (c[i] == ' ') {
-                            throw new BadFormatException("Invalid formatting! You must escape whitespace after & with \\&!");
+                            throw new BadFormatException(
+                                "Invalid formatting! You must escape whitespace after & with \\&!");
                         }
 
                         var formatting = CODE_TO_FORMATTING.get(c[i]);
@@ -146,8 +158,8 @@ public class TextComponentParser {
                                 continue;
                             }
 
-
-                            throw new BadFormatException("Invalid formatting! Unknown formatting symbol after &: '" + c[i] + "'!");
+                            throw new BadFormatException(
+                                "Invalid formatting! Unknown formatting symbol after &: '" + c[i] + "'!");
                         }
 
                         style = style.applyFormat(formatting);
@@ -195,7 +207,9 @@ public class TextComponentParser {
             style1 = style1.withHoverEvent(style0.getHoverEvent());
             style1 = style1.withClickEvent(style0.getClickEvent());
             style1 = style1.withInsertion(style0.getInsertion());
-            component1 = Component.literal("").append(component1).withStyle(style1);
+            component1 = Component.literal("")
+                .append(component1)
+                .withStyle(style1);
         } else {
             throw new BadFormatException("Invalid formatting! Unknown substitute: " + string.substring(1));
         }
@@ -204,6 +218,7 @@ public class TextComponentParser {
     }
 
     private static class BadFormatException extends IllegalArgumentException {
+
         private BadFormatException(String s) {
             super(s);
         }

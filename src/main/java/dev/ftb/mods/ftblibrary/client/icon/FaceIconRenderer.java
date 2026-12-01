@@ -15,7 +15,8 @@ import dev.ftb.mods.ftblibrary.icon.ImageIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 /**
- * EntityPlayer heads from skins. 1.7.10's skin manager only finds textures in profile properties, which a bare profile (a
+ * EntityPlayer heads from skins. 1.7.10's skin manager only finds textures in profile properties, which a bare profile
+ * (a
  * team member who is offline, say) lacks: those are filled from the session server first, off the game thread.
  */
 public enum FaceIconRenderer implements IconRenderer<FaceIcon> {
@@ -33,18 +34,22 @@ public enum FaceIconRenderer implements IconRenderer<FaceIcon> {
             Minecraft mc = Minecraft.getMinecraft();
             GameProfile profile = faceIcon.profile;
             try {
-                if (!profile.getProperties().containsKey("textures") && profile.getId() != null) {
-                    profile = mc.func_152347_ac().fillProfileProperties(profile, false);
+                if (!profile.getProperties()
+                    .containsKey("textures") && profile.getId() != null) {
+                    profile = mc.func_152347_ac()
+                        .fillProfileProperties(profile, false);
                 }
             } catch (Exception e) {
                 FaceIcon.LOGGER.warn("Failed to fetch the profile of {}: {}", faceIcon.profile.getName(), e.toString());
             }
             GameProfile filled = profile;
-            mc.func_152344_a(() -> mc.func_152342_ad().func_152790_a(filled, (type, location) -> {
-                if (type == MinecraftProfileTexture.Type.SKIN) {
-                    faceIcon.setSkin(new ImageIcon(location));
-                }
-            }, false));
+            mc.func_152344_a(
+                () -> mc.func_152342_ad()
+                    .func_152790_a(filled, (type, location) -> {
+                        if (type == MinecraftProfileTexture.Type.SKIN) {
+                            faceIcon.setSkin(new ImageIcon(location));
+                        }
+                    }, false));
         });
     }
 

@@ -1,20 +1,22 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import dev.ftb.mods.ftblibrary.util.NameMap;
-import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * A {@code Config} is basically a list of values of any {@link BaseValue} type, including another
  * {@code Config}, allowing for nested config groups.
  */
 public class Config extends BaseValue<List<BaseValue<?>>> {
+
     private int displayOrder = 0;
 
     private Config(@Nullable Config parent, String key, List<BaseValue<?>> defaultValue) {
@@ -50,9 +52,9 @@ public class Config extends BaseValue<List<BaseValue<?>>> {
     @Nullable
     protected EditableConfigValue<?> fillClientConfig(EditableConfigGroup group) {
         List<BaseValue<?>> sorted = defaultValue.stream()
-                .filter(v -> !v.excluded && !v.fileOnly)
-                .sorted(Comparator.comparingInt(o -> o.displayOrder))
-                .toList();
+            .filter(v -> !v.excluded && !v.fileOnly)
+            .sorted(Comparator.comparingInt(o -> o.displayOrder))
+            .toList();
 
         var actualGroup = parent == null ? group : group.getOrCreateSubgroup(key, displayOrder);
         sorted.forEach(value -> value.addToEditableConfigGroup(actualGroup));

@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
-
 public class VerticalSpaceWidget extends Widget {
+
     public VerticalSpaceWidget(Panel p, int h) {
         super(p);
         setSize(1, h);

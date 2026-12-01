@@ -2,8 +2,8 @@ package dev.ftb.mods.ftblibrary.client.gui.input;
 
 import dev.ftb.mods.ftblibrary.modern.client.input.KeyEvent;
 
-
 public class KeyModifiers {
+
     public static final KeyModifiers NONE = new KeyModifiers(0);
 
     public final int modifiers;

@@ -1,16 +1,18 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import java.util.Objects;
+
+import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
-import org.apache.commons.lang3.Validate;
-import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
 
 public class ColorValue extends BaseValue<Color4I> {
+
     public static final String DEF_COLOR = "FFFFFFFF";
 
     protected ColorValue(Config config, String name, Color4I def) {
@@ -43,6 +45,7 @@ public class ColorValue extends BaseValue<Color4I> {
 
     @Override
     protected @Nullable EditableConfigValue<?> fillClientConfig(EditableConfigGroup group) {
-        return group.addColor(key, get(), this::set, defaultValue).withAlphaEditing();
+        return group.addColor(key, get(), this::set, defaultValue)
+            .withAlphaEditing();
     }
 }

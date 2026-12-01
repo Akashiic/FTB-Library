@@ -35,7 +35,10 @@ public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
 
         public static Template of(ItemStack stack) {
             NBTTagCompound tag = stack.getTagCompound();
-            return new Template(stack.getItem(), stack.stackSize, stack.getItemDamage(),
+            return new Template(
+                stack.getItem(),
+                stack.stackSize,
+                stack.getItemDamage(),
                 tag == null ? null : (NBTTagCompound) tag.copy());
         }
 
@@ -49,7 +52,9 @@ public class ItemIcon extends Icon<ItemIcon> implements IResourceIcon {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Template t && item == t.item && count == t.count && meta == t.meta
+            return o instanceof Template t && item == t.item
+                && count == t.count
+                && meta == t.meta
                 && Objects.equals(tag, t.tag);
         }
 

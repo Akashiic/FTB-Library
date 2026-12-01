@@ -1,41 +1,47 @@
 package dev.ftb.mods.ftblibrary.client.gui;
 
+import java.util.List;
+import java.util.function.BiFunction;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.item.ItemStack;
+
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.client.gui.widget.BaseScreen;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import dev.ftb.mods.ftblibrary.modern.network.chat.ClickEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.sounds.SoundEvent;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.function.BiFunction;
 
 public class GuiHelper {
+
     public static final BaseScreen BLANK_GUI = new BaseScreen(null) {
+
         @Override
-        public void addWidgets() {
-        }
+        public void addWidgets() {}
     };
 
-    private static final BiFunction<Color4I, Boolean, Color4I> BRIGHTEN = Util.memoize((col, outset) -> col.addBrightness(outset ? 0.15f : -0.1f));
-    private static final BiFunction<Color4I, Boolean, Color4I> DARKEN = Util.memoize((col, outset) -> col.addBrightness(outset ? -0.1f : 0.15f));
-
+    private static final BiFunction<Color4I, Boolean, Color4I> BRIGHTEN = Util
+        .memoize((col, outset) -> col.addBrightness(outset ? 0.15f : -0.1f));
+    private static final BiFunction<Color4I, Boolean, Color4I> DARKEN = Util
+        .memoize((col, outset) -> col.addBrightness(outset ? -0.1f : 0.15f));
 
     public static void playSound(SoundEvent event, float pitch) {
-        Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.func_147674_a(event.location(), pitch));
+        Minecraft.getMinecraft()
+            .getSoundHandler()
+            .playSound(PositionedSoundRecord.func_147674_a(event.location(), pitch));
     }
 
-    public static void drawHollowRect(GuiGraphics graphics, int x, int y, int w, int h, Color4I col, boolean roundEdges) {
+    public static void drawHollowRect(GuiGraphics graphics, int x, int y, int w, int h, Color4I col,
+        boolean roundEdges) {
         if (w <= 1 || h <= 1 || col.isEmpty()) {
             IconHelper.renderIcon(col, graphics, x, y, w, h);
             return;
@@ -59,13 +65,16 @@ public class GuiHelper {
 
     public static void drawItem(GuiGraphics graphics, ItemStack stack, boolean renderOverlay, @Nullable String text) {
         if (stack != null && stack.getItem() != null) {
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(-8, -8);
+            graphics.pose()
+                .pushMatrix();
+            graphics.pose()
+                .translate(-8, -8);
             graphics.item(stack, 0, 0);
             if (renderOverlay) {
                 graphics.itemDecorations(Font.get(), stack, 0, 0, text);
             }
-            graphics.pose().popMatrix();
+            graphics.pose()
+                .popMatrix();
         }
     }
 
@@ -97,14 +106,21 @@ public class GuiHelper {
             return;
         }
         Component first = Component.literal(tooltip.get(0));
-        list.add(prefix == null ? first : prefix.copy().append(first));
+        list.add(
+            prefix == null ? first
+                : prefix.copy()
+                    .append(first));
 
         for (var i = 1; i < tooltip.size(); i++) {
-            list.add(Component.literal("").withStyle(ChatFormatting.GRAY).append(tooltip.get(i)));
+            list.add(
+                Component.literal("")
+                    .withStyle(ChatFormatting.GRAY)
+                    .append(tooltip.get(i)));
         }
     }
 
-    public static void drawBorderedPanel(GuiGraphics graphics, int x, int y, int w, int h, Color4I color, boolean outset) {
+    public static void drawBorderedPanel(GuiGraphics graphics, int x, int y, int w, int h, Color4I color,
+        boolean outset) {
         w--;
         h--;
 

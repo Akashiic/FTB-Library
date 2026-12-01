@@ -18,8 +18,8 @@ import io.netty.buffer.ByteBuf;
 public final class Identifiers {
 
     public static final String DEFAULT_NAMESPACE = "minecraft";
-    public static final Codec<ResourceLocation> CODEC = Codec.STRING.comapFlatMap(Identifiers::read,
-        ResourceLocation::toString);
+    public static final Codec<ResourceLocation> CODEC = Codec.STRING
+        .comapFlatMap(Identifiers::read, ResourceLocation::toString);
     public static final StreamCodec<ByteBuf, ResourceLocation> STREAM_CODEC = ByteBufCodecs.STRING_UTF8
         .map(ResourceLocation::new, ResourceLocation::toString);
 
@@ -89,14 +89,18 @@ public final class Identifiers {
 
     /** Modern {@code Identifier#toLanguageKey(prefix)}: {@code prefix.namespace.path}. */
     public static String toLanguageKey(ResourceLocation id, String prefix) {
-        return prefix + "." + id.getResourceDomain() + "." + id.getResourcePath()
-            .replace('/', '.');
+        return prefix + "."
+            + id.getResourceDomain()
+            + "."
+            + id.getResourcePath()
+                .replace('/', '.');
     }
 
     /** Modern {@code Identifier#toLanguageKey()}: {@code namespace.path}. */
     public static String toLanguageKey(ResourceLocation id) {
-        return id.getResourceDomain() + "." + id.getResourcePath()
-            .replace('/', '.');
+        return id.getResourceDomain() + "."
+            + id.getResourcePath()
+                .replace('/', '.');
     }
 
     /** Lower case with every other character turned into '_', for names that become paths. */

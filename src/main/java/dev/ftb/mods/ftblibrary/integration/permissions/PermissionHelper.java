@@ -1,10 +1,11 @@
 package dev.ftb.mods.ftblibrary.integration.permissions;
 
-import dev.ftb.mods.ftblibrary.FTBLibrary;
-
 import java.util.Objects;
 
+import dev.ftb.mods.ftblibrary.FTBLibrary;
+
 public enum PermissionHelper {
+
     INSTANCE;
 
     private static final PermissionProvider FALLBACK_PROVIDER = new FallbackPermissionProvider();
@@ -17,7 +18,10 @@ public enum PermissionHelper {
 
     public void setProviderImpl(PermissionProvider newProvider) {
         if (activeImpl != null) {
-            FTBLibrary.LOGGER.warn("Overriding existing permissions provider: {} -> {}", activeImpl.getName(), newProvider.getName());
+            FTBLibrary.LOGGER.warn(
+                "Overriding existing permissions provider: {} -> {}",
+                activeImpl.getName(),
+                newProvider.getName());
         } else {
             FTBLibrary.LOGGER.info("Setting permissions provider implementation to: {}", newProvider.getName());
         }

@@ -1,11 +1,13 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
+import net.minecraft.item.ItemStack;
+
 import dev.ftb.mods.ftblibrary.client.gui.GuiHelper;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.item.ItemStack;
 
 public enum ItemIconRenderer implements IconRenderer<ItemIcon> {
+
     INSTANCE;
 
     @Override
@@ -28,7 +30,12 @@ public enum ItemIconRenderer implements IconRenderer<ItemIcon> {
             poseStack.scale(scale, scale);
         }
 
-        GuiHelper.drawItem(graphics, icon.getStack().create(), overlay, null);
+        GuiHelper.drawItem(
+            graphics,
+            icon.getStack()
+                .create(),
+            overlay,
+            null);
         poseStack.popMatrix();
     }
 

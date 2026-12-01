@@ -1,17 +1,20 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import dev.ftb.mods.ftblibrary.client.icon.AnimatedIconRenderer;
-import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
-import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.jspecify.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import dev.ftb.mods.ftblibrary.client.icon.AnimatedIconRenderer;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
+
 public class AnimatedIcon extends Icon<AnimatedIcon> {
+
     private final List<Icon<?>> list;
 
     private AnimatedIcon(List<Icon<?>> list) {
@@ -55,7 +58,13 @@ public class AnimatedIcon extends Icon<AnimatedIcon> {
     public JsonElement getJson() {
         return Util.make(new JsonObject(), j -> {
             j.addProperty("id", "animation");
-            j.add("icons", Util.make(new JsonArray(), a -> list.stream().map(Icon::getJson).forEach(a::add)));
+            j.add(
+                "icons",
+                Util.make(
+                    new JsonArray(),
+                    a -> list.stream()
+                        .map(Icon::getJson)
+                        .forEach(a::add)));
         });
     }
 
@@ -71,7 +80,8 @@ public class AnimatedIcon extends Icon<AnimatedIcon> {
     @Nullable
     public Object getIngredient() {
         if (!list.isEmpty()) {
-            return list.get((int) ((System.currentTimeMillis() / 1000L) % list.size())).getIngredient();
+            return list.get((int) ((System.currentTimeMillis() / 1000L) % list.size()))
+                .getIngredient();
         }
 
         return null;

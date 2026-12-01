@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public class EditableColor extends EditableConfigValue<Color4I> {
+
     private boolean allowAlphaEdit = false;
 
     public EditableColor() {
@@ -32,6 +33,9 @@ public class EditableColor extends EditableConfigValue<Color4I> {
 
     @Override
     public Component getStringForGUI(Color4I value) {
-        return super.getStringForGUI(value).copy().append(Component.literal(" ■").withColor(allowAlphaEdit ? this.value.rgba() : this.value.rgb()));
+        return super.getStringForGUI(value).copy()
+            .append(
+                Component.literal(" ■")
+                    .withColor(allowAlphaEdit ? this.value.rgba() : this.value.rgb()));
     }
 }

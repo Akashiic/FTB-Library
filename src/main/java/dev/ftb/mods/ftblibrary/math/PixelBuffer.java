@@ -1,15 +1,17 @@
 package dev.ftb.mods.ftblibrary.math;
 
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.BufferUtils;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
+import javax.imageio.ImageIO;
+
+import org.jspecify.annotations.Nullable;
+import org.lwjgl.BufferUtils;
+
 public class PixelBuffer {
+
     private final int width, height;
     private final int[] pixels;
 
@@ -21,7 +23,8 @@ public class PixelBuffer {
 
     public static PixelBuffer from(BufferedImage img) {
         var buffer = new PixelBuffer(img.getWidth(), img.getHeight());
-        buffer.setPixels(img.getRGB(0, 0, buffer.getWidth(), buffer.getHeight(), buffer.getPixels(), 0, buffer.getWidth()));
+        buffer.setPixels(
+            img.getRGB(0, 0, buffer.getWidth(), buffer.getHeight(), buffer.getPixels(), 0, buffer.getWidth()));
         return buffer;
     }
 

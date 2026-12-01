@@ -15,5 +15,5 @@ public interface CustomPacketPayload {
         return new Type<>(new ResourceLocation(id));
     }
 
-    record Type<T extends CustomPacketPayload>(ResourceLocation id) {}
+    record Type<T extends CustomPacketPayload> (ResourceLocation id) {}
 }

@@ -1,35 +1,38 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
+import org.jspecify.annotations.Nullable;
+
 import dev.ftb.mods.ftblibrary.icon.AnimatedIcon;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.math.PixelBuffer;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import org.jspecify.annotations.Nullable;
 
 public interface IconRenderer<T extends Icon<T>> {
+
     /**
      * The default render method for this icon type.
      *
-     * @param icon the icon being rendered
+     * @param icon     the icon being rendered
      * @param graphics graphics context
-     * @param x the X position
-     * @param y the Y position
-     * @param w the icon width
-     * @param h the icon height
+     * @param x        the X position
+     * @param y        the Y position
+     * @param w        the icon width
+     * @param h        the icon height
      */
     void render(T icon, GuiGraphics graphics, int x, int y, int w, int h);
 
     /**
-     * In most cases, this can just default to {@link #render(Icon, GuiGraphics, int, int, int, int)}, but some icon types
+     * In most cases, this can just default to {@link #render(Icon, GuiGraphics, int, int, int, int)}, but some icon
+     * types
      * can have dynamic textures which change over time. This method can be overridden for those types to draw a
      * static, unchanging image, where needed.
      *
-     * @param icon the icon being rendered
+     * @param icon     the icon being rendered
      * @param graphics graphics context
-     * @param x the X position
-     * @param y the Y position
-     * @param w the icon width
-     * @param h the icon height
+     * @param x        the X position
+     * @param y        the Y position
+     * @param w        the icon width
+     * @param h        the icon height
      */
     default void renderStatic(T icon, GuiGraphics graphics, int x, int y, int w, int h) {
         render(icon, graphics, x, y, w, h);

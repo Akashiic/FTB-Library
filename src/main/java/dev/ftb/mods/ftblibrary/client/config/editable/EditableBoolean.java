@@ -8,12 +8,14 @@ import dev.ftb.mods.ftblibrary.icon.Icons;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 
 public class EditableBoolean extends EditableVariantConfig<Boolean> {
+
     public static final Component TRUE_TEXT = Component.literal("True");
     public static final Component FALSE_TEXT = Component.literal("False");
 
     @Override
     public Color4I getColor(Boolean value, Theme theme) {
-        return Tristate.ofBoolean(value).getColor(theme);
+        return Tristate.ofBoolean(value)
+            .getColor(theme);
     }
 
     @Override

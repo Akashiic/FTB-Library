@@ -1,11 +1,12 @@
 package dev.ftb.mods.ftblibrary.client.icon;
 
+import static dev.ftb.mods.ftblibrary.client.icon.IconHelper.renderIcon;
+
 import dev.ftb.mods.ftblibrary.icon.PartIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
-import static dev.ftb.mods.ftblibrary.client.icon.IconHelper.renderIcon;
-
 public enum PartIconRenderer implements IconRenderer<PartIcon> {
+
     INSTANCE;
 
     @Override

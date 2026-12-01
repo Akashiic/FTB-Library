@@ -1,5 +1,7 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import org.jspecify.annotations.NonNull;
+
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.Tristate;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
@@ -11,14 +13,14 @@ import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleTextButton;
 import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.NameMap;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.jspecify.annotations.NonNull;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
 public class EditableEnum<E> extends EditableVariantConfig<E> {
+
     public final NameMap<E> nameMap;
 
     public EditableEnum(NameMap<E> nm) {
@@ -48,7 +50,9 @@ public class EditableEnum<E> extends EditableVariantConfig<E> {
             for (int i = 0; i < nameMap.size(); i++) {
                 if (i >= 10) {
                     // prevent big enums producing giant unwieldy tooltips
-                    list.add(Component.literal("... " + (nameMap.size() - i) + " more ...").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                    list.add(
+                        Component.literal("... " + (nameMap.size() - i) + " more ...")
+                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
                     break;
                 }
                 var v = nameMap.get(i);
@@ -87,6 +91,7 @@ public class EditableEnum<E> extends EditableVariantConfig<E> {
     }
 
     private class EnumSelectScreen extends AbstractButtonListScreen {
+
         private final Panel parent;
         private final ConfigCallback callback;
         private int maxWidth = 176;
@@ -103,6 +108,7 @@ public class EditableEnum<E> extends EditableVariantConfig<E> {
         public void addButtons(@NonNull Panel panel) {
             for (var v : nameMap) {
                 panel.add(new SimpleTextButton(panel, nameMap.getDisplayName(v), nameMap.getIcon(v)) {
+
                     @Override
                     public void onClicked(MouseButton button) {
                         playClickSound();
@@ -116,9 +122,8 @@ public class EditableEnum<E> extends EditableVariantConfig<E> {
         @Override
         public boolean onInit() {
             setSize(
-                    Mth.clamp(maxWidth + 35, 176, getWindow().getGuiScaledWidth() * 3 / 4),
-                    Mth.clamp(nameMap.size() * 20 + 50, 166, getWindow().getGuiScaledHeight() * 4 / 5)
-            );
+                Mth.clamp(maxWidth + 35, 176, getWindow().getGuiScaledWidth() * 3 / 4),
+                Mth.clamp(nameMap.size() * 20 + 50, 166, getWindow().getGuiScaledHeight() * 4 / 5));
             return super.onInit();
         }
 

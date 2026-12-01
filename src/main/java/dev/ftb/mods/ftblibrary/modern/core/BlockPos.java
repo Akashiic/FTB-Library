@@ -23,9 +23,8 @@ public class BlockPos extends Vec3i {
         return v.length == 3 ? DataResult.success(new BlockPos(v[0], v[1], v[2]))
             : DataResult.error(() -> "Expected 3 ints for a BlockPos");
     }, pos -> IntStream.of(pos.getX(), pos.getY(), pos.getZ()));
-    public static final StreamCodec<ByteBuf, BlockPos> STREAM_CODEC = StreamCodec.of(
-        (buf, pos) -> buf.writeLong(pos.asLong()),
-        buf -> of(buf.readLong()));
+    public static final StreamCodec<ByteBuf, BlockPos> STREAM_CODEC = StreamCodec
+        .of((buf, pos) -> buf.writeLong(pos.asLong()), buf -> of(buf.readLong()));
 
     private static final int PACKED_HORIZONTAL_LENGTH = 26;
     private static final int PACKED_Y_LENGTH = 12;

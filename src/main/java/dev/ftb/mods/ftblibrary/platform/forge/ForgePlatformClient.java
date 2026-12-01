@@ -37,7 +37,8 @@ public final class ForgePlatformClient implements PlatformClient, Input {
     }
 
     @Override
-    public void addResourcePackReloadListeners(String modId, Map<ResourceLocation, IResourceManagerReloadListener> listeners) {
+    public void addResourcePackReloadListeners(String modId,
+        Map<ResourceLocation, IResourceManagerReloadListener> listeners) {
         IReloadableResourceManager manager = (IReloadableResourceManager) Minecraft.getMinecraft()
             .getResourceManager();
         listeners.values()
@@ -60,7 +61,7 @@ public final class ForgePlatformClient implements PlatformClient, Input {
     }
 
     @Override
-    public Component getKeyMappingDisplayName(KeyMapping keyMapping) {
+    public Component getKeyMappingDisplayName(net.minecraft.client.settings.KeyBinding keyMapping) {
         return Component.literal(GameSettings.getKeyDisplayString(keyMapping.getKeyCode()));
     }
 

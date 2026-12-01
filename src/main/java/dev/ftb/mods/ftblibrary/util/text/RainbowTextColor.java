@@ -1,17 +1,20 @@
 package dev.ftb.mods.ftblibrary.util.text;
 
+import net.minecraft.client.Minecraft;
+
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.platform.Platform;
 import dev.ftb.mods.ftblibrary.util.Lazy;
-import net.minecraft.client.Minecraft;
 
 public class RainbowTextColor extends CustomTextColor {
+
     private static final Lazy<Integer[]> RAINBOW_COLORS = Lazy.of(() -> {
         int hue = 0;
 
         Integer[] colors = new Integer[255];
         for (int i = 0; i < 255; i++) {
-            colors[i] = Color4I.hsb(hue / 255F, .8F, 1F).rgb();
+            colors[i] = Color4I.hsb(hue / 255F, .8F, 1F)
+                .rgb();
             hue++;
         }
 
@@ -26,7 +29,9 @@ public class RainbowTextColor extends CustomTextColor {
 
     @Override
     public int getValue() {
-        if (!Platform.get().env().isClient()) {
+        if (!Platform.get()
+            .env()
+            .isClient()) {
             return super.getValue();
         }
 

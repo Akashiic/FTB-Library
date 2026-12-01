@@ -1,19 +1,21 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
-import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
-import net.minecraft.util.ResourceLocation;
-
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.UUID;
+
+import net.minecraft.util.ResourceLocation;
+
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
 
 /**
  * This class adds nothing useful over what {@link ImageIcon} provides.
  */
 @Deprecated(forRemoval = true)
 public class URLImageIcon extends ImageIcon {
+
     public final URI uri;
     private final String url;
 
@@ -35,7 +37,13 @@ public class URLImageIcon extends ImageIcon {
      * Use {@link ImageIcon#fromURI(URI)}
      */
     public URLImageIcon(URI uri) {
-        this(Identifiers.parse("remote_image:" + UndashedUuid.toString(UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8)))), uri);
+        this(
+            Identifiers.parse(
+                "remote_image:" + UndashedUuid.toString(
+                    UUID.nameUUIDFromBytes(
+                        uri.toString()
+                            .getBytes(StandardCharsets.UTF_8)))),
+            uri);
     }
 
     @Override

@@ -46,6 +46,21 @@ public class KeyMapping extends KeyBinding {
         return GameSettings.getKeyDisplayString(getKeyCode());
     }
 
+    /** A registered key binding by its name (translation key), as modern {@code KeyMapping.get(name)}. */
+    public static KeyBinding get(String name) {
+        for (KeyBinding kb : net.minecraft.client.Minecraft.getMinecraft().gameSettings.keyBindings) {
+            if (kb.getKeyDescription()
+                .equals(name)) {
+                return kb;
+            }
+        }
+        return null;
+    }
+
+    public String getName() {
+        return getKeyDescription();
+    }
+
     public record Category(ResourceLocation id) {
 
         public String translationKey() {

@@ -35,7 +35,8 @@ final class ForgeMisc implements Misc {
     /** As upstream on NeoForge: a Forge fake player, or any subclass of the server player (mods' own fakes). */
     @Override
     public boolean isFakePlayer(EntityPlayer player) {
-        return player instanceof FakePlayer || (player instanceof EntityPlayerMP && player.getClass() != EntityPlayerMP.class);
+        return player instanceof FakePlayer
+            || (player instanceof EntityPlayerMP && player.getClass() != EntityPlayerMP.class);
     }
 
     @Override

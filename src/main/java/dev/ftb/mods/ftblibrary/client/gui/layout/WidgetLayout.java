@@ -1,15 +1,16 @@
 package dev.ftb.mods.ftblibrary.client.gui.layout;
 
-import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
-import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
-import org.jspecify.annotations.NonNull;
-
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import org.jspecify.annotations.NonNull;
+
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
 
 @FunctionalInterface
 public interface WidgetLayout {
+
     Padding NO_PADDING = new Padding(0, 0);
     WidgetLayout NONE = panel -> 0;
     WidgetLayout VERTICAL = new Vertical(0, 0, 0);
@@ -28,6 +29,7 @@ public interface WidgetLayout {
     }
 
     abstract class _Simple implements WidgetLayout {
+
         protected final int pre;
         protected final int spacing;
         protected final int post;
@@ -35,7 +37,8 @@ public interface WidgetLayout {
         private final BiConsumer<Widget, Integer> positionSetter;
         protected int padding;
 
-        public _Simple(int _pre, int _spacing, int _post, Function<Widget, Integer> sizeGetter, BiConsumer<Widget, Integer> positionSetter) {
+        public _Simple(int _pre, int _spacing, int _post, Function<Widget, Integer> sizeGetter,
+            BiConsumer<Widget, Integer> positionSetter) {
             pre = _pre;
             spacing = _spacing;
             post = _post;
@@ -47,7 +50,8 @@ public interface WidgetLayout {
         public int align(Panel panel) {
             var i = pre;
 
-            if (!panel.getWidgets().isEmpty()) {
+            if (!panel.getWidgets()
+                .isEmpty()) {
                 for (var widget : panel.getWidgets()) {
                     positionSetter.accept(widget, i);
                     i += sizeGetter.apply(widget) + spacing;
@@ -62,6 +66,7 @@ public interface WidgetLayout {
     }
 
     class Vertical extends _Simple {
+
         public Vertical(int _pre, int _spacing, int _post) {
             super(_pre, _spacing, _post, Widget::getHeight, Widget::setY);
         }
@@ -74,6 +79,7 @@ public interface WidgetLayout {
     }
 
     class Horizontal extends _Simple {
+
         public Horizontal(int _pre, int _spacing, int _post) {
             super(_pre, _spacing, _post, Widget::getWidth, Widget::setX);
         }
@@ -85,6 +91,5 @@ public interface WidgetLayout {
         }
     }
 
-    record Padding(int vertical, int horizontal) {
-    }
+    record Padding(int vertical, int horizontal) {}
 }

@@ -1,28 +1,36 @@
 package dev.ftb.mods.ftblibrary.math;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.world.World;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import dev.ftb.mods.ftblibrary.modern.core.BlockPos;
 import dev.ftb.mods.ftblibrary.modern.core.registries.Registries;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
-import net.minecraft.entity.Entity;
 import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
 import dev.ftb.mods.ftblibrary.modern.world.level.Level;
-import net.minecraft.world.World;
 
 public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) implements Comparable<ChunkDimPos> {
-    public static final Codec<ChunkDimPos> CODEC = RecordCodecBuilder.create(builder -> builder.group(
-            ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(ChunkDimPos::dimension),
-            ChunkPos.CODEC.fieldOf("pos").forGetter(ChunkDimPos::chunkPos)
-    ).apply(builder, ChunkDimPos::new));
+
+    public static final Codec<ChunkDimPos> CODEC = RecordCodecBuilder.create(
+        builder -> builder.group(
+            ResourceKey.codec(Registries.DIMENSION)
+                .fieldOf("dimension")
+                .forGetter(ChunkDimPos::dimension),
+            ChunkPos.CODEC.fieldOf("pos")
+                .forGetter(ChunkDimPos::chunkPos))
+            .apply(builder, ChunkDimPos::new));
 
     public static StreamCodec<FriendlyByteBuf, ChunkDimPos> STREAM_CODEC = StreamCodec.composite(
-            ResourceKey.streamCodec(Registries.DIMENSION), ChunkDimPos::dimension,
-            ChunkPos.STREAM_CODEC, ChunkDimPos::chunkPos,
-            ChunkDimPos::new
-    );
+        ResourceKey.streamCodec(Registries.DIMENSION),
+        ChunkDimPos::dimension,
+        ChunkPos.STREAM_CODEC,
+        ChunkDimPos::chunkPos,
+        ChunkDimPos::new);
 
     public ChunkDimPos(ResourceKey<Level> dim, int x, int z) {
         this(dim, new ChunkPos(x, z));
@@ -50,7 +58,11 @@ public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) imple
 
     @Override
     public int compareTo(ChunkDimPos o) {
-        var i = dimension.identifier().toString().compareTo(o.dimension.identifier().toString());
+        var i = dimension.identifier()
+            .toString()
+            .compareTo(
+                o.dimension.identifier()
+                    .toString());
         return i == 0 ? Long.compare(chunkPos.pack(), o.chunkPos.pack()) : i;
     }
 

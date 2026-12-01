@@ -3,25 +3,31 @@ package dev.ftb.mods.ftblibrary.net;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.config.gui.ChooseConfigScreen;
 import dev.ftb.mods.ftblibrary.config.manager.ConfigManagerClient;
-import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
-import dev.ftb.mods.ftblibrary.util.NetworkHelper;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.ComponentSerialization;
 import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;
 import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.network.protocol.CustomPacketPayload;
+import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
+import dev.ftb.mods.ftblibrary.util.NetworkHelper;
 
-public record EditConfigChoicePacket(ConfigType configType, String clientConfig, String serverConfig, Component title) implements CustomPacketPayload {
-    public static final CustomPacketPayload.Type<EditConfigChoicePacket> TYPE = new CustomPacketPayload.Type<>(FTBLibrary.id("edit_config_choice_packet"));
+public record EditConfigChoicePacket(ConfigType configType, String clientConfig, String serverConfig, Component title)
+    implements CustomPacketPayload {
+
+    public static final CustomPacketPayload.Type<EditConfigChoicePacket> TYPE = new CustomPacketPayload.Type<>(
+        FTBLibrary.id("edit_config_choice_packet"));
 
     public static final StreamCodec<FriendlyByteBuf, EditConfigChoicePacket> STREAM_CODEC = StreamCodec.composite(
-            NetworkHelper.enumStreamCodec(ConfigType.class), EditConfigChoicePacket::configType,
-            ByteBufCodecs.STRING_UTF8, EditConfigChoicePacket::clientConfig,
-            ByteBufCodecs.STRING_UTF8, EditConfigChoicePacket::serverConfig,
-            ComponentSerialization.STREAM_CODEC, EditConfigChoicePacket::title,
-            EditConfigChoicePacket::new
-    );
+        NetworkHelper.enumStreamCodec(ConfigType.class),
+        EditConfigChoicePacket::configType,
+        ByteBufCodecs.STRING_UTF8,
+        EditConfigChoicePacket::clientConfig,
+        ByteBufCodecs.STRING_UTF8,
+        EditConfigChoicePacket::serverConfig,
+        ComponentSerialization.STREAM_CODEC,
+        EditConfigChoicePacket::title,
+        EditConfigChoicePacket::new);
 
     @Override
     public CustomPacketPayload.Type<EditConfigChoicePacket> type() {

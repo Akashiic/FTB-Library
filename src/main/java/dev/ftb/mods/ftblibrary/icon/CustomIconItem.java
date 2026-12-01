@@ -6,5 +6,6 @@ import net.minecraft.item.ItemStack;
  * Implement this on items which have a custom icon instead of a default item icon.
  */
 public interface CustomIconItem {
+
     Icon<?> getCustomIcon(ItemStack stack);
 }
