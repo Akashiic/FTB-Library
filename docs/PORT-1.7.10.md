@@ -31,9 +31,11 @@ Akashiic/FTB-Chunks). Upstream is "All Rights Reserved" (Feed The Beast Ltd): th
 |---|---|
 | `Identifier` | `net.minecraft.util.ResourceLocation` |
 | `Component`, `MutableComponent`, `Style`, `TextColor` | `modern.network.chat.*`: the modern model (RGB colors included), turned into `IChatComponent` for chat and network, drawn segment by segment in GUIs |
-| `ChatFormatting` | `EnumChatFormatting` |
+| `ChatFormatting` | `modern.ChatFormatting` (the modern enum, RGB values, `toVanilla()` to `EnumChatFormatting`) |
 | `GuiGraphicsExtractor` | `modern.client.gui.GuiGraphics` (GL11/Tessellator: fill, blit, text, scissor stack, pose, items, tooltips) |
-| `Font` | `FontRenderer` |
+| `Font`, `StringSplitter` | `modern.client.gui.Font` over `FontRenderer` (styled widths, trimming, word wrap, piece-by-piece drawing) |
+| `FormattedText`, `FormattedCharSequence`, `Language` | `modern.network.chat.FormattedText`, `modern.util.FormattedCharSequence`, `modern.locale.Language` (over `StatCollector`) |
+| `NbtOps` | `modern.nbt.NbtOps` (DFU `DynamicOps` over 1.7.10 NBT; long arrays become lists of longs) |
 | `StreamCodec`, `ByteBufCodecs`, `FriendlyByteBuf`, `CustomPacketPayload` | `modern.network.*`, over one `FMLEventChannel` per mod |
 | `KeyMapping`, GLFW/`InputConstants` key codes | `KeyBinding`, LWJGL 2 `Keyboard`/`Mouse` codes |
 | `CompoundTag`, `ListTag` | `NBTTagCompound`, `NBTTagList` |
