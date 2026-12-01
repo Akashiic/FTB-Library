@@ -42,15 +42,6 @@ public final class FTBLibraryClient {
 
     /** From FTB Library's pre-initialisation, on the client only. */
     public void preInit() {
-        PlatformClient.get()
-            .addResourcePackReloadListeners(
-                FTBLibrary.MOD_ID,
-                Map.of(
-                    FTBLibrary.id("sidebar"),
-                    SidebarButtonManager.INSTANCE,
-                    FTBLibrary.id("entity_icons"),
-                    EntityIconLoader.INSTANCE));
-
         NativeEventPosting.get()
             .registerEvent(
                 SidebarButtonCreatedEvent.Data.class,
@@ -73,6 +64,17 @@ public final class FTBLibraryClient {
     /** When loading is complete: client configs are read. */
     public void loadComplete() {
         ConfigManagerClient.onClientStarted(Minecraft.getMinecraft());
+
+        // Registered once client configs are read and every mod's event listeners exist (modern resource reloads run
+        // after mod loading). 1.7.10 runs a listener as soon as it is registered, then on every resource reload.
+        PlatformClient.get()
+            .addResourcePackReloadListeners(
+                FTBLibrary.MOD_ID,
+                Map.of(
+                    FTBLibrary.id("sidebar"),
+                    SidebarButtonManager.INSTANCE,
+                    FTBLibrary.id("entity_icons"),
+                    EntityIconLoader.INSTANCE));
     }
 
     @SubscribeEvent

@@ -12,6 +12,9 @@ import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
  * A sprite of the block or item atlas. Modern sprite ids ({@code minecraft:block/stone}, {@code minecraft:item/apple})
  * are looked up as 1.7.10 icon names in the matching atlas: {@code block/} and {@code item/} are dropped, and the
  * {@code minecraft:} namespace too, as 1.7.10 registers vanilla icons without it.
+ * <p>
+ * Other sprite ids ({@code ftblibrary:icons/accept}) are modern GUI atlas sprites, which 1.7.10 has no atlas for: they
+ * are drawn from their texture file, {@code <namespace>:textures/<path>.png}, as modern atlases find them.
  */
 public enum TextureAtlasSpriteIconRenderer implements IconRenderer<TextureAtlasSpriteIcon> {
 
@@ -22,6 +25,22 @@ public enum TextureAtlasSpriteIconRenderer implements IconRenderer<TextureAtlasS
         ResourceLocation id = icon.getSpriteId();
         String path = id.getResourcePath();
         boolean item = path.startsWith("item/") || path.startsWith("items/");
+        boolean block = path.startsWith("block/") || path.startsWith("blocks/");
+        if (!item && !block) {
+            graphics.blit(
+                new ResourceLocation(id.getResourceDomain(), "textures/" + path + ".png"),
+                x,
+                y,
+                x + w,
+                y + h,
+                0F,
+                1F,
+                0F,
+                1F,
+                icon.getColor()
+                    .rgba());
+            return;
+        }
         ResourceLocation atlasLocation = item ? TextureMap.locationItemsTexture : TextureMap.locationBlocksTexture;
         Minecraft mc = Minecraft.getMinecraft();
         if (!(mc.getTextureManager()

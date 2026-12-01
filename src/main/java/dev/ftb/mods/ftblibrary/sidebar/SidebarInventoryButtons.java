@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraftforge.client.event.GuiScreenEvent;
 
@@ -45,7 +46,7 @@ public final class SidebarInventoryButtons {
 
     @SubscribeEvent
     public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
-        if (!(event.gui instanceof GuiInventory) || !isEnabled()) {
+        if (!isInventory(event.gui) || !isEnabled()) {
             return;
         }
         @SuppressWarnings("unchecked")
@@ -67,7 +68,7 @@ public final class SidebarInventoryButtons {
             return new int[] { below.xPosition, below.yPosition + below.height + GAP };
         }
         int guiLeft = guiLeft((GuiContainer) gui);
-        int guiTop = (gui.height - 166) / 2;
+        int guiTop = guiTop((GuiContainer) gui);
         return new int[] { guiLeft - SIZE - 4, guiTop + 4 };
     }
 
@@ -95,9 +96,23 @@ public final class SidebarInventoryButtons {
         }
     }
 
+    /** The survival and creative inventories (upstream: {@code InventoryScreen} and the creative screen). */
+    private static boolean isInventory(GuiScreen gui) {
+        return gui instanceof GuiInventory || gui instanceof GuiContainerCreative;
+    }
+
+    /** {@code GuiContainer.guiTop}, protected. */
+    private static int guiTop(GuiContainer gui) {
+        try {
+            return ReflectionHelper.getPrivateValue(GuiContainer.class, gui, "field_147009_r", "guiTop");
+        } catch (Exception e) {
+            return (gui.height - 166) / 2;
+        }
+    }
+
     @SubscribeEvent
     public void onDrawPost(GuiScreenEvent.DrawScreenEvent.Post event) {
-        if (!(event.gui instanceof GuiInventory)) {
+        if (!isInventory(event.gui)) {
             return;
         }
         @SuppressWarnings("unchecked")

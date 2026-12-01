@@ -57,6 +57,17 @@ from `src/upstream`, then fix what remains by hand; it is reused for FTB Teams a
 
 Anything not verified in game is "to be checked".
 
+* **Messages above the hotbar**: `ServerCompat.displayClientMessage(player, message, true)` sends `OverlayMessagePacket`;
+  the client shows it as 1.7.10 shows "now playing" record text (1.7.10 servers have no action bar packet).
+* **GUI sprites**: icon ids that are not block or item sprites (`ftblibrary:icons/accept`) are drawn from their texture
+  file `<namespace>:textures/<path>.png` (1.7.10 has no GUI atlas).
+* **Resource reload listeners** (sidebar buttons, entity icons) are registered at load complete, once client configs
+  are read: 1.7.10 runs a listener as soon as it is registered.
+* **Sidebar buttons** show in the survival and the creative inventory, in a column left of the window, under
+  AkashInvButtons' Quests or Redeem button when present.
+* `modern.world.phys.Vec3` has public `x`/`y`/`z` fields and accessors, as the modern class.
+* Verified in a dev client (Xvfb, Mesa): the sidebar column, FTB Teams' screen and FTB Chunks' screens draw.
+
 * **Not ported** (FTB Teams and FTB Chunks do not use them): the NBT editor and `/ftblibrary nbtedit`, the item, fluid,
   image and entity-face pickers of the config screens, WebP icons, the multiline text box, inline images in text,
   container menu screens, the creative tab item, the dev test screen. Their sources stay in `src/upstream`.
