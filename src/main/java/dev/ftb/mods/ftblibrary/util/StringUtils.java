@@ -2,7 +2,7 @@ package dev.ftb.mods.ftblibrary.util;
 
 import dev.ftb.mods.ftblibrary.math.Bits;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.Util;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
 import org.jspecify.annotations.Nullable;
 
 import java.math.RoundingMode;

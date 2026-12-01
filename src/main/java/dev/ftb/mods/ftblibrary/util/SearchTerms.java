@@ -1,6 +1,6 @@
 package dev.ftb.mods.ftblibrary.util;
 
-import net.minecraft.resources.Identifier;
+import net.minecraft.util.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.List;
@@ -17,12 +17,12 @@ public record SearchTerms(List<Term> terms) {
         return new SearchTerms(terms);
     }
 
-    public boolean match(Identifier id, String displayName, Predicate<Identifier> tagMatcher) {
+    public boolean match(ResourceLocation id, String displayName, Predicate<ResourceLocation> tagMatcher) {
         return terms.stream().allMatch(term -> {
            if (term.value.isEmpty()) return true;
            return switch (term.type) {
                case MOD -> id.getNamespace().contains(term.value);
-               case TAG -> tagMatcher.test(Identifier.parse(term.value));
+               case TAG -> tagMatcher.test(Identifiers.parse(term.value));
                case SIMPLE -> displayName.toLowerCase().contains(term.value);
            };
         });

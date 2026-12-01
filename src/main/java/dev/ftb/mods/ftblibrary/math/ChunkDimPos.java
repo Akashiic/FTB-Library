@@ -2,14 +2,14 @@ package dev.ftb.mods.ftblibrary.math;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import dev.ftb.mods.ftblibrary.modern.core.BlockPos;
+import dev.ftb.mods.ftblibrary.modern.core.registries.Registries;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
+import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
+import net.minecraft.entity.Entity;
+import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
+import dev.ftb.mods.ftblibrary.modern.world.level.Level;
 
 public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) implements Comparable<ChunkDimPos> {
     public static final Codec<ChunkDimPos> CODEC = RecordCodecBuilder.create(builder -> builder.group(

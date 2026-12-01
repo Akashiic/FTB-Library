@@ -3,7 +3,7 @@ package dev.ftb.mods.ftblibrary.config.value;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-import net.minecraft.util.Mth;
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
 
 import java.util.Objects;
 

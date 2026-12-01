@@ -8,6 +8,10 @@ dependencies {
     api("com.github.GTNewHorizons:GTNHLib:0.12.11:dev")
 
     // GTNHLib downloads these at launch (META-INF/gtnhlib_deps.json); unit tests need them on the classpath.
+    // The upstream code is annotated with JSpecify; the annotations are not needed at runtime.
+    compileOnly("org.jspecify:jspecify:1.0.0")
+    testCompileOnly("org.jspecify:jspecify:1.0.0")
+
     testRuntimeOnly("it.unimi.dsi:fastutil:8.5.18")
     testRuntimeOnly("com.mojang:brigadier:1.0.18")
     testRuntimeOnly("com.github.GTNewHorizons:DataFixerUpper-J8:10.0.21-2:preshadow")

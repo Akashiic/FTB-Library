@@ -4,7 +4,7 @@ import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import dev.ftb.mods.ftblibrary.util.NameMap;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.NBTTagString;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -38,7 +38,7 @@ public class EnumValue<T> extends BaseValue<T> {
     @Override
     protected void addExtraHeaderInfo(List<String> header) {
         header.add("Default: \"" + nameMap.getName(defaultValue) + "\"");
-        header.add("Valid values: " + nameMap.keys.stream().map(StringTag::quoteAndEscape).collect(Collectors.joining(", ")));
+        header.add("Valid values: " + nameMap.keys.stream().map(NBTTagString::quoteAndEscape).collect(Collectors.joining(", ")));
     }
 
     @Override

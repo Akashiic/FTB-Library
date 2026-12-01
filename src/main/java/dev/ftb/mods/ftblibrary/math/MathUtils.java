@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.math;
 
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import dev.ftb.mods.ftblibrary.modern.util.Mth;
+import dev.ftb.mods.ftblibrary.modern.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Random;

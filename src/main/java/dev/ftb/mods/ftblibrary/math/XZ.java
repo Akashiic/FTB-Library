@@ -2,13 +2,13 @@ package dev.ftb.mods.ftblibrary.math;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.Vec3i;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
+import dev.ftb.mods.ftblibrary.modern.core.Vec3i;
+import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
+import dev.ftb.mods.ftblibrary.modern.network.codec.ByteBufCodecs;
+import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
+import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
+import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
+import dev.ftb.mods.ftblibrary.modern.world.level.Level;
 
 
 public record XZ(int x, int z) {

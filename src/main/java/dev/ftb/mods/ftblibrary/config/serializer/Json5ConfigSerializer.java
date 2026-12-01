@@ -6,7 +6,7 @@ import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.config.value.*;
 import dev.ftb.mods.ftblibrary.json5.Json5Ops;
 import dev.ftb.mods.ftblibrary.util.NameMap;
-import net.minecraft.util.Util;
+import dev.ftb.mods.ftblibrary.modern.util.Util;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;

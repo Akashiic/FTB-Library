@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""
+Mechanical part of porting an upstream (MC 26.1) class to the 1.7.10 port: rewrites imports and the type names
+that map one to one (see docs/PORT-1.7.10.md). What remains (method names that differ, logic) is done by hand.
+Usage: python3 scripts/port_imports.py <file.java>...
+"""
+import re
+import sys
+
+M = 'dev.ftb.mods.ftblibrary.modern'
+
+# import -> replacement import (None: drop)
+IMPORTS = {
+    'net.minecraft.network.chat.Component': f'{M}.network.chat.Component',
+    'net.minecraft.network.chat.MutableComponent': f'{M}.network.chat.MutableComponent',
+    'net.minecraft.network.chat.Style': f'{M}.network.chat.Style',
+    'net.minecraft.network.chat.TextColor': f'{M}.network.chat.TextColor',
+    'net.minecraft.network.chat.ClickEvent': f'{M}.network.chat.ClickEvent',
+    'net.minecraft.network.chat.HoverEvent': f'{M}.network.chat.HoverEvent',
+    'net.minecraft.network.chat.FormattedText': f'{M}.network.chat.FormattedText',
+    'net.minecraft.network.chat.ComponentSerialization': f'{M}.network.chat.ComponentSerialization',
+    'net.minecraft.network.chat.CommonComponents': f'{M}.network.chat.CommonComponents',
+    'net.minecraft.network.chat.contents.PlainTextContents': f'{M}.network.chat.PlainTextContents',
+    'net.minecraft.network.chat.contents.TranslatableContents': f'{M}.network.chat.TranslatableContents',
+    'net.minecraft.ChatFormatting': f'{M}.ChatFormatting',
+    'net.minecraft.util.FormattedCharSequence': f'{M}.util.FormattedCharSequence',
+    'net.minecraft.locale.Language': f'{M}.locale.Language',
+    'net.minecraft.util.Mth': f'{M}.util.Mth',
+    'net.minecraft.util.Util': f'{M}.util.Util',
+    'net.minecraft.Util': f'{M}.util.Util',
+    'net.minecraft.network.codec.StreamCodec': f'{M}.network.codec.StreamCodec',
+    'net.minecraft.network.codec.ByteBufCodecs': f'{M}.network.codec.ByteBufCodecs',
+    'net.minecraft.network.FriendlyByteBuf': f'{M}.network.FriendlyByteBuf',
+    'net.minecraft.network.RegistryFriendlyByteBuf': f'{M}.network.FriendlyByteBuf',
+    'net.minecraft.nbt.NbtOps': f'{M}.nbt.NbtOps',
+    'net.minecraft.core.BlockPos': f'{M}.core.BlockPos',
+    'net.minecraft.core.Vec3i': f'{M}.core.Vec3i',
+    'net.minecraft.core.UUIDUtil': f'{M}.core.UUIDUtil',
+    'net.minecraft.world.level.ChunkPos': f'{M}.world.level.ChunkPos',
+    'net.minecraft.world.level.Level': f'{M}.world.level.Level',
+    'net.minecraft.resources.ResourceKey': f'{M}.resources.ResourceKey',
+    'net.minecraft.core.registries.Registries': f'{M}.core.registries.Registries',
+    'net.minecraft.resources.Identifier': 'net.minecraft.util.ResourceLocation',
+    'net.minecraft.client.gui.GuiGraphicsExtractor': f'{M}.client.gui.GuiGraphics',
+    'net.minecraft.client.gui.Font': f'{M}.client.gui.Font',
+    'net.minecraft.world.phys.Vec3': f'{M}.world.phys.Vec3',
+    'net.minecraft.nbt.CompoundTag': 'net.minecraft.nbt.NBTTagCompound',
+    'net.minecraft.nbt.ListTag': 'net.minecraft.nbt.NBTTagList',
+    'net.minecraft.nbt.Tag': 'net.minecraft.nbt.NBTBase',
+    'net.minecraft.nbt.StringTag': 'net.minecraft.nbt.NBTTagString',
+    'net.minecraft.server.level.ServerPlayer': 'net.minecraft.entity.player.EntityPlayerMP',
+    'net.minecraft.world.entity.player.Player': 'net.minecraft.entity.player.EntityPlayer',
+    'net.minecraft.world.entity.Entity': 'net.minecraft.entity.Entity',
+    'net.minecraft.world.item.ItemStack': 'net.minecraft.item.ItemStack',
+    'net.minecraft.world.item.Item': 'net.minecraft.item.Item',
+}
+
+# whole-word type renames applied to the code
+TYPES = {
+    'Identifier': 'ResourceLocation',
+    'GuiGraphicsExtractor': 'GuiGraphics',
+    'RegistryFriendlyByteBuf': 'FriendlyByteBuf',
+    'CompoundTag': 'NBTTagCompound',
+    'ListTag': 'NBTTagList',
+    'StringTag': 'NBTTagString',
+    'ServerPlayer': 'EntityPlayerMP',
+}
+
+# static members of modern Identifier that live in Identifiers here
+IDENTIFIER_STATICS = ['parse', 'tryParse', 'fromNamespaceAndPath', 'withDefaultNamespace', 'tryBuild', 'CODEC',
+                      'STREAM_CODEC', 'read', 'isValidNamespace', 'isValidPath']
+
+
+def port(text):
+    used_identifiers = False
+    out_lines = []
+    for line in text.split('\n'):
+        m = re.match(r'^import (static )?([\w.]+?)(\.\*)?;$', line)
+        if m and not m.group(1):
+            name = m.group(2)
+            if name.startswith('org.jspecify'):
+                out_lines.append(line)
+                continue
+            if name in IMPORTS:
+                rep = IMPORTS[name]
+                if rep is None:
+                    continue
+                line = f'import {rep};'
+        out_lines.append(line)
+    text = '\n'.join(out_lines)
+
+    for s in IDENTIFIER_STATICS:
+        if re.search(r'\bIdentifier\.' + s + r'\b', text):
+            used_identifiers = True
+        text = re.sub(r'\bIdentifier\.' + s + r'\b', 'Identifiers.' + s, text)
+    for old, new in TYPES.items():
+        text = re.sub(r'(?<![\w.])' + old + r'\b', new, text)
+    text = text.replace('Minecraft.getInstance()', 'Minecraft.getMinecraft()')
+    # Tag in generic/variable position (not other words like TagKey)
+    text = re.sub(r'(?<![\w.])Tag(?=[ >,)\[])', 'NBTBase', text)
+
+    if used_identifiers and f'import {M}.resources.Identifiers;' not in text:
+        text = re.sub(r'(\npackage [\w.]+;\n)', r'\1\nimport ' + M + '.resources.Identifiers;', text, count=1)
+    return text
+
+
+for path in sys.argv[1:]:
+    with open(path, encoding='utf-8') as f:
+        src = f.read()
+    new = port(src)
+    if new != src:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(new)
+        print('ported', path)

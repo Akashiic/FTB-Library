@@ -2,7 +2,7 @@ package dev.ftb.mods.ftblibrary.config.value;
 
 import com.mojang.serialization.Codec;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
-import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.NBTTagString;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +31,7 @@ public abstract class AbstractListValue<T> extends BaseValue<List<T>> {
     protected void addExtraHeaderInfo(List<String> header) {
         // override this if the list value type doesn't have a toString() method which creates nice human-readable output
         header.add("Default: [" + defaultValue.stream()
-                .map(t -> StringTag.quoteAndEscape(t.toString()))
+                .map(t -> NBTTagString.quoteAndEscape(t.toString()))
                 .collect(Collectors.joining(", "))
                 + "]"
         );
