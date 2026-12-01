@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.util;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.api.event.client.AllowChatCommandEvent;
 import dev.ftb.mods.ftblibrary.api.event.client.CustomClickEvent;
@@ -8,7 +9,7 @@ import dev.ftb.mods.ftblibrary.platform.fluid.FluidStack;
 import net.minecraft.IdentifierException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -57,7 +58,7 @@ public class ClientUtils {
 
     @Nullable
     @SuppressWarnings("unchecked")
-    public static <T> T getGuiAs(Screen gui, Class<T> clazz) {
+    public static <T> T getGuiAs(GuiScreen gui, Class<T> clazz) {
         if (gui instanceof IScreenWrapper wrapper) {
             var guiBase = wrapper.getGui();
             if (clazz.isAssignableFrom(guiBase.getClass())) {

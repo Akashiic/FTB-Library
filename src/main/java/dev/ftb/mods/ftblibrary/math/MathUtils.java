@@ -97,7 +97,7 @@ public class MathUtils {
     }
 
     public static Vec3 lerp(Vec3 v1, Vec3 v2, double value) {
-        return lerp(v1.x, v1.y, v1.z, v2.x, v2.y, v2.z, value);
+        return lerp(v1.x(), v1.y(), v1.z(), v2.x(), v2.y(), v2.z(), value);
     }
 
     public static double map(double min1, double max1, double min2, double max2, double value) {

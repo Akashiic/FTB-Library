@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.util;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import net.minecraft.util.ResourceLocation;
 
 import java.util.Arrays;

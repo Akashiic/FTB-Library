@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;

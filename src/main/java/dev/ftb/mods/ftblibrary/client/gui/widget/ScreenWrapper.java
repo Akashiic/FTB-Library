@@ -1,158 +1,170 @@
 package dev.ftb.mods.ftblibrary.client.gui.widget;
 
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.item.ItemStack;
+
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+
 import dev.ftb.mods.ftblibrary.client.gui.IScreenWrapper;
 import dev.ftb.mods.ftblibrary.client.gui.input.Key;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
-import dev.ftb.mods.ftblibrary.platform.Platform;
-import dev.ftb.mods.ftblibrary.util.TooltipList;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.item.ItemStack;
+import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
+import dev.ftb.mods.ftblibrary.modern.client.input.KeyEvent;
+import dev.ftb.mods.ftblibrary.util.TooltipList;
 
-import java.util.Optional;
+/**
+ * Hosts a {@link BaseScreen} in 1.7.10's {@link GuiScreen}. 1.7.10 delivers raw LWJGL events; they are turned here
+ * into the modern ones the widgets expect: presses, releases (keys and buttons), drags with deltas, wheel notches as
+ * scroll amounts, and typed characters apart from key presses.
+ */
+public class ScreenWrapper extends GuiScreen implements IScreenWrapper {
 
-public class ScreenWrapper extends Screen implements IScreenWrapper {
     private final BaseScreen wrappedGui;
     private final TooltipList tooltipList;
+    private GuiGraphics graphics;
+    private int heldButton = -1;
+    private int lastMouseX;
+    private int lastMouseY;
 
     public ScreenWrapper(BaseScreen wrappedGui) {
-        super(wrappedGui.getTitle());
-
         this.wrappedGui = wrappedGui;
         tooltipList = new TooltipList();
     }
 
+    private GuiGraphics graphics() {
+        if (graphics == null) {
+            graphics = new GuiGraphics(mc);
+        }
+        return graphics;
+    }
+
     @Override
-    public void init() {
-        super.init();
-//		wrappedGui.itemRenderer = itemRenderer;
+    public void initGui() {
+        super.initGui();
+        Keyboard.enableRepeatEvents(true);
         wrappedGui.initGui();
     }
 
     @Override
-    public boolean isPauseScreen() {
+    public boolean doesGuiPauseGame() {
         return wrappedGui.doesGuiPauseGame();
     }
 
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean flag) {
-        wrappedGui.updateMouseOver((int) event.x(), (int) event.y());
-
-        if (event.button() == MouseButton.BACK.id) {
-            wrappedGui.onBack();
-            return true;
-        } else {
-            return wrappedGui.mousePressed(MouseButton.get(event.button())) || super.mouseClicked(event, flag);
-        }
-    }
+    // ---- mouse ----------------------------------------------------------------------------------------------------
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent event) {
-        wrappedGui.updateMouseOver((int) event.x(), (int) event.y());
-        wrappedGui.mouseReleased(MouseButton.get(event.button()));
-        return super.mouseReleased(event);
-    }
+    public void handleMouseInput() {
+        int x = Mouse.getEventX() * width / mc.displayWidth;
+        int y = height - Mouse.getEventY() * height / mc.displayHeight - 1;
+        int button = Mouse.getEventButton();
+        int wheel = Mouse.getEventDWheel();
+        wrappedGui.updateMouseOver(x, y);
 
-    @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        return wrappedGui.mouseScrolled(x, y, scrollX, scrollY) || super.mouseScrolled(x, y, scrollX, scrollY);
-    }
-
-    @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double dragX, double dragY) {
-        return wrappedGui.mouseDragged(mouseButtonEvent.button(), dragX, dragY) || super.mouseDragged(mouseButtonEvent, dragX, dragY);
-    }
-
-    @Override
-    public boolean keyPressed(KeyEvent event) {
-//        var key = new Key(event.key(), event.scancode(), event.modifiers(), event);
-
-        var key = new Key(event);
-        if (wrappedGui.keyPressed(key)) {
-            return true;
-        } else {
-            if (key.backspace()) {
-                wrappedGui.onBack();
-                return true;
-            } else if (wrappedGui.onClosedByKey(key)) {
-                if (shouldCloseOnEsc()) {
-                    wrappedGui.closeGui(true);
+        if (button >= 0) {
+            if (Mouse.getEventButtonState()) {
+                heldButton = button;
+                onMousePressed(button);
+            } else {
+                if (button == heldButton) {
+                    heldButton = -1;
                 }
-                return true;
-            } else if (Platform.get().isModLoaded("jei")) {
-                wrappedGui.getIngredientUnderMouse().ifPresent(underMouse -> handleIngredientKey(key, underMouse.ingredient()));
+                wrappedGui.mouseReleased(MouseButton.get(button));
             }
+        } else if (heldButton >= 0 && (x != lastMouseX || y != lastMouseY)) {
+            wrappedGui.mouseDragged(heldButton, x - lastMouseX, y - lastMouseY);
+        }
 
-            return super.keyPressed(event);
+        if (wheel != 0) {
+            // Modern scroll amounts are notches, positive upwards; LWJGL 2 gives multiples of 120.
+            wrappedGui.mouseScrolled(x, y, 0, Math.signum(wheel));
+        }
+
+        lastMouseX = x;
+        lastMouseY = y;
+    }
+
+    private void onMousePressed(int button) {
+        if (button == MouseButton.BACK.id) {
+            wrappedGui.onBack();
+        } else {
+            wrappedGui.mousePressed(MouseButton.get(button));
         }
     }
 
-    @Override
-    public boolean keyReleased(KeyEvent event) {
-        return wrappedGui.keyReleased(new Key(event)) || super.keyReleased(event);
-    }
+    // ---- keyboard -------------------------------------------------------------------------------------------------
 
     @Override
-    public boolean charTyped(CharacterEvent event) {
-        return wrappedGui.charTyped(event) || super.charTyped(event);
+    public void handleKeyboardInput() {
+        KeyEvent event = KeyEvent.current();
+        char c = Keyboard.getEventCharacter();
+        if (Keyboard.getEventKeyState()) {
+            if (event.key() != Keyboard.KEY_NONE) {
+                onKeyPressed(new Key(event));
+            }
+            // Characters come with the press in LWJGL 2; modern code gets them as separate events.
+            if (c >= ' ' && c != 127 && wrappedGui.getGui() == wrappedGui && mc.currentScreen == this) {
+                wrappedGui.charTyped(new CharacterEvent(c, event.modifiers()));
+            }
+        } else if (event.key() != Keyboard.KEY_NONE) {
+            wrappedGui.keyReleased(new Key(event));
+        }
+        mc.func_152348_aa();
     }
 
-    private void handleIngredientKey(Key key, Object object) {
-        //FIXME: FTBLibJEIIntegration.handleIngredientKey(key, object);
+    private void onKeyPressed(Key key) {
+        if (wrappedGui.keyPressed(key)) {
+            return;
+        }
+        if (key.backspace()) {
+            wrappedGui.onBack();
+        } else if (wrappedGui.onClosedByKey(key)) {
+            if (wrappedGui.shouldCloseOnEsc()) {
+                wrappedGui.closeGui(true);
+            }
+        }
     }
+
+    // ---- drawing --------------------------------------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        GuiGraphics g = graphics();
+        if (wrappedGui.drawDefaultBackground(g)) {
+            drawDefaultBackground();
+        }
+
         wrappedGui.updateGui(mouseX, mouseY, partialTicks);
-        var x = wrappedGui.getX();
-        var y = wrappedGui.getY();
-        var w = wrappedGui.width;
-        var h = wrappedGui.height;
+        int x = wrappedGui.getX();
+        int y = wrappedGui.getY();
+        int w = wrappedGui.width;
+        int h = wrappedGui.height;
         var theme = wrappedGui.getTheme();
 
-        wrappedGui.draw(graphics, theme, x, y, w, h);
-        wrappedGui.drawForeground(graphics, theme, x, y, w, h);
-        wrappedGui.drawModalPanels(graphics, theme);
+        wrappedGui.draw(g, theme, x, y, w, h);
+        wrappedGui.drawForeground(g, theme, x, y, w, h);
+        wrappedGui.drawModalPanels(g, theme);
         wrappedGui.addMouseOverText(tooltipList);
 
-        graphics.pose().pushMatrix();
         if (!tooltipList.shouldRender()) {
-            wrappedGui.getIngredientUnderMouse().ifPresent(underMouse -> {
-                if (underMouse.tooltip()) {
-                    var ingredient = underMouse.ingredient();
-                    if (ingredient instanceof ItemStack stack && !stack.isEmpty()) {
-                        graphics.setTooltipForNextFrame(theme.getFont(), stack, mouseX, mouseY);
+            wrappedGui.getIngredientUnderMouse()
+                .ifPresent(underMouse -> {
+                    if (underMouse.tooltip() && underMouse.ingredient() instanceof ItemStack stack
+                        && stack.getItem() != null) {
+                        renderToolTip(stack, mouseX, mouseY);
                     }
-                }
-            });
+                });
         } else {
-            graphics.setTooltipForNextFrame(theme.getFont(), tooltipList.getLines(), Optional.empty(), mouseX, Math.max(mouseY, 18));
+            g.setComponentTooltipForNextFrame(theme.getFont(), tooltipList.getLines(), mouseX, Math.max(mouseY, 18));
         }
-        graphics.pose().popMatrix();
-
+        g.renderDeferredElements();
         tooltipList.reset();
     }
 
     @Override
-    public void extractBackground(GuiGraphics matrixStack, int x, int y, float partialTicks) {
-        if (wrappedGui.drawDefaultBackground(matrixStack)) {
-            super.extractBackground(matrixStack, x, y, partialTicks);
-        }
-    }
-
-    @Override
-    protected void extractBlurredBackground(GuiGraphics guiGraphics) {
-        if (wrappedGui.shouldRenderBlur()) {
-            super.extractBlurredBackground(guiGraphics);
-        }
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
+    public void updateScreen() {
+        super.updateScreen();
         wrappedGui.tick();
     }
 
@@ -162,13 +174,9 @@ public class ScreenWrapper extends Screen implements IScreenWrapper {
     }
 
     @Override
-    public void removed() {
+    public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
         wrappedGui.onClosed();
-        super.removed();
-    }
-
-    @Override
-    public boolean shouldCloseOnEsc() {
-        return getGui().shouldCloseOnEsc();
+        super.onGuiClosed();
     }
 }

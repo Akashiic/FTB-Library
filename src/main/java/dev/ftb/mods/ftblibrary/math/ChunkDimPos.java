@@ -10,6 +10,7 @@ import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
 import net.minecraft.entity.Entity;
 import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
 import dev.ftb.mods.ftblibrary.modern.world.level.Level;
+import net.minecraft.world.World;
 
 public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) implements Comparable<ChunkDimPos> {
     public static final Codec<ChunkDimPos> CODEC = RecordCodecBuilder.create(builder -> builder.group(
@@ -27,12 +28,12 @@ public record ChunkDimPos(ResourceKey<Level> dimension, ChunkPos chunkPos) imple
         this(dim, new ChunkPos(x, z));
     }
 
-    public ChunkDimPos(Level world, BlockPos pos) {
-        this(world.dimension(), pos.getX() >> 4, pos.getZ() >> 4);
+    public ChunkDimPos(World world, BlockPos pos) {
+        this(Level.dimension(world), pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     public ChunkDimPos(Entity entity) {
-        this(entity.level(), entity.blockPosition());
+        this(entity.worldObj, BlockPos.of(entity));
     }
 
     public int x() {

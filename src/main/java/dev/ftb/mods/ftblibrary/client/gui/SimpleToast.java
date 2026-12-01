@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.gui;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.Icons;

@@ -38,7 +38,7 @@ public class EnumValue<T> extends BaseValue<T> {
     @Override
     protected void addExtraHeaderInfo(List<String> header) {
         header.add("Default: \"" + nameMap.getName(defaultValue) + "\"");
-        header.add("Valid values: " + nameMap.keys.stream().map(NBTTagString::quoteAndEscape).collect(Collectors.joining(", ")));
+        header.add("Valid values: " + nameMap.keys.stream().map(NbtStrings::quoteAndEscape).collect(Collectors.joining(", ")));
     }
 
     @Override

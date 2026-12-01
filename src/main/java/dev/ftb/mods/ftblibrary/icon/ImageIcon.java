@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.mojang.util.UndashedUuid;
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.client.icon.ImageIconRenderer;

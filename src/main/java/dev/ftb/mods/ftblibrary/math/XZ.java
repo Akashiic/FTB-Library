@@ -9,6 +9,7 @@ import dev.ftb.mods.ftblibrary.modern.network.codec.StreamCodec;
 import dev.ftb.mods.ftblibrary.modern.resources.ResourceKey;
 import dev.ftb.mods.ftblibrary.modern.world.level.ChunkPos;
 import dev.ftb.mods.ftblibrary.modern.world.level.Level;
+import net.minecraft.world.World;
 
 
 public record XZ(int x, int z) {
@@ -63,8 +64,8 @@ public record XZ(int x, int z) {
         return new ChunkDimPos(type, x, z);
     }
 
-    public ChunkDimPos dim(Level world) {
-        return dim(world.dimension());
+    public ChunkDimPos dim(World world) {
+        return dim(Level.dimension(world));
     }
 
     public XZ offset(int ox, int oz) {

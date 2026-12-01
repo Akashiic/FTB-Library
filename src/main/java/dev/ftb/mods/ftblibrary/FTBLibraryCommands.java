@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;

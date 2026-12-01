@@ -5,14 +5,11 @@ import dev.ftb.mods.ftblibrary.config.manager.ConfigManager;
 import dev.ftb.mods.ftblibrary.config.value.Config;
 import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.net.SyncConfigToServerPacket;
-import dev.ftb.mods.ftblibrary.platform.fluid.FluidStack;
 import dev.ftb.mods.ftblibrary.platform.network.Play2ServerNetworking;
 import dev.ftb.mods.ftblibrary.util.NameMap;
 import net.minecraft.client.resources.I18n;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.item.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -354,91 +351,6 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
      */
     public EditableEnum<Tristate> addTristate(String id, Tristate value, Consumer<Tristate> setter) {
         return addTristate(id, value, setter, Tristate.DEFAULT);
-    }
-
-    /**
-     * Add a new {@code ItemStack} config item to this group
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param singleItem if true, the resulting selection screen will only permit inserting a single item (itemstack count is always 1)
-     * @param allowEmpty if true, the resulting selection screen will permit selecting {@code ItemStack.EMPTY}
-     * @return the {@link EditableItemStack} just added
-     */
-    public EditableItemStack addItemStack(String id, ItemStack value, Consumer<ItemStack> setter, ItemStack def, boolean singleItem, boolean allowEmpty) {
-        return add(id, new EditableItemStack(singleItem, allowEmpty), value, setter, def);
-    }
-
-    /**
-     * Add a new {@code ItemStack} config item to this group
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param fixedSize the resulting itemstack will always have this size
-     * @return the {@link EditableItemStack} just added
-     */
-    public EditableItemStack addItemStack(String id, ItemStack value, Consumer<ItemStack> setter, ItemStack def, int fixedSize) {
-        return add(id, new EditableItemStack(fixedSize), value, setter, def);
-    }
-
-    /**
-     * Add a new {@code FluidStack} config item to this group (note: this is an Architectury {@link FluidStack}).
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param allowEmpty if true, the resulting selection screen will permit selecting {@code FluidStack.EMPTY}
-     * @return the {@link EditableFluid} just added
-     */
-    public EditableFluid addFluidStack(String id, FluidStack value, Consumer<FluidStack> setter, FluidStack def, boolean allowEmpty) {
-        return add(id, new EditableFluid(allowEmpty), value, setter, def);
-    }
-
-    /**
-     * Add a new {@code FluidStack} config item to this group (note: this is an Architectury {@link FluidStack}).
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @param fixedSize the resulting fluidstack will always have this size
-     * @return the {@link EditableFluid} just added
-     */
-    public EditableFluid addFluidStack(String id, FluidStack value, Consumer<FluidStack> setter, FluidStack def, long fixedSize) {
-        return add(id, new EditableFluid(fixedSize), value, setter, def);
-    }
-
-    /**
-     * Add a new image config item to this group (note: this is in effect an ResourceLocation referring to an image known
-     * to the client's resource manager).
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @return the {@link EditableImageResource} just added
-     */
-    public EditableImageResource addImage(String id, ResourceLocation value, Consumer<ResourceLocation> setter, ResourceLocation def) {
-        return add(id, new EditableImageResource(), value, setter, def);
-    }
-
-    /**
-     * Add a new entity face config item to this group (note: this is in effect an EntityType referring to a
-     * registered entity)
-     *
-     * @param id a unique id for this config item
-     * @param value the initial value
-     * @param setter a consumer to be called to apply changes to the value
-     * @param def the default value
-     * @return the {@link EditableEntityFace} just added
-     */
-    public EditableEntityFace addEntityFace(String id, EntityType<?> value, Consumer<EntityType<?>> setter, EntityType<?> def) {
-        return add(id, new EditableEntityFace(), value, setter, def);
     }
 
     /**

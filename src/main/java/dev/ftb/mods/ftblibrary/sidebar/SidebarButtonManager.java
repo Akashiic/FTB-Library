@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.sidebar;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;

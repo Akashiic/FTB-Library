@@ -58,6 +58,11 @@ IMPORTS = {
     'net.minecraft.client.KeyMapping': f'{M}.client.KeyMapping',
     'com.mojang.blaze3d.platform.InputConstants': f'{M}.client.InputConstants',
     'net.minecraft.client.resources.language.I18n': 'net.minecraft.client.resources.I18n',
+    'com.mojang.util.UndashedUuid': f'{M}.util.UndashedUuid',
+    'net.minecraft.world.InteractionResult': f'{M}.world.InteractionResult',
+    'net.minecraft.client.input.KeyEvent': f'{M}.client.input.KeyEvent',
+    'net.minecraft.client.gui.screens.Screen': 'net.minecraft.client.gui.GuiScreen',
+    'net.minecraft.client.input.CharacterEvent': f'{M}.client.input.CharacterEvent',
 }
 
 # whole-word type renames applied to the code
@@ -74,6 +79,12 @@ TYPES = {
 # static members of modern Identifier that live in Identifiers here
 IDENTIFIER_STATICS = ['parse', 'tryParse', 'fromNamespaceAndPath', 'withDefaultNamespace', 'tryBuild', 'CODEC',
                       'STREAM_CODEC', 'read', 'isValidNamespace', 'isValidPath']
+
+
+def add_import(text, name):
+    if f'import {name};' in text:
+        return text
+    return re.sub(r'^(package [\w.]+;\n)', r'\1\nimport ' + name + ';', text, count=1, flags=re.M)
 
 
 def port(text):
@@ -110,11 +121,19 @@ def port(text):
     text = re.sub(r'import static net\.minecraft\.network\.chat\.CommonComponents\.', 'import static ' + M + '.network.chat.CommonComponents.', text)
     # Modern Player / Level-less entity types used as types (declarations, generics, casts, instanceof)
     text = re.sub(r'(?<![\w.])Player(?=\s+[a-z_]\w*|\s*[>,)\]]|::|\.class)', 'EntityPlayer', text)
+    if 'import net.minecraft.client.gui.GuiScreen;' in text:
+        text = re.sub(r'(?<![\w.])Screen(?=\s+[a-z_]\w*|\s*[>,)\]]|::|\.class)', 'GuiScreen', text)
     # Tag in generic/variable position (not other words like TagKey)
     text = re.sub(r'(?<![\w.])Tag(?=[ >,)\[])', 'NBTBase', text)
 
+    if 'NBTTagString.quoteAndEscape' in text or 'NBTTagString::quoteAndEscape' in text:
+        text = text.replace('NBTTagString.quoteAndEscape', 'NbtStrings.quoteAndEscape')
+        text = text.replace('NBTTagString::quoteAndEscape', 'NbtStrings::quoteAndEscape')
+        text = add_import(text, f'{M}.nbt.NbtStrings')
+    if re.search(r'(?<![\w.])Identifiers\.', text):
+        used_identifiers = True
     if used_identifiers and f'import {M}.resources.Identifiers;' not in text:
-        text = re.sub(r'(\npackage [\w.]+;\n)', r'\1\nimport ' + M + '.resources.Identifiers;', text, count=1)
+        text = add_import(text, M + '.resources.Identifiers')
     return text
 
 

@@ -1,6 +1,7 @@
 package dev.ftb.mods.ftblibrary.icon;
 
-import com.mojang.util.UndashedUuid;
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
+import dev.ftb.mods.ftblibrary.modern.util.UndashedUuid;
 import net.minecraft.util.ResourceLocation;
 
 import java.net.URI;

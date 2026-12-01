@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.net;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
 import dev.ftb.mods.ftblibrary.platform.network.PacketContext;
 import dev.ftb.mods.ftblibrary.sidebar.SidebarButtonManager;

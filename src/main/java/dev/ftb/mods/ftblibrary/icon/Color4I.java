@@ -257,7 +257,7 @@ public class Color4I extends Icon<Color4I> {
     }
 
     public static Color4I rgb(Vec3 color) {
-        return rgb((int) (color.x * 255D), (int) (color.y * 255D), (int) (color.z * 255D));
+        return rgb((int) (color.x() * 255D), (int) (color.y() * 255D), (int) (color.z() * 255D));
     }
 
     public static float[] RGBtoHSB(int r, int g, int b, float[] hsbvals) {

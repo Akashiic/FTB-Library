@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.icon;
 
+import dev.ftb.mods.ftblibrary.modern.resources.Identifiers;
 import com.google.common.collect.Streams;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

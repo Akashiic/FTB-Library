@@ -1,19 +1,22 @@
 package dev.ftb.mods.ftblibrary.client.gui.input;
 
-import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
-import dev.ftb.mods.ftblibrary.platform.client.PlatformClient;
-import dev.ftb.mods.ftblibrary.modern.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
+import org.lwjgl.input.Keyboard;
+
+import dev.ftb.mods.ftblibrary.modern.client.KeyMapping;
+import dev.ftb.mods.ftblibrary.modern.client.input.KeyEvent;
+
+/** A key press in a GUI; key codes are LWJGL 2 codes ({@code Keyboard.KEY_*}). */
 public record Key(KeyEvent event) {
+
     public boolean is(int k) {
         return event.key() == k;
     }
 
-    public InputConstants.Key getInputMapping() {
-        return InputConstants.getKey(event);
+    /** The 1.7.10 key binding code of this key. */
+    public int getInputMapping() {
+        return event.key();
     }
 
     public boolean esc() {
@@ -21,17 +24,15 @@ public record Key(KeyEvent event) {
     }
 
     public boolean escOrInventory() {
-        // arch expect
-        //noinspection ConstantValue
-        return esc() || matches(Minecraft.getMinecraft().options.keyInventory);
+        return esc() || event.key() == Minecraft.getMinecraft().gameSettings.keyBindInventory.getKeyCode();
     }
 
     public boolean enter() {
-        return is(GLFW.GLFW_KEY_ENTER);
+        return is(Keyboard.KEY_RETURN) || is(Keyboard.KEY_NUMPADENTER);
     }
 
     public boolean backspace() {
-        return is(GLFW.GLFW_KEY_BACKSPACE);
+        return is(Keyboard.KEY_BACK);
     }
 
     public boolean cut() {
@@ -51,7 +52,7 @@ public record Key(KeyEvent event) {
     }
 
     public boolean deselectAll() {
-        return is(GLFW.GLFW_KEY_D) && event.hasControlDown() && !event.hasShiftDown() && !event.hasAltDown();
+        return is(Keyboard.KEY_D) && event.hasControlDown() && !event.hasShiftDown() && !event.hasAltDown();
     }
 
     public KeyModifiers modifiers() {
@@ -59,6 +60,10 @@ public record Key(KeyEvent event) {
     }
 
     public boolean matches(KeyMapping keyMapping) {
-        return PlatformClient.get().input().matches(keyMapping, event);
+        return keyMapping.matches(event.key());
+    }
+
+    public boolean matches(net.minecraft.client.settings.KeyBinding keyBinding) {
+        return keyBinding.getKeyCode() == event.key();
     }
 }

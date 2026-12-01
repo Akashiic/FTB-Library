@@ -18,8 +18,8 @@ import net.minecraft.client.Minecraft;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.gui.GuiScreen;
+import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import org.apache.commons.lang3.Validate;
 import org.jspecify.annotations.NonNull;
@@ -29,7 +29,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
 public abstract class BaseScreen extends Panel {
-    @Nullable private Screen prevScreen;
+    @Nullable private GuiScreen prevScreen;
     private final Deque<ModalPanel> modalPanels;
     private int mouseX, mouseY;
     private float partialTicks;
@@ -38,7 +38,7 @@ public abstract class BaseScreen extends Panel {
     @Nullable private Widget focusedWidget = null;
     private boolean renderBlur = true;
 
-    public BaseScreen(@Nullable Screen previousScreen) {
+    public BaseScreen(@Nullable GuiScreen previousScreen) {
         super(null);
 
         setSize(176, 166);
@@ -57,7 +57,7 @@ public abstract class BaseScreen extends Panel {
      *
      * @param prevScreen the previous screen, or null to just close the GUI
      */
-    public void setPreviousScreen(@Nullable Screen prevScreen) {
+    public void setPreviousScreen(@Nullable GuiScreen prevScreen) {
         this.prevScreen = prevScreen;
     }
 
@@ -210,7 +210,7 @@ public abstract class BaseScreen extends Panel {
     }
 
     @Nullable
-    public Screen getPrevScreen() {
+    public GuiScreen getPrevScreen() {
         if (prevScreen instanceof ScreenWrapper sw && sw.getGui() instanceof LoadingScreen) {
             return sw.getGui().getPrevScreen();
         } else if (prevScreen instanceof ChatScreen) {

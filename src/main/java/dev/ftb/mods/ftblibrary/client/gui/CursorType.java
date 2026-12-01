@@ -1,38 +1,18 @@
 package dev.ftb.mods.ftblibrary.client.gui;
 
-import net.minecraft.client.Minecraft;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.system.MemoryUtil;
-
+/**
+ * Mouse cursor shapes. LWJGL 2 (1.7.10) has no standard system cursors, only custom images, so {@link #set} does
+ * nothing in this port: the cursor stays the arrow. To be checked whether drawn cursors are worth adding.
+ */
 public enum CursorType {
-    ARROW(GLFW.GLFW_ARROW_CURSOR),
-    IBEAM(GLFW.GLFW_IBEAM_CURSOR),
-    CROSSHAIR(GLFW.GLFW_CROSSHAIR_CURSOR),
-    HAND(GLFW.GLFW_HAND_CURSOR),
-    HRESIZE(GLFW.GLFW_HRESIZE_CURSOR),
-    VRESIZE(GLFW.GLFW_VRESIZE_CURSOR),
-    MOVE(GLFW.GLFW_RESIZE_ALL_CURSOR);
 
-    private final int shape;
-    private long cursor = 0L;
+    ARROW,
+    IBEAM,
+    CROSSHAIR,
+    HAND,
+    HRESIZE,
+    VRESIZE,
+    MOVE;
 
-    CursorType(int c) {
-        shape = c;
-    }
-
-    public static void set(@Nullable CursorType type) {
-        var window = Minecraft.getMinecraft().getWindow().handle();
-
-        if (type == null) {
-            GLFW.glfwSetCursor(window, MemoryUtil.NULL);
-            return;
-        }
-
-        if (type.cursor == 0L) {
-            type.cursor = GLFW.glfwCreateStandardCursor(type.shape);
-        }
-
-        GLFW.glfwSetCursor(window, type.cursor);
-    }
+    public static void set(CursorType type) {}
 }

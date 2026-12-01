@@ -31,7 +31,7 @@ public abstract class AbstractListValue<T> extends BaseValue<List<T>> {
     protected void addExtraHeaderInfo(List<String> header) {
         // override this if the list value type doesn't have a toString() method which creates nice human-readable output
         header.add("Default: [" + defaultValue.stream()
-                .map(t -> NBTTagString.quoteAndEscape(t.toString()))
+                .map(t -> NbtStrings.quoteAndEscape(t.toString()))
                 .collect(Collectors.joining(", "))
                 + "]"
         );

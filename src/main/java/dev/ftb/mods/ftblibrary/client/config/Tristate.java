@@ -10,7 +10,7 @@ import dev.ftb.mods.ftblibrary.util.NameMap;
 import net.minecraft.nbt.NBTTagCompound;
 import dev.ftb.mods.ftblibrary.modern.network.FriendlyByteBuf;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
-import net.minecraft.world.InteractionResult;
+import dev.ftb.mods.ftblibrary.modern.world.InteractionResult;
 
 public enum Tristate {
     FALSE("false", "false", InteractionResult.FAIL, Color4I.rgb(0xD52834), Color4I.rgb(0x991A24),1, Icons.CANCEL),
