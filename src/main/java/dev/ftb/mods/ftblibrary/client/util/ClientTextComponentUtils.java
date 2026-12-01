@@ -1,7 +1,5 @@
 package dev.ftb.mods.ftblibrary.client.util;
 
-import dev.ftb.mods.ftblibrary.client.util.ImageComponent.AspectRatioHint;
-import dev.ftb.mods.ftblibrary.client.util.ImageComponent.ImageAlign;
 import dev.ftb.mods.ftblibrary.util.CustomComponentParser;
 import dev.ftb.mods.ftblibrary.util.StringUtils;
 import dev.ftb.mods.ftblibrary.util.TextComponentParser;
@@ -44,27 +42,13 @@ public class ClientTextComponentUtils {
                 }
             }
 
-            if (map.containsKey("image")) {
-                var c = ImageComponent.create(map.get("image"),
-                        Integer.parseInt(map.getOrDefault("width", "100")),
-                        Integer.parseInt(map.getOrDefault("height", "100")),
-                        ImageAlign.byName(map.getOrDefault("align", "center")),
-                        AspectRatioHint.byId(map.getOrDefault("aspect_ratio_hint", "none")),
-                        map.getOrDefault("fit", "false").equals("true"),
-                        map.getOrDefault("click_action", "")
-                );
-                var output = MutableComponent.create(c);
-                if (map.containsKey("text")) {
-                    output.withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(parse(map.get("text")))));
-                }
-
-                return output;
-            } else if (map.containsKey("open_url")) {
+            // Not ported: inline images in text (upstream's ImageComponent), only used by FTB Quests.
+            if (map.containsKey("open_url")) {
                 return parse(map.get("text")).copy().withStyle(Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(URI.create(map.get("open_url")))));
             }
         }
 
-        return parse(I18n.get(s));
+        return parse(I18n.format(s));
     }
 
     public static FormattedText ellipsize(Font font, FormattedText text, int maxWidth) {

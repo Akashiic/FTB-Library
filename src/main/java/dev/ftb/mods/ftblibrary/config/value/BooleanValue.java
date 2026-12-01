@@ -17,7 +17,7 @@ public class BooleanValue extends BaseValue<Boolean> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.putBoolean(key, this);
+        serializer.setBoolean(key, this);
     }
 
     @Override

@@ -51,7 +51,7 @@ public class KeyReferenceScreen extends BaseScreen {
     private List<Pair<Component, Component>> buildText(String... translationKeys) {
         List<Pair<Component, Component>> res = new ArrayList<>();
         for (String translationKey : translationKeys) {
-            for (String line : I18n.get(translationKey).split("\\n")) {
+            for (String line : I18n.format(translationKey).split("\\n")) {
                 String[] parts = line.split(";", 2);
                 switch (parts.length) {
                     case 0 -> res.add(Pair.of(Component.empty(), Component.empty()));

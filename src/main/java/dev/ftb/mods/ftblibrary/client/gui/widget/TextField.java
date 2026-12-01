@@ -6,17 +6,12 @@ import dev.ftb.mods.ftblibrary.icon.Color4I;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.math.Bits;
 import dev.ftb.mods.ftblibrary.util.TooltipList;
-import net.minecraft.client.gui.ActiveTextCollector;
 import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
-import net.minecraft.client.gui.TextAlignment;
-import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Style;
-import net.minecraft.util.ARGB;
 import dev.ftb.mods.ftblibrary.modern.util.FormattedCharSequence;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -168,64 +163,19 @@ public class TextField extends Widget {
             int xStart = centered ? getX() + (width - textWidth) / 2 : getX();
 
             if (mouseX >= xStart && mouseX <= xStart + textWidth) {
-                var finder = new StyleFinder(theme.getFont(), mouseX, mouseY);
-                finder.accept(xStart, getY() + line * textSpacing, formattedText[line]);
-                return Optional.ofNullable(finder.result());
+                // The piece under the mouse, if it has a click or hover event (upstream's style finder).
+                int pieceX = xStart;
+                for (var segment : formattedText[line].segments()) {
+                    int pieceW = theme.getFont().width(FormattedCharSequence.forward(segment.text(), segment.style()));
+                    if (mouseX >= pieceX && mouseX < pieceX + pieceW) {
+                        Style style = segment.style();
+                        return style.getHoverEvent() != null || style.getClickEvent() != null ? Optional.of(style)
+                            : Optional.empty();
+                    }
+                    pieceX += pieceW;
+                }
             }
         }
         return Optional.empty();
     }
-
-    // like ActiveTextCollector.ClickableStyleFinder but finds both click and hover events
-    private static class StyleFinder implements ActiveTextCollector {
-        private static final Parameters INITIAL = new Parameters(new Matrix3x2f());
-        private final Font font;
-        private final int testX;
-        private final int testY;
-        private Parameters defaultParameters;
-        private @Nullable Style result;
-        private final Consumer<Style> styleScanner;
-
-        StyleFinder(final Font font, final int testX, final int testY) {
-            this.defaultParameters = INITIAL;
-            this.styleScanner = style -> {
-                if (style.getHoverEvent() != null || style.getClickEvent() != null) {
-                    this.result = style;
-                }
-
-            };
-            this.font = font;
-            this.testX = testX;
-            this.testY = testY;
-        }
-
-        @Override
-        public Parameters defaultParameters() {
-            return defaultParameters;
-        }
-
-        @Override
-        public void defaultParameters(final Parameters newParameters) {
-            this.defaultParameters = newParameters;
-        }
-
-        @Override
-        public void accept(final TextAlignment alignment, final int anchorX, final int y, final Parameters parameters, final FormattedCharSequence text) {
-            int leftX = alignment.calculateLeft(anchorX, font, text);
-            GuiTextRenderState renderState = new GuiTextRenderState(font, text, parameters.pose(), leftX, y, ARGB.white(parameters.opacity()), 0, true, true, parameters.scissor());
-            ActiveTextCollector.findElementUnderCursor(renderState, (float)testX, (float)testY, styleScanner);
-        }
-
-        @Override
-        public void acceptScrolling(final Component message, final int centerX, final int left, final int right, final int top, final int bottom, final Parameters parameters) {
-            int lineWidth = font.width(message);
-            int lineHeight = 9;
-            defaultScrollingHelper(message, centerX, left, right, top, bottom, lineWidth, lineHeight, parameters);
-        }
-
-        public @Nullable Style result() {
-            return result;
-        }
-    }
-
 }

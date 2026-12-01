@@ -35,7 +35,7 @@ public abstract class AbstractButtonListScreen extends AbstractThreePanelScreen<
                 mainPanel.refreshWidgets();
             }
         };
-        searchBox.ghostText = I18n.get("gui.search_box");
+        searchBox.ghostText = I18n.format("gui.search_box");
         hasSearchBox = false;
     }
 

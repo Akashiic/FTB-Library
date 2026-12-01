@@ -161,7 +161,7 @@ public class FTBLibraryCommands {
                 .add("Display Name", player.getDisplayName())
                 .add("UUID", Component.literal(player.getUniqueID().toString()))
                 .build());
-        info.putString("title", player.getGameProfile().getName());
+        info.setString("title", player.getGameProfile().getName());
     }
 
     private static void editEntityNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
@@ -172,7 +172,7 @@ public class FTBLibraryCommands {
         }
 
         info.store("type", Identifiers.CODEC, NBTEditResponseHandlers.ENTITY);
-        info.putInt("id", entity.getId());
+        info.setInteger("id", entity.getId());
 
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
         entity.save(output);
@@ -185,7 +185,7 @@ public class FTBLibraryCommands {
                 .add("Mod", Component.literal(key == null ? "null" : Platform.get().getMod(key.getResourceDomain()).map(Mod::name).orElse("Unknown")))
                 .build());
 
-        info.putString("title", entity.getDisplayName().getString());
+        info.setString("title", entity.getDisplayName().getString());
     }
 
     private static void editBlockNBT(CommandContext<CommandSourceStack> context, NBTTagCompound info, NBTTagCompound tag) throws CommandSyntaxException {
@@ -204,7 +204,7 @@ public class FTBLibraryCommands {
         tag.remove("x");
         tag.remove("y");
         tag.remove("z");
-        info.putString("id", tag.getString("id").orElseThrow());
+        info.setString("id", tag.getString("id").orElseThrow());
         tag.remove("id");
 
         var key = RegistryHelper.getIdentifier(blockEntity.getType(), Registries.BLOCK_ENTITY_TYPE);
@@ -222,7 +222,7 @@ public class FTBLibraryCommands {
         if (title == null) {
             title = Component.literal(blockEntity.getClass().getSimpleName());
         }
-        info.putString("title", title.getString());
+        info.setString("title", title.getString());
     }
 
     private static boolean isTicking(BlockEntity be) {

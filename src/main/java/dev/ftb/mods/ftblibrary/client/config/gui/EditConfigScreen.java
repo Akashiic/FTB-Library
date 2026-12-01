@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config.gui;
 
+import net.minecraft.util.StatCollector;
 import dev.ftb.mods.ftblibrary.modern.client.InputConstants;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
@@ -23,7 +24,7 @@ import dev.ftb.mods.ftblibrary.modern.network.chat.TextColor;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.input.Keyboard;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -193,7 +194,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             return true;
         } else if (event.is(InputConstants.KEY_ADD) || event.is(InputConstants.KEY_EQUALS)) {
             buttonExpandAll.onClicked(MouseButton.LEFT);
-        } else if (event.is(InputConstants.KEY_MINUS) || event.is(GLFW.GLFW_KEY_KP_SUBTRACT)) {
+        } else if (event.is(InputConstants.KEY_MINUS) || event.is(Keyboard.KEY_SUBTRACT)) {
             buttonCollapseAll.onClicked(MouseButton.LEFT);
         }
         return false;
@@ -235,7 +236,7 @@ public class EditConfigScreen extends AbstractThreePanelScreen<EditConfigScreen.
             }
 
             var infoKey = group.getPath() + ".info";
-            info = I18n.exists(infoKey) ? Component.translatable(infoKey) : null;
+            info = StatCollector.canTranslate(infoKey) ? Component.translatable(infoKey) : null;
             setCollapsed(collapsed);
         }
 

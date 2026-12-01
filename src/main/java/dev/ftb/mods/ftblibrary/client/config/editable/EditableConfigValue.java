@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config.editable;
 
+import net.minecraft.util.StatCollector;
 import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
@@ -212,12 +213,12 @@ public abstract class EditableConfigValue<T> implements Comparable<EditableConfi
     }
 
     public String getName() {
-        return I18n.get(getNameKey());
+        return I18n.format(getNameKey());
     }
 
     public String getTooltip() {
         var k = getNameKey() + ".tooltip";
-        return I18n.exists(k) ? I18n.get(k) : "";
+        return StatCollector.canTranslate(k) ? I18n.format(k) : "";
     }
 
     public EditableConfigValue<T> setOrder(int o) {

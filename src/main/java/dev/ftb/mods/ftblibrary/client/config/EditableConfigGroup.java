@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.client.config;
 
+import net.minecraft.util.StatCollector;
 import dev.ftb.mods.ftblibrary.client.config.editable.*;
 import dev.ftb.mods.ftblibrary.config.manager.ConfigManager;
 import dev.ftb.mods.ftblibrary.config.value.Config;
@@ -131,7 +132,7 @@ public class EditableConfigGroup implements Comparable<EditableConfigGroup> {
      */
     public Component getTooltip() {
         var t = getNameKey() + ".tooltip";
-        return I18n.exists(t) ? Component.translatable(t) : Component.empty();
+        return StatCollector.canTranslate(t) ? Component.translatable(t) : Component.empty();
     }
 
     /**

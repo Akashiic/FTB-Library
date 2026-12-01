@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
 import com.mojang.serialization.Codec;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;
 import net.minecraft.nbt.NBTTagString;

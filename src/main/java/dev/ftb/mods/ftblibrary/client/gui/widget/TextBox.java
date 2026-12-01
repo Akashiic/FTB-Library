@@ -12,13 +12,11 @@ import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 import dev.ftb.mods.ftblibrary.modern.client.gui.Font;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 import dev.ftb.mods.ftblibrary.modern.client.input.CharacterEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
-import net.minecraft.util.StringUtil;
+import net.minecraft.util.ChatAllowedCharacters;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
-import org.joml.Matrix3x2fStack;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.input.Keyboard;
 
 import org.jspecify.annotations.Nullable;
 
@@ -197,7 +195,7 @@ public class TextBox extends Widget implements IFocusableWidget {
         int selEnd = Math.max(cursorPos, highlightPos);
         int space = maxLength - text.length() - (selStart - selEnd);
         if (space > 0) {
-            String filtered = StringUtil.filterText(string);
+            String filtered = ChatAllowedCharacters.filerAllowedCharacters(string);
             int nToInsert = filtered.length();
             if (space < nToInsert) {
                 if (Character.isHighSurrogate(filtered.charAt(space - 1))) {
@@ -377,19 +375,19 @@ public class TextBox extends Widget implements IFocusableWidget {
             return true;
         } else {
             switch (key.event().key()) {
-                case GLFW.GLFW_KEY_ESCAPE -> {
+                case Keyboard.KEY_ESCAPE -> {
                     setFocused(false);
                     return true;
                 }
-                case GLFW.GLFW_KEY_BACKSPACE -> {
+                case Keyboard.KEY_BACK -> {
                     deleteText(-1);
                     return true;
                 }
-                case GLFW.GLFW_KEY_HOME -> {
+                case Keyboard.KEY_HOME -> {
                     moveCursorToStart(isShiftKeyDown());
                     return true;
                 }
-                case GLFW.GLFW_KEY_LEFT -> {
+                case Keyboard.KEY_LEFT -> {
                     if (isCtrlKeyDown()) {
                         moveCursorTo(getWordPosition(-1), isShiftKeyDown());
                     } else {
@@ -397,7 +395,7 @@ public class TextBox extends Widget implements IFocusableWidget {
                     }
                     return true;
                 }
-                case GLFW.GLFW_KEY_RIGHT -> {
+                case Keyboard.KEY_RIGHT -> {
                     if (isCtrlKeyDown()) {
                         moveCursorTo(getWordPosition(1), isShiftKeyDown());
                     } else {
@@ -405,22 +403,22 @@ public class TextBox extends Widget implements IFocusableWidget {
                     }
                     return true;
                 }
-                case GLFW.GLFW_KEY_END -> {
+                case Keyboard.KEY_END -> {
                     moveCursorToEnd(isShiftKeyDown());
                     return true;
                 }
-                case GLFW.GLFW_KEY_DELETE -> {
+                case Keyboard.KEY_DELETE -> {
                     deleteText(1);
                     return true;
                 }
-                case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+                case Keyboard.KEY_RETURN, Keyboard.KEY_NUMPADENTER -> {
                     if (validText) {
                         setFocused(false);
                         onEnterPressed();
                     }
                     return true;
                 }
-                case GLFW.GLFW_KEY_TAB -> {
+                case Keyboard.KEY_TAB -> {
                     if (validText) {
                         setFocused(false);
                         onTabPressed();
@@ -514,8 +512,7 @@ public class TextBox extends Widget implements IFocusableWidget {
             endX = Math.min(endX, x + w - PADDING);
             startX = Math.min(startX, x + w - PADDING);
 
-            graphics.textHighlight(startX, startY, endX, endY, true);
-            graphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, startX, startY, endX, endY, 0x80000080);
+            graphics.textHighlight(startX, startY, endX, endY);
         }
     }
 
@@ -528,7 +525,7 @@ public class TextBox extends Widget implements IFocusableWidget {
         }
 
         if (label != null) {
-            Matrix3x2fStack pose = graphics.pose();
+            GuiGraphics.Pose pose = graphics.pose();
             pose.pushMatrix();
             pose.translate(x + 1, y - 5);
             pose.scale(0.5F, 0.5F);

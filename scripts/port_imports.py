@@ -100,6 +100,25 @@ def add_import(text, name):
     return re.sub(r'^(package [\w.]+;\n)', r'\1\nimport ' + name + ';', text, count=1, flags=re.M)
 
 
+# Shim classes added by this port: imported when their simple name is used and no import of it exists.
+SHIMS = {
+    'Identifiers': f'{M}.resources.Identifiers',
+    'NbtStrings': f'{M}.nbt.NbtStrings',
+    'ServerCompat': f'{M}.server.ServerCompat',
+    'StatCollector': 'net.minecraft.util.StatCollector',
+}
+
+
+def ensure_shim_imports(text):
+    for simple, fqcn in SHIMS.items():
+        if re.search(r'(?<![\w.])' + simple + r'(?:\.|::)', text) and not re.search(r'^import [\w.]+\.' + simple + ';', text, re.M):
+            pkg = re.search(r'^package ([\w.]+);', text, re.M)
+            if pkg and fqcn.rsplit('.', 1)[0] == pkg.group(1):
+                continue
+            text = add_import(text, fqcn)
+    return text
+
+
 def port(text):
     used_identifiers = False
     out_lines = []
@@ -163,9 +182,29 @@ def port(text):
         text = add_import(text, f'{M}.nbt.NbtStrings')
     if re.search(r'(?<![\w.])Identifiers\.', text):
         used_identifiers = True
-    if used_identifiers and f'import {M}.resources.Identifiers;' not in text:
-        text = add_import(text, M + '.resources.Identifiers')
-    return text
+    # GLFW key constants -> LWJGL 2 Keyboard codes
+    if 'GLFW.GLFW_KEY_' in text:
+        glfw = {'ENTER': 'RETURN', 'KP_ENTER': 'NUMPADENTER', 'KP_SUBTRACT': 'SUBTRACT', 'KP_ADD': 'ADD',
+                'KP_MULTIPLY': 'MULTIPLY', 'KP_DIVIDE': 'DIVIDE', 'BACKSPACE': 'BACK', 'PAGE_UP': 'PRIOR',
+                'PAGE_DOWN': 'NEXT', 'LEFT_SHIFT': 'LSHIFT', 'RIGHT_SHIFT': 'RSHIFT', 'LEFT_CONTROL': 'LCONTROL',
+                'RIGHT_CONTROL': 'RCONTROL', 'LEFT_ALT': 'LMENU', 'RIGHT_ALT': 'RMENU', 'LEFT_SUPER': 'LMETA',
+                'RIGHT_SUPER': 'RMETA', 'CAPS_LOCK': 'CAPITAL', 'LEFT_BRACKET': 'LBRACKET',
+                'RIGHT_BRACKET': 'RBRACKET', 'GRAVE_ACCENT': 'GRAVE', 'EQUAL': 'EQUALS'}
+        text = re.sub(r'GLFW\.GLFW_KEY_KP_(\d)', r'Keyboard.KEY_NUMPAD\1', text)
+        text = re.sub(r'GLFW\.GLFW_KEY_(\w+)', lambda m: 'Keyboard.KEY_' + glfw.get(m.group(1), m.group(1)), text)
+        text = text.replace('import org.lwjgl.glfw.GLFW;', 'import org.lwjgl.input.Keyboard;')
+        if 'GLFW.' not in text:
+            pass
+        text = add_import(text, 'org.lwjgl.input.Keyboard')
+    # NBTTagCompound setters with modern names (getters differ in shape and are ported by hand)
+    for old, new in [('putInt', 'setInteger'), ('putString', 'setString'), ('putBoolean', 'setBoolean'),
+                     ('putLong', 'setLong'), ('putDouble', 'setDouble'), ('putFloat', 'setFloat'),
+                     ('putShort', 'setShort'), ('putIntArray', 'setIntArray'), ('putByteArray', 'setByteArray')]:
+        text = re.sub(r'\.' + old + r'\(', '.' + new + '(', text)
+    # client I18n: modern get/exists -> 1.7.10 format / StatCollector
+    text = re.sub(r'(?<![\w.])I18n\.get\(', 'I18n.format(', text)
+    text = re.sub(r'(?<![\w.])I18n\.exists\(', 'StatCollector.canTranslate(', text)
+    return ensure_shim_imports(text)
 
 
 for path in sys.argv[1:]:

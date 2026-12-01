@@ -23,7 +23,7 @@ public class IntValue extends NumberValue<Integer> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.putInt(key, this);
+        serializer.setInteger(key, this);
     }
 
     @Override

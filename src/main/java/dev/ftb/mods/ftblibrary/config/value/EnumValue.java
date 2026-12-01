@@ -1,5 +1,6 @@
 package dev.ftb.mods.ftblibrary.config.value;
 
+import dev.ftb.mods.ftblibrary.modern.nbt.NbtStrings;
 import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.client.config.editable.EditableConfigValue;
 import dev.ftb.mods.ftblibrary.config.serializer.ConfigSerializer;

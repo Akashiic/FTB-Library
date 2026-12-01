@@ -44,7 +44,7 @@ public enum Tristate {
     }
 
     public static Tristate read(NBTTagCompound nbt, String key) {
-        return nbt.contains(key) ? nbt.getBooleanOr(key, false) ? TRUE : FALSE : DEFAULT;
+        return nbt.hasKey(key) ? nbt.getBoolean(key) ? TRUE : FALSE : DEFAULT;
     }
 
     public static Tristate read(FriendlyByteBuf buffer) {
@@ -87,7 +87,7 @@ public enum Tristate {
 
     public void write(NBTTagCompound nbt, String key) {
         if (!isDefault()) {
-            nbt.putBoolean(key, isTrue());
+            nbt.setBoolean(key, isTrue());
         }
     }
 

@@ -15,7 +15,7 @@ import dev.ftb.mods.ftblibrary.icon.ImageIcon;
 import dev.ftb.mods.ftblibrary.modern.client.gui.GuiGraphics;
 
 /**
- * Player heads from skins. 1.7.10's skin manager only finds textures in profile properties, which a bare profile (a
+ * EntityPlayer heads from skins. 1.7.10's skin manager only finds textures in profile properties, which a bare profile (a
  * team member who is offline, say) lacks: those are filled from the session server first, off the game thread.
  */
 public enum FaceIconRenderer implements IconRenderer<FaceIcon> {

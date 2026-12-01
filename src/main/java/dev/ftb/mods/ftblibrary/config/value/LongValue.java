@@ -23,7 +23,7 @@ public class LongValue extends NumberValue<Long> {
 
     @Override
     public void write(ConfigSerializer serializer) {
-        serializer.putLong(key, this);
+        serializer.setLong(key, this);
     }
 
     @Override

@@ -18,7 +18,7 @@ import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
 import dev.ftb.mods.ftblibrary.modern.network.chat.MutableComponent;
 import dev.ftb.mods.ftblibrary.modern.util.Mth;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.item.ItemDye;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -91,7 +91,8 @@ public class ColorSelectorPanel extends ModalPanel {
         }));
 
         presetMap.put("dye", Util.make(new ArrayList<>(), l -> {
-            Arrays.stream(DyeColor.values()).map(DyeColor::getTextColor).forEach(e -> l.add(e | 0xFF000000));
+            // 1.7.10 has no dye text colours: the 16 dye colours (fireworks, leather) instead.
+            Arrays.stream(ItemDye.field_150922_c).forEach(e -> l.add(e | 0xFF000000));
         }));
 
         presetMap.put("nord", List.of(
