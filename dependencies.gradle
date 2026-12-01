@@ -8,6 +8,10 @@ dependencies {
     api("com.github.GTNewHorizons:GTNHLib:0.12.11:dev")
 
     // GTNHLib downloads these at launch (META-INF/gtnhlib_deps.json); unit tests need them on the classpath.
+    // JSON5 for the config files (Apache-2.0), embedded in the jar unrelocated: the config API exposes its types to
+    // FTB Teams and FTB Chunks. No other TEOF mod ships it.
+    shadowImplementation("de.marhali:json5-java:3.0.0")
+
     // The upstream code is annotated with JSpecify; the annotations are not needed at runtime.
     compileOnly("org.jspecify:jspecify:1.0.0")
     testCompileOnly("org.jspecify:jspecify:1.0.0")

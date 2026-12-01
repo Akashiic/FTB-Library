@@ -87,6 +87,18 @@ public final class Identifiers {
         return true;
     }
 
+    /** Modern {@code Identifier#toLanguageKey(prefix)}: {@code prefix.namespace.path}. */
+    public static String toLanguageKey(ResourceLocation id, String prefix) {
+        return prefix + "." + id.getResourceDomain() + "." + id.getResourcePath()
+            .replace('/', '.');
+    }
+
+    /** Modern {@code Identifier#toLanguageKey()}: {@code namespace.path}. */
+    public static String toLanguageKey(ResourceLocation id) {
+        return id.getResourceDomain() + "." + id.getResourcePath()
+            .replace('/', '.');
+    }
+
     /** Lower case with every other character turned into '_', for names that become paths. */
     public static String sanitizePath(String name) {
         StringBuilder sb = new StringBuilder();

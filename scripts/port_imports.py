@@ -53,6 +53,11 @@ IMPORTS = {
     'net.minecraft.world.entity.Entity': 'net.minecraft.entity.Entity',
     'net.minecraft.world.item.ItemStack': 'net.minecraft.item.ItemStack',
     'net.minecraft.world.item.Item': 'net.minecraft.item.Item',
+    'net.minecraft.util.StringRepresentable': f'{M}.util.StringRepresentable',
+    'net.minecraft.network.protocol.common.custom.CustomPacketPayload': f'{M}.network.protocol.CustomPacketPayload',
+    'net.minecraft.client.KeyMapping': f'{M}.client.KeyMapping',
+    'com.mojang.blaze3d.platform.InputConstants': f'{M}.client.InputConstants',
+    'net.minecraft.client.resources.language.I18n': 'net.minecraft.client.resources.I18n',
 }
 
 # whole-word type renames applied to the code
@@ -96,6 +101,15 @@ def port(text):
     for old, new in TYPES.items():
         text = re.sub(r'(?<![\w.])' + old + r'\b', new, text)
     text = text.replace('Minecraft.getInstance()', 'Minecraft.getMinecraft()')
+    # ResourceLocation: the namespace getter name is unambiguous; getPath() is fixed by hand (File and URI have one).
+    text = text.replace('.getNamespace()', '.getResourceDomain()')
+    # Player and entity getters with modern-only names
+    text = text.replace('.getUUID()', '.getUniqueID()')
+    text = text.replace('.getGameProfile().name()', '.getGameProfile().getName()')
+    text = text.replace('.getGameProfile().id()', '.getGameProfile().getId()')
+    text = re.sub(r'import static net\.minecraft\.network\.chat\.CommonComponents\.', 'import static ' + M + '.network.chat.CommonComponents.', text)
+    # Modern Player / Level-less entity types used as types (declarations, generics, casts, instanceof)
+    text = re.sub(r'(?<![\w.])Player(?=\s+[a-z_]\w*|\s*[>,)\]]|::|\.class)', 'EntityPlayer', text)
     # Tag in generic/variable position (not other words like TagKey)
     text = re.sub(r'(?<![\w.])Tag(?=[ >,)\[])', 'NBTBase', text)
 

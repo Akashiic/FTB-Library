@@ -3,8 +3,6 @@ package dev.ftb.mods.ftblibrary.json5;
 import com.mojang.serialization.Codec;
 import de.marhali.json5.*;
 import de.marhali.json5.exception.Json5Exception;
-import net.minecraft.core.HolderLookup;
-import org.apache.commons.io.Charsets;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -61,17 +59,11 @@ public class Json5Util {
         json.add(field, codec.encodeStart(Json5Ops.INSTANCE, object).getOrThrow());
     }
 
-    public static <T> void store(Json5Object json, HolderLookup.Provider lookup, String field, Codec<T> codec, T object) {
-        json.add(field, codec.encodeStart(lookup.createSerializationContext(Json5Ops.INSTANCE), object).getOrThrow());
-    }
 
     public static <T> Optional<T> fetch(Json5Object json, String field, Codec<T> codec) {
         return codec.parse(Json5Ops.INSTANCE, json.get(field)).result();
     }
 
-    public static <T> Optional<T> fetch(Json5Object json, HolderLookup.Provider lookup, String field, Codec<T> codec) {
-        return codec.parse(lookup.createSerializationContext(Json5Ops.INSTANCE), json.get(field)).result();
-    }
 
     public static Json5Object load(Path inputFile) throws IOException {
         return load(inputFile, Json5Object.class);

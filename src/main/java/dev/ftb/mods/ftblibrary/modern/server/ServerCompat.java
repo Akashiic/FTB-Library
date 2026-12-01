@@ -1,0 +1,75 @@
+package dev.ftb.mods.ftblibrary.modern.server;
+
+import java.util.List;
+import java.util.UUID;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.MinecraftServer;
+
+import dev.ftb.mods.ftblibrary.modern.network.chat.Component;
+import dev.ftb.mods.ftblibrary.modern.network.chat.VanillaComponents;
+
+/**
+ * Modern server and player calls that 1.7.10 spells differently, in one place: the player list, permission levels
+ * (0 to 4, as modern {@code Permissions}), chat messages with modern components.
+ */
+public final class ServerCompat {
+
+    /** Modern permission levels ({@code net.minecraft.server.permissions.Permissions}). */
+    public static final int LEVEL_ALL = 0;
+    public static final int LEVEL_MODERATORS = 1;
+    public static final int LEVEL_GAMEMASTERS = 2;
+    public static final int LEVEL_ADMINS = 3;
+    public static final int LEVEL_OWNERS = 4;
+
+    private ServerCompat() {}
+
+    public static MinecraftServer server() {
+        return MinecraftServer.getServer();
+    }
+
+    @SuppressWarnings("unchecked")
+    public static List<EntityPlayerMP> players(MinecraftServer server) {
+        return server == null ? List.of() : (List<EntityPlayerMP>) server.getConfigurationManager().playerEntityList;
+    }
+
+    public static List<EntityPlayerMP> players() {
+        return players(server());
+    }
+
+    public static EntityPlayerMP player(MinecraftServer server, UUID id) {
+        for (EntityPlayerMP p : players(server)) {
+            if (p.getUniqueID()
+                .equals(id)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    public static EntityPlayerMP player(MinecraftServer server, String name) {
+        return server == null ? null
+            : server.getConfigurationManager()
+                .func_152612_a(name);
+    }
+
+    /** As modern {@code player.permissions().hasPermission(level)}: op level, or the single-player owner with cheats. */
+    public static boolean hasPermission(EntityPlayer player, int level) {
+        return level <= 0 || player.canCommandSenderUseCommand(level, "");
+    }
+
+    public static void sendSystemMessage(EntityPlayer player, Component message) {
+        player.addChatComponentMessage(VanillaComponents.toVanilla(message));
+    }
+
+    /** 1.7.10 has no action bar for server messages: these go to chat. */
+    public static void displayClientMessage(EntityPlayer player, Component message, boolean actionBar) {
+        sendSystemMessage(player, message);
+    }
+
+    public static String name(EntityPlayer player) {
+        return player.getGameProfile()
+            .getName();
+    }
+}

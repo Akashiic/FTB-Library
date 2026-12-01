@@ -9,15 +9,18 @@ import com.mojang.serialization.DataResult;
 import dev.ftb.mods.ftblibrary.modern.ChatFormatting;
 
 /** The modern {@code TextColor} (MC 26.1): an RGB colour, named when it is one of the 16 legacy colours. */
-public final class TextColor {
+public class TextColor {
 
     private static final String CUSTOM_COLOR_PREFIX = "#";
     public static final Codec<TextColor> CODEC = Codec.STRING.comapFlatMap(TextColor::parseColor, TextColor::serialize);
 
+    /** Named colours added at runtime (upstream's {@code ExtendableTextColor}, e.g. {@code ftb:rainbow}). */
+    private static final java.util.Map<String, TextColor> CUSTOM_COLORS = new java.util.concurrent.ConcurrentHashMap<>();
+
     private final int value;
     private final String name;
 
-    private TextColor(int value, String name) {
+    protected TextColor(int value, String name) {
         this.value = value & 0xFFFFFF;
         this.name = name;
     }
@@ -35,7 +38,7 @@ public final class TextColor {
     }
 
     public String formatValue() {
-        return String.format(Locale.ROOT, "#%06X", value);
+        return String.format(Locale.ROOT, "#%06X", getValue());
     }
 
     /** The legacy colour with this exact value, or the nearest one (used for 1.7.10 chat, which has no RGB). */
@@ -45,9 +48,10 @@ public final class TextColor {
         for (ChatFormatting f : ChatFormatting.values()) {
             if (f.isColor()) {
                 int c = f.getColor();
-                long dr = ((c >> 16) & 0xFF) - ((value >> 16) & 0xFF);
-                long dg = ((c >> 8) & 0xFF) - ((value >> 8) & 0xFF);
-                long db = (c & 0xFF) - (value & 0xFF);
+                int v = getValue();
+                long dr = ((c >> 16) & 0xFF) - ((v >> 16) & 0xFF);
+                long dg = ((c >> 8) & 0xFF) - ((v >> 8) & 0xFF);
+                long db = (c & 0xFF) - (v & 0xFF);
                 long distance = dr * dr + dg * dg + db * db;
                 if (distance < bestDistance) {
                     bestDistance = distance;
@@ -82,7 +86,19 @@ public final class TextColor {
         return new TextColor(rgb);
     }
 
+    public static void registerCustomColor(String name, TextColor color) {
+        CUSTOM_COLORS.put(name, color);
+    }
+
+    public static java.util.Map<String, TextColor> customColors() {
+        return CUSTOM_COLORS;
+    }
+
     public static DataResult<TextColor> parseColor(String input) {
+        TextColor custom = CUSTOM_COLORS.get(input);
+        if (custom != null) {
+            return DataResult.success(custom);
+        }
         if (input.startsWith(CUSTOM_COLOR_PREFIX)) {
             try {
                 return DataResult.success(fromRgb(Integer.parseInt(input.substring(1), 16)));

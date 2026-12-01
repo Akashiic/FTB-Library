@@ -21,7 +21,7 @@ public record SearchTerms(List<Term> terms) {
         return terms.stream().allMatch(term -> {
            if (term.value.isEmpty()) return true;
            return switch (term.type) {
-               case MOD -> id.getNamespace().contains(term.value);
+               case MOD -> id.getResourceDomain().contains(term.value);
                case TAG -> tagMatcher.test(Identifiers.parse(term.value));
                case SIMPLE -> displayName.toLowerCase().contains(term.value);
            };

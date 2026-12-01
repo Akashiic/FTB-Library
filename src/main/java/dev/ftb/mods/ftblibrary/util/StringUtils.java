@@ -1,7 +1,7 @@
 package dev.ftb.mods.ftblibrary.util;
 
 import dev.ftb.mods.ftblibrary.math.Bits;
-import net.minecraft.util.StringRepresentable;
+import dev.ftb.mods.ftblibrary.modern.util.StringRepresentable;
 import dev.ftb.mods.ftblibrary.modern.util.Util;
 import org.jspecify.annotations.Nullable;
 

@@ -12,3 +12,8 @@ spotless {
         targetExclude("src/upstream/**")
     }
 }
+
+// Show every error while porting (javac stops at 100 by default).
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "10000"))
+}
