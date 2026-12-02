@@ -1,0 +1,21 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "${modId}",
+		"name": "${modName}",
+		"description": "FTB Library ported to Forge 1.7.10 for private tests: the GUI toolkit, configs, networking and helpers that FTB Teams and FTB Chunks need. Upstream by Feed The Beast Ltd (All Rights Reserved).",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}",
+		"url": "https://github.com/FTBTeam/FTB-Library",
+		"updateUrl": "",
+		"authorList": ["FTB Team", "1.7.10 port: Akashiic"],
+		"credits": "",
+		"logoFile": "",
+		"screenshots": [],
+		"parent": "",
+		"requiredMods": ["gtnhlib"],
+		"dependencies": ["gtnhlib"],
+		"dependants": [],
+		"useDependencyInformation": false
+	}]
+}
