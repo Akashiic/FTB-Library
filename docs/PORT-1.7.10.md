@@ -70,7 +70,9 @@ Anything not verified in game is "to be checked".
   buttons when NEI shows them (read by reflection, NEI stays optional). NEI's panels already keep clear of every button
   of the screen.
 * `modern.world.phys.Vec3` has public `x`/`y`/`z` fields and accessors, as the modern class.
-* Verified in a dev client (Xvfb, Mesa): the sidebar column, FTB Teams' screen and FTB Chunks' screens draw.
+* Verified in a dev client (Xvfb, Mesa): the sidebar column, FTB Teams' screen and FTB Chunks' screens draw. In the
+  TEOF 6.7 modpack (single player): the map buttons stand under AkashInvButtons' Redeem and Quests, the other sidebar
+  buttons at the top left.
 
 * **Not ported** (FTB Teams and FTB Chunks do not use them): the NBT editor and `/ftblibrary nbtedit`, the item, fluid,
   image and entity-face pickers of the config screens, WebP icons, the multiline text box, inline images in text,
