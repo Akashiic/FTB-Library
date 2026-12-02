@@ -15,6 +15,7 @@ import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraftforge.client.event.GuiScreenEvent;
 
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import dev.ftb.mods.ftblibrary.FTBLibrary;
@@ -31,7 +32,7 @@ import dev.ftb.mods.ftblibrary.modern.util.FormattedCharSequence;
  * <ul>
  * <li>the buttons named by {@link FTBLibraryClientConfig#SIDEBAR_INVENTORY_COLUMN} (FTB Chunks' map and claim
  * manager) as a vertical column at the left of the inventory, under the buttons that AkashInvButtons puts there
- * (Redeem, then Quests, 16x16 with a 2 px gap); without that mod, at the left edge of the inventory;</li>
+ * (Redeem, then Quests 5 px under it); without that mod, at the left edge of the inventory;</li>
  * <li>all the others as upstream's group in a corner of the screen ({@link FTBLibraryClientConfig#SIDEBAR_POSITION},
  * top left by default), 17 px apart in rows, kept off the inventory and under NotEnoughItems' own utility buttons
  * (gamemode, time, rain...) when those are shown. NEI's item and bookmark panels already keep clear of every button
@@ -48,7 +49,8 @@ public final class SidebarInventoryButtons {
     private static final int REDEEM_BUTTON_ID = 987654;
     private static final int FIRST_ID = 0x46544200;
     private static final int SIZE = 16;
-    private static final int GAP = 2;
+    /** AkashInvButtons puts Quests 5 px under Redeem; the column keeps that step. */
+    private static final int GAP = 5;
     /** Upstream's {@code SidebarGroupGuiButton.BUTTON_SPACING}. */
     private static final int SPACING = 17;
     private static final int MARGIN = 2;
@@ -60,7 +62,8 @@ public final class SidebarInventoryButtons {
         return mc.theWorld != null && mc.thePlayer != null && FTBLibraryClientConfig.SIDEBAR_ENABLED.get();
     }
 
-    @SubscribeEvent
+    /** Last, so that AkashInvButtons' own buttons (added in the same event) are there to stand under. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
         if (!isInventory(event.gui) || !isEnabled()) {
             return;
@@ -68,9 +71,6 @@ public final class SidebarInventoryButtons {
         @SuppressWarnings("unchecked")
         List<GuiButton> buttons = event.buttonList;
         List<String> columnIds = FTBLibraryClientConfig.SIDEBAR_INVENTORY_COLUMN.get();
-        int[] anchor = anchor(event.gui, buttons);
-        int x = anchor[0];
-        int y = anchor[1];
         int id = FIRST_ID;
         List<SidebarGuiButton> enabled = SidebarButtonManager.INSTANCE.getEnabledButtonList(true);
         // The column, in the order the config lists it.
@@ -79,11 +79,8 @@ public final class SidebarInventoryButtons {
                 if (button.getSidebarButton()
                     .getId()
                     .toString()
-                    .equals(columnId)
-                    && button.getSidebarButton()
-                        .canSee()) {
-                    buttons.add(new Widget(id++, x, y, button, true));
-                    y += SIZE + GAP;
+                    .equals(columnId)) {
+                    buttons.add(new Widget(id++, 0, 0, button, true));
                 }
             }
         }
@@ -96,6 +93,7 @@ public final class SidebarInventoryButtons {
                 buttons.add(new Widget(id++, 0, 0, button, false));
             }
         }
+        layoutColumn(event.gui, buttons);
         layoutCorner((GuiContainer) event.gui, buttons);
     }
 
@@ -106,7 +104,28 @@ public final class SidebarInventoryButtons {
     @SubscribeEvent
     public void onDrawPre(GuiScreenEvent.DrawScreenEvent.Pre event) {
         if (isInventory(event.gui)) {
-            layoutCorner((GuiContainer) event.gui, buttonList(event.gui));
+            List<GuiButton> buttons = buttonList(event.gui);
+            layoutColumn(event.gui, buttons);
+            layoutCorner((GuiContainer) event.gui, buttons);
+        }
+    }
+
+    /** The column, under AkashInvButtons' buttons wherever they are now; hidden buttons leave no gap. */
+    private static void layoutColumn(GuiScreen gui, List<GuiButton> buttons) {
+        int[] anchor = anchor(gui, buttons);
+        int y = anchor[1];
+        for (GuiButton b : buttons) {
+            if (b instanceof Widget widget && widget.inColumn) {
+                widget.visible = widget.button.getSidebarButton()
+                    .canSee();
+                if (widget.visible) {
+                    widget.xPosition = anchor[0];
+                    widget.yPosition = y;
+                    y += SIZE + GAP;
+                } else {
+                    widget.xPosition = widget.yPosition = -100;
+                }
+            }
         }
     }
 
@@ -115,10 +134,14 @@ public final class SidebarInventoryButtons {
         int columnX = Integer.MAX_VALUE;
         for (GuiButton b : buttons) {
             if (b instanceof Widget widget) {
-                widget.visible = widget.button.getSidebarButton()
-                    .canSee();
+                if (!widget.inColumn) {
+                    widget.visible = widget.button.getSidebarButton()
+                        .canSee();
+                }
                 if (widget.inColumn) {
-                    columnX = Math.min(columnX, widget.xPosition);
+                    if (widget.visible) {
+                        columnX = Math.min(columnX, widget.xPosition);
+                    }
                 } else if (widget.visible) {
                     corner.add(widget);
                 } else {
@@ -154,7 +177,8 @@ public final class SidebarInventoryButtons {
     private static int[] anchor(GuiScreen gui, List<GuiButton> buttons) {
         GuiButton below = find(buttons, QUESTS_BUTTON_ID).orElseGet(() -> find(buttons, REDEEM_BUTTON_ID).orElse(null));
         if (below != null) {
-            return new int[] { below.xPosition, below.yPosition + below.height + GAP };
+            // centred under it, as AkashInvButtons centres Quests under Redeem
+            return new int[] { below.xPosition + (below.width - SIZE) / 2, below.yPosition + below.height + GAP };
         }
         int guiLeft = guiLeft((GuiContainer) gui);
         int guiTop = guiTop((GuiContainer) gui);
