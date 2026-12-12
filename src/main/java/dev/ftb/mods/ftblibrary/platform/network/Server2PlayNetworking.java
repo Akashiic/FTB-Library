@@ -12,6 +12,11 @@ import dev.ftb.mods.ftblibrary.platform.Platform;
 public class Server2PlayNetworking {
 
     public static void send(EntityPlayerMP player, CustomPacketPayload payload) {
+        if (Platform.get()
+            .misc()
+            .isFakePlayer(player)) {
+            return;
+        }
         Platform.get()
             .networking()
             .sendToPlayer(player, payload);

@@ -32,11 +32,19 @@ final class ForgeMisc implements Misc {
         return 1_000;
     }
 
-    /** As upstream on NeoForge: a Forge fake player, or any subclass of the server player (mods' own fakes). */
+    /** Hybrid servers can subclass real players. Forge fakes may also install a dummy handler. */
     @Override
     public boolean isFakePlayer(EntityPlayer player) {
-        return player instanceof FakePlayer
-            || (player instanceof EntityPlayerMP && player.getClass() != EntityPlayerMP.class);
+        if (!(player instanceof EntityPlayerMP serverPlayer)) {
+            return false;
+        }
+        if (serverPlayer instanceof FakePlayer) {
+            return true;
+        }
+        var handler = serverPlayer.playerNetServerHandler;
+        return handler == null || handler.playerEntity != serverPlayer
+            || handler.netManager == null
+            || handler.netManager.channel() == null;
     }
 
     @Override
